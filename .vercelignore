@@ -1,7 +1,6 @@
-data
-sources
-pipeline
-docs
-node_modules
-.github
-*.md
+/data
+/sources
+/pipeline
+/docs
+/.github
+/*.md
