@@ -1,0 +1,42 @@
+{
+  "ny-cf28c0f5d007": {
+    "text": "Donovan Drive Holdings LLC asked the New York grid operator on 17 July 2025 to study a 1,000 MW load in East Fishkill. Coverage from 22 May 2026 ties the request to the developer Treetop. The town then adopted a three-year moratorium on data centers above 20 MW (26 June 2026), and press reports say the request has since left the queue. No site plan, design firm or contractor is on record. Treat it as stalled until a new filing appears.",
+    "by": "Written and checked in a refresh session",
+    "date": "2026-12-08"
+  },
+  "tx-e49a83faa259": {
+    "text": "Texas registration TABS2025019833 (27 May 2025) lists a one-storey, 280,000 sq ft data center at 10357 Loop Road, estimated at 350 million dollars and designed by HDR Engineering for Homebound Group LLC. A second building, THM2A, was registered on 8 December 2025 with the same design firm. Homebound Group is the project company on Google's Haskell County filings (county tax-abatement agreements, reported in the trade press), and Google announced two Haskell County data centers on 14 November 2025. The MW figure is our estimate from floor area, not a filed number. Other state records for this campus show as separate county-level entries because they carry no address.",
+    "by": "Written and checked in a refresh session",
+    "date": "2026-12-08"
+  },
+  "tx-97bac1484a2e": {
+    "text": "Texas registration TABS2026025594 (20 July 2026) lists Building A of a 'Confidential Data Center' at 1752 County Road 241, Floydada: 189,060 sq ft, 300 million dollars, design firm Gensler, owner Amazon Data Services, with work planned from August 2026 to April 2027. The trade press reported the campus on 7 August 2026 from the same register. The MW figure is estimated from floor area and is probably low for a building of this cost.",
+    "by": "Written and checked in a refresh session",
+    "date": "2026-12-08"
+  },
+  "az-ffcc572e8226": {
+    "text": "Epoch AI's satellite reading shows four buildings operating (about 202 MW) and foundations under way for Buildings 5 and 6 as of 27 April 2026. An FAA filing for 'PHX73' followed on 27 May 2026 and a county air permit for 'PHX 71' is pending, so the campus is still growing. The Weitz Company appears in the records as contractor. No design firm is on record for the new buildings, which is the gap to close.",
+    "by": "Written and checked in a refresh session",
+    "date": "2026-12-08"
+  },
+  "va-5a1b316564f3": {
+    "text": "Part of Microsoft's Boydton-area campus. A generator air permit dated 22 April 2025 covers 135 backup generators averaging 2,907 kW (Cummins), which is the basis for the MW estimate. An Army Corps permit application for 'AVC 22' has been pending since 30 July 2026, which points to another building phase. No design firm or contractor is named in these records.",
+    "by": "Written and checked in a refresh session",
+    "date": "2026-12-08"
+  },
+  "va-1755e9c0284a": {
+    "text": "A planned Microsoft site: Virginia air registration 53198 is marked planned, with a first generator permit on 1 May 2025 for 114 generators averaging 2,912 kW (Cummins). The satellite change score of 68 out of 100 over three years suggests ground work has started. No design firm or contractor is named.",
+    "by": "Written and checked in a refresh session",
+    "date": "2026-12-08"
+  },
+  "wi-571a2f6d819b": {
+    "text": "A proposed Microsoft campus in Kenosha. The newest record is an Army Corps jurisdictional determination for 'Microsoft ENW02 Data Center Project' dated 29 October 2026, an early step that comes before site design is approved. The MW figure is estimated from floor area. No design firm or contractor is named yet.",
+    "by": "Written and checked in a refresh session",
+    "date": "2026-12-08"
+  },
+  "la-6844518e71bc": {
+    "text": "Hut 8's River Bend campus. A public tracker lists it as approved and under construction with 300 MW announced. It has the highest satellite change score in the set (100 out of 100): the site went from vegetation to bare ground and structures within three years. Hut 8 was advertising a commissioning and quality field manager in St. Francisville on 7 December 2026, which fits a build in progress. No design firm is on record and Hut 8 has no known Cadence tie.",
+    "by": "Written and checked in a refresh session",
+    "date": "2026-12-08"
+  }
+}

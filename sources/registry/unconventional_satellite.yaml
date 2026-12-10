@@ -1,0 +1,2775 @@
+# Source registry: UNCONVENTIONAL signals and OPEN SATELLITE data for the US data-center build-out tracker
+# Researched and fetched on 2026-12-08. 94 entries, 55 with verified: true.
+# verified: true  = the endpoint was fetched in that session and real data was seen (details in verified_note).
+# verified: false = blocked, key-walled, moved, not public, or loaded but the search was not exercised. These are kept on purpose:
+#                   a tested dead end saves the next person the trip.
+# tier: P0 wire first, P1 worth wiring, P2 enrichment or context, dead = do not build on it.
+# cors: tested by sending "Origin: https://example.com" and reading access-control-allow-origin ("yes" = * or origin reflected).
+# All requests used a generic browser User-Agent, at most one request per second per host, no login, no personal data.
+# Network caveat: several US utility, regulator and federal sites (ERCOT, PUCT, Dominion, TVA, DOL OFLC, FEMA, permits.performance.gov)
+# refused this machine outright. That may be an IP or region block rather than a bot rule; re-test from a US host.
+# saved_sample paths are absolute. Samples live under data/raw/unconventional/<source_id>/.
+# Overlap with sibling registry files is flagged in verified_note (USACE ORM, TDLR TABS, PeeringDB, EDGAR, Federal Register).
+# Companion file: satellite_recipes.md (the tested before/after slider recipe and the change-score recipe, with exact URLs).
+
+
+# ============================== PART A. Unconventional signals: labour, certification, federal review ==============================
+
+- id: osha_ita_300a
+  name: "OSHA Injury Tracking Application (Form 300A) establishment data"
+  publisher: "US Department of Labor, OSHA"
+  category: unconventional
+  url: "https://www.osha.gov/Establishment-Specific-Injury-and-Illness-Data"
+  endpoint: "https://www.osha.gov/sites/default/largefiles/ITA_300A_Summary_Data_2025_through_08-31-2026.csv"
+  access: csv
+  auth: none
+  cors: "no"
+  format_notes: >-
+    One row per establishment per year: establishment_name, company_name, street_address, city, state, zip_code,
+    naics_code, annual_average_employees, total_hours_worked, injury counts, date_submitted. Construction employers
+    must keep a separate log for any job site lasting a year or more, so large data-center jobs appear as their own
+    establishments named after the project. CONTRACTOR: yes (general contractor, electrical, mechanical subs). Site
+    address: yes. Headcount and hours on site: yes. Owner: often in the project name (Meta, Microsoft site codes).
+    Design firm and MW: no.
+  geography: "US, employers with 20+ employees in covered industries (all construction)"
+  refresh_cadence: "Annual: calendar-year data due 2 March, first file posted in spring and refreshed (current file runs through 2026-08-31)"
+  lead_time_signal: >-
+    Names the general contractor and trade subcontractors physically on a data-center site, with crew size and
+    hours; lags by up to a year but reveals contractor relationships that are never announced.
+  novelty: >-
+    Nobody mines injury-recordkeeping filings for project intelligence; it is the only free national dataset that
+    ties a named contractor to a site address and a headcount.
+  license_terms: >-
+    US government public data, no restriction. osha.gov robots.txt sets Crawl-delay 10; a short non-browser
+    User-Agent is refused with 403.
+  verified: true
+  verified_note: >-
+    Downloaded the 88 MB CSV (last-modified 2026-10-06). 74 rows match data center in establishment or company name;
+    13 are construction NAICS, for example 'MKE03 04 Data Center Project, 4800 90th Street, Mount Pleasant WI, 206
+    employees, 408,241 hours', '3023277 - CYS14 Data Center, Hensel Phelps, Cheyenne WY', 'Abilene Data Center Phase
+    2 Project, M A Mortenson, 5502 Spinks Rd, Abilene TX, 29 employees', 'Meta LEB Data Center Campus, M A
+    Mortenson, Lebanon IN', 'Stoner Electric Prineville Data Center, 78 employees'. Matching on address or project
+    code instead of the words data center will find more.
+  sample: "MKE03  04 Data Center Project | 4800 90th Street | Mount Pleasant | WI | 236220 | 206 employees | 408241 hours | submitted 3/2/2026"
+  tier: P0
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/osha_ita_300a/ita_2025_data_center_rows.csv"
+
+- id: osha_imis_establishment_search
+  name: "OSHA establishment (inspection) search"
+  publisher: "US Department of Labor, OSHA"
+  category: unconventional
+  url: "https://www.osha.gov/ords/imis/establishment.html"
+  endpoint: "https://www.osha.gov/ords/imis/establishment.search?establishment=data+center&State=all"
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: >-
+    Inspection records: establishment (contractor) name, site address, open date, inspection type, violations.
+    Contractor and site address: yes.
+  geography: "US"
+  refresh_cadence: "Daily"
+  lead_time_signal: "An inspection at a construction site names the contractor working there at that moment."
+  novelty: "High in principle."
+  license_terms: "Public data, but the search page is behind a bot challenge."
+  verified: false
+  verified_note: >-
+    Returned HTTP 405 with an AWS WAF 'Human Verification' challenge page. Not scriptable without defeating bot
+    detection, which is off limits. Use the DOL Open Data API (free key) for the same records.
+  sample: "n/a"
+  tier: dead
+  trust: primary_gov
+  saved_sample: null
+
+- id: dol_open_data_api_osha
+  name: "DOL Open Data Portal API v4: OSHA inspection, violation and accident tables"
+  publisher: "US Department of Labor"
+  category: unconventional
+  url: "https://dataportal.dol.gov/"
+  endpoint: "https://apiprod.dol.gov/v4/get/OSHA/inspection/json?limit=2  (catalogue: https://apiprod.dol.gov/v4/datasets)"
+  access: api_json
+  auth: free_key
+  cors: "yes"
+  format_notes: >-
+    OSHA tables: inspection (estab_name, site_address, site_city, site_state, naics_code, open_date, insp_type),
+    violation, accident, accident_abstract, related_activity; updated daily. Contractor and site address: yes. Also
+    WHD enforcement and MSHA tables.
+  geography: "US"
+  refresh_cadence: "Daily"
+  lead_time_signal: >-
+    Same as the inspection search: a dated record of which contractor was on which site address, weeks after the
+    event.
+  novelty: "Enforcement data used as a contractor-on-site locator."
+  license_terms: >-
+    Public data; needs a free X-API-KEY from the DOL data portal. The old keyless bulk CSVs
+    (enfxfr.dol.gov/data_catalog/OSHA/...) now redirect to data.dol.gov and are gone.
+  verified: false
+  verified_note: >-
+    Dataset catalogue fetched without a key (45 datasets in 5 pages, CORS *; OSHA inspection, violation, accident
+    listed as Daily). The data call returned 401 'API key is either incorrect or missing'. Not verified with records
+    because that needs a registered key.
+  sample: "{\"agency\":\"OSHA\",\"name\":\"Inspection\",\"api_url\":\"inspection\",\"frequency\":\"Daily\"}"
+  tier: P1
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/dol_open_data_api_osha/"
+
+- id: dol_oflc_lca_perm_disclosure
+  name: "DOL OFLC H-1B LCA and PERM disclosure files"
+  publisher: "US Department of Labor, Office of Foreign Labor Certification"
+  category: unconventional
+  url: "https://www.dol.gov/agencies/eta/foreign-labor/performance"
+  endpoint: "https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2026_Q3.xlsx"
+  access: xlsx
+  auth: none
+  cors: "no"
+  format_notes: >-
+    Quarterly XLSX, several hundred thousand rows: EMPLOYER_NAME, JOB_TITLE, SOC code, WORKSITE_ADDRESS,
+    WORKSITE_CITY, WORKSITE_COUNTY, wage, secondary entity (end client). Employer and worksite: yes; project, owner,
+    MW: no.
+  geography: "US"
+  refresh_cadence: "Quarterly"
+  lead_time_signal: >-
+    Feasibility only: engineers placed at an end-client worksite (for example a commissioning firm filing an LCA at
+    a rural campus address) could reveal vendors on site. Low volume, because construction trades are not H-1B
+    roles.
+  novelty: "Clever but thin; mostly IT staffing noise."
+  license_terms: "Public data."
+  verified: false
+  verified_note: >-
+    Both the performance page and the file URL returned 403 Access Denied (Akamai) to a scripted client from this
+    network. Likely fine in a normal browser. Assessed as low yield: keep as a manual enrichment for named
+    commissioning and controls vendors, not a feed. Other researchers in this project saw the same refusals for
+    several US utility and regulator sites from this machine, so the block may be tied to this network or IP rather
+    than to all scripted clients: re-test from a US host before writing it off.
+  sample: "n/a"
+  tier: P2
+  trust: primary_gov
+  saved_sample: null
+
+- id: usgbc_leed_projects
+  name: "USGBC LEED public project directory"
+  publisher: "US Green Building Council"
+  category: unconventional
+  url: "https://www.usgbc.org/projects"
+  endpoint: "https://www.usgbc.org/projects?Country=%5B%22United+States%22%5D&Rating+System=%5B%22Data+centers+-+New+Construction%22%5D"
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: >-
+    Server-rendered page embeds the search results as JSON in the __NEXT_DATA__ script (20 hits per page plus
+    total): title, prjt_id, address_line1, city, state_name, postal_code, rating_system, rating_system_version,
+    registration_date and certification_date (epoch seconds), certification_level, points_achieved, prjt_site_size,
+    prjt_admin_org. Owner name is usually in the title (Microsoft CHI05, DLR IAD53, EQX DC16). Design firm,
+    contractor, MW: no. The Elasticsearch backend (pr-msearch.usgbc.org) answers 403 to direct calls, so parse the
+    page.
+  geography: "Global; 26 US projects under 'Data centers - New Construction', 96 US hits for the phrase data center"
+  refresh_cadence: "Continuous"
+  lead_time_signal: >-
+    Hypothesis was design-stage registration. Reality: only certified, non-confidential projects are listed, so it
+    confirms projects 2 to 4 years after registration. Registration dates are still useful to calibrate lead times
+    (for example Microsoft CHI05 registered 2022-02-09, certified 2026-05-07).
+  novelty: "Site codes and exact addresses for hyperscaler buildings that operators never publish."
+  license_terms: >-
+    Publicly displayed project data; USGBC terms of use apply. Fetch gently and do not republish the directory
+    wholesale.
+  verified: true
+  verified_note: >-
+    Fetched in 0.4 s. US 'Data centers - New Construction' filter: total 26, all is_certified Yes. Phrase search for
+    data center with Country=United States: total 96. No registered-only projects appear, so it is not a
+    design-stage feed.
+  sample: "Microsoft Data Center - CHI05 | Hoffman Estates Illinois | reg 2022-02-09 | cert 2026-05-07 | Gold | site 277590"
+  tier: P2
+  trust: industry_body
+  saved_sample: "data/raw/unconventional/usgbc_leed_projects/us_data_centers_new_construction_hits.json"
+
+- id: uptime_tier_certifications
+  name: "Uptime Institute Tier Certification awards list"
+  publisher: "Uptime Institute"
+  category: unconventional
+  url: "https://uptimeinstitute.com/uptime-institute-awards/list"
+  endpoint: "https://uptimeinstitute.com/uptime-institute-awards/list"
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: >-
+    One 1.9 MB HTML page holds every award in hidden <ul class="data-list"> blocks: clientId, countryId, company,
+    location, datacenter, awardType (TCDD = design documents, TCCF = constructed facility, TCOS = operations, MO),
+    tierLevel. No dates in the list (detail pages only). Owner/operator: yes. Design firm, contractor, MW: no.
+  geography: "Global; 1,965 awards, 209 in the US"
+  refresh_cadence: "Ad hoc as awards are granted"
+  lead_time_signal: >-
+    A facility holding only a design-documents award (34 US records) has been designed but not yet certified as
+    built. Diffing the page weekly gives dated new design awards.
+  novelty: >-
+    Scriptable in one request, which few realise. But US hyperscalers rarely certify, so coverage skews to
+    enterprise and colocation.
+  license_terms: >-
+    Displayed publicly; Uptime 'Award Terms and Conditions' and site terms apply. robots.txt does not disallow the
+    list. Use for internal lead flags, not republication.
+  verified: true
+  verified_note: >-
+    Fetched in 4.6 s; parsed 1,965 records, 209 with countryId US: MO 96, TCDD+TCCF 43, TCDD only 34, TCCF 14.
+    Examples: Aligned Data Centers Plano (TCDD, TCCF, Tier III), American Electric Power New Albany.
+  sample: "{\"company\":\"Aligned Data Centers\",\"location\":\"Plano Texas, United States\",\"datacenter\":\"Aligned Data Centers - Plano\",\"awardType\":\"TCDD,TCCF\",\"tierLevel\":\"TIII\"}"
+  tier: P2
+  trust: industry_body
+  saved_sample: "data/raw/unconventional/uptime_tier_certifications/uptime_us_awards.json"
+
+- id: energy_star_certified_dc_registry
+  name: "ENERGY STAR certified buildings registry (data center type)"
+  publisher: "US EPA"
+  category: unconventional
+  url: "https://www.energystar.gov/buildings"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: "Certified data centers with name, address, year(s) certified, owner and property manager."
+  geography: "US"
+  refresh_cadence: "Annual certifications"
+  lead_time_signal: >-
+    Lagging: buildings must operate for a year before certifying. Useful only to enrich existing facilities with
+    owner and operator names.
+  novelty: "Low."
+  license_terms: "Public data."
+  verified: false
+  verified_note: >-
+    Two registry URLs tried (the certified-buildings search with facility_type=Data Center, and the registry
+    reference page); both returned 404 'Page not found'. The registry has moved; not located in this session. A
+    sibling registry file has an entry with the same name; check it for a working URL.
+  sample: "n/a"
+  tier: P2
+  trust: primary_gov
+  saved_sample: null
+
+- id: epa_green_power_partnership
+  name: "EPA Green Power Partnership Top 30 Tech and Telecom"
+  publisher: "US EPA"
+  category: unconventional
+  url: "https://www.epa.gov/greenpower/green-power-partnership-top-30-tech-telecom"
+  endpoint: "https://www.epa.gov/greenpower/green-power-partnership-top-30-tech-telecom"
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: >-
+    HTML table: partner, annual green power kWh, share of use, providers. Company level only; no sites.
+  geography: "US"
+  refresh_cadence: "Quarterly"
+  lead_time_signal: >-
+    None at project level; shows which operators are buying power at scale and from which providers.
+  novelty: "Low."
+  license_terms: "Public data."
+  verified: true
+  verified_note: "Page fetched (200, 79 KB). Company-level table only: not a project signal."
+  sample: "HTML table of partners and kWh"
+  tier: P2
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/epa_green_power_partnership/top30_tech_telecom.html"
+
+- id: doe_better_buildings_data_centers
+  name: "DOE Better Buildings data center partners"
+  publisher: "US Department of Energy"
+  category: unconventional
+  url: "https://betterbuildingssolutioncenter.energy.gov/sectors/data-centers"
+  endpoint: "https://betterbuildingssolutioncenter.energy.gov/sectors/data-centers"
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: "Partner list and case studies (PUE goals, showcase projects). Operator names only."
+  geography: "US"
+  refresh_cadence: "Occasional"
+  lead_time_signal: "None; background on efficiency-minded operators and the vendors featured in case studies."
+  novelty: "Low."
+  license_terms: "Public data."
+  verified: true
+  verified_note: "Page fetched (200, 92 KB). Marketing content; no project timing."
+  sample: "HTML page"
+  tier: P2
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/doe_better_buildings_data_centers/sectors_data_centers.html"
+
+- id: usace_orm_public_api
+  name: "USACE Regulatory ORM public API: permit decisions, jurisdictional determinations, pending notices"
+  publisher: "US Army Corps of Engineers"
+  category: federal_review
+  url: "https://permits.ops.usace.army.mil/orm-public"
+  endpoint: "https://permits.ops.usace.army.mil/orm-public-api/permits/search?da=true&max=200&q=%22data%20center%22"
+  access: api_json
+  auth: none
+  cors: "no"
+  format_notes: >-
+    GeoJSON FeatureCollection with total. Properties: projectName, applicant (person and company),
+    identifier/daNumber, district, vtype (jds, issued, pending, nepa_ea, wrda, emergency), permitType, actionTaken,
+    vdate, publicNoticeDate, jdType, ajdUrl (PDF of the determination letter, which names the requesting
+    consultant), county, state; point geometry (lon, lat). Supports q= full text and bbox=. OWNER/developer: yes
+    when a permit is issued (for example Amazon Data Services, Vantage Data Centers, Microsoft Corporation). Civil
+    or environmental consultant: often in the applicant string or the JD letter. Contractor, MW: no. No CORS header:
+    call from a server.
+  geography: "US, all 38 Corps districts"
+  refresh_cadence: "Daily (as-of timestamp 2026-12-08T07:23Z)"
+  lead_time_signal: >-
+    Wetland delineations and jurisdictional determinations are requested during site due diligence, typically 12 to
+    30 months before construction and before any announcement; code names appear here first.
+  novelty: >-
+    A keyless national JSON feed of greenfield sites under study; almost unknown outside environmental consulting.
+  license_terms: "US government public data, no restriction."
+  verified: true
+  verified_note: >-
+    q="data center" returned 70 features in 1.2 s: 36 JDs, 19 issued permits, 10 NEPA EAs, 3 pending, 2 WRDA.
+    Recent: 'Microsoft ENW02 Data Center Project' (MVP-2025-00472, 2026-10-29), 'Project Rosebud Data Center'
+    (NAB-2025-00423, 2026-08-28), 'Prairie Digital Campus' (NWK-2026-00156), 'Project Goldfinch data center at LEAP
+    - Boone County' (LRL-2025-00588), 'ATL088 Data Center (AWS Douglas County)' with applicant Amazon Data Services.
+    A second query (datacenter OR "data centre" OR hyperscale) returned 9 more. A sibling researcher also captured
+    this source under data/raw/permits/usace_orm_public. Same source as usace_orm_public in permits_aviation.yaml.
+  sample: "{\"projectName\":\"Project Rosebud Data Center\",\"identifier\":\"NAB-2025-00423-P10\",\"district\":\"Baltimore\",\"vtype\":\"jds\",\"vdate\":\"20260828\",\"coordinates\":[-76.14747,41.075]}"
+  tier: P0
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/usace_orm_public_api/orm_search_data_center.geojson.json"
+
+- id: usace_rrs_public_notices_page
+  name: "USACE Regulatory Request System public notices"
+  publisher: "US Army Corps of Engineers"
+  category: federal_review
+  url: "https://rrs.usace.army.mil/rrs/public-notices"
+  endpoint: "https://rrs.usace.army.mil/rrs/public-notices"
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: >-
+    Single-page app listing pending Individual Permit public notices by district, with PDF notices naming applicant,
+    agent (consultant), location and impacts.
+  geography: "US"
+  refresh_cadence: "Daily"
+  lead_time_signal: >-
+    Pending individual permits for large wetland impacts: applicant and consultant named 6 to 18 months before
+    construction.
+  novelty: "Same family as ORM; the notice PDFs carry the agent name."
+  license_terms: "US government public data."
+  verified: false
+  verified_note: >-
+    Shell page fetched (200, 1 KB, JavaScript app); the data API behind it was not explored here. A sibling
+    researcher saved a sample under data/raw/permits/usace_rrs_public_notices. Duplicate of usace_rrs_public_notices
+    in permits_aviation.yaml; use that entry.
+  sample: "n/a"
+  tier: P1
+  trust: primary_gov
+  saved_sample: null
+
+- id: fast41_permitting_council
+  name: "Federal Permitting Council FAST-41 portfolio (now lists data centers)"
+  publisher: "Federal Permitting Improvement Steering Council"
+  category: federal_review
+  url: "https://www.permitting.gov/projects/current-fast-41-portfolio"
+  endpoint: "https://www.permitting.gov/projects/current-fast-41-portfolio"
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: >-
+    HTML tables by sector and state: project title, description (sponsor, acreage, location, federal action),
+    permitting contact, link to the dashboard page. Sponsor/owner: yes. Other parties: no.
+  geography: "US"
+  refresh_cadence: "As projects are added (a few per month)"
+  lead_time_signal: >-
+    Data-center projects that need a federal permit and ask for FAST-41 coverage are disclosed with sponsor, acreage
+    and county, usually before local approvals finish.
+  novelty: "Data centers only became eligible recently; few trackers watch this page."
+  license_terms: "US government public data."
+  verified: true
+  verified_note: >-
+    Portfolio page fetched (125 KB). Lists 'Portsmouth Data Center: SB Energy proposes to construct a data center
+    complex on 2,700 acres adjacent to the DOE Portsmouth Site in Pike County, Ohio' and 'QTS Richmond Technology
+    Park Data Center 5 (RIC5)' (Corps authorisation for building DC5). The transparency-projects page had no
+    data-center entries.
+  sample: "Portsmouth Data Center | SB Energy | 2,700 acres | Pike County, Ohio | sector: High-performance computing"
+  tier: P1
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/fast41_permitting_council/current-fast-41-portfolio.html"
+
+- id: permits_performance_gov_dashboard
+  name: "Federal Permitting Dashboard project pages"
+  publisher: "Federal Permitting Council / GSA"
+  category: federal_review
+  url: "https://www.permits.performance.gov/projects"
+  endpoint: "https://www.permits.performance.gov/projects"
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: "Per-project permitting timetable with agencies and milestone dates."
+  geography: "US"
+  refresh_cadence: "Quarterly updates per project"
+  lead_time_signal: "Milestone dates for each federal action on a covered project."
+  novelty: "n/a"
+  license_terms: "Public data."
+  verified: false
+  verified_note: >-
+    HTTP 403 to scripted requests (two URLs tried). Use the permitting.gov portfolio page, which links to these
+    pages, and open them manually. Other researchers in this project saw the same refusals for several US utility
+    and regulator sites from this machine, so the block may be tied to this network or IP rather than to all
+    scripted clients: re-test from a US host before writing it off.
+  sample: "n/a"
+  tier: P2
+  trust: primary_gov
+  saved_sample: null
+
+- id: doe_ai_data_center_federal_sites
+  name: "DOE AI data center sites on federal land (Idaho, Oak Ridge, Paducah, Savannah River)"
+  publisher: "US Department of Energy"
+  category: federal_review
+  url: "https://www.energy.gov/articles/doe-announces-site-selection-ai-data-center-and-energy-infrastructure-development-federal"
+  endpoint: "https://www.energy.gov/articles/doe-announces-site-selection-ai-data-center-and-energy-infrastructure-development-federal"
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: >-
+    Press articles and site solicitation pages; names the four selected DOE sites and links to each site's
+    solicitation. Developer selections are announced per site.
+  geography: "ID, TN, KY, SC"
+  refresh_cadence: "Event driven"
+  lead_time_signal: >-
+    Solicitations and selections for multi-gigawatt campuses on federal land are published well before construction;
+    proposers and selected developers are named.
+  novelty: >-
+    Federal-land campuses bypass county permit feeds entirely, so they are invisible to permit-based trackers.
+  license_terms: "US government public data."
+  verified: true
+  verified_note: >-
+    Article fetched (200, 122 KB): 'DOE Announces Site Selection for AI Data Center and Energy Infrastructure
+    Development on Federal Lands'. Individual site solicitation pages were not crawled; pair with the Federal
+    Register API for notices.
+  sample: "title: DOE Announces Site Selection for AI Data Center and Energy Infrastructure Development on Federal Lands"
+  tier: P1
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/doe_ai_data_center_federal_sites/"
+
+- id: federal_register_api_energy_agencies
+  name: "Federal Register API (FERC pipeline, DOE, NRC, BLM, TVA, Corps, STB notices mentioning data centers)"
+  publisher: "Office of the Federal Register / GPO"
+  category: federal_review
+  url: "https://www.federalregister.gov/developers/documentation/api/v1"
+  endpoint: "https://www.federalregister.gov/api/v1/documents.json?per_page=20&order=newest&conditions[term]=%22data+center%22&conditions[publication_date][gte]=2026-06-01&conditions[agencies][]=federal-energy-regulatory-commission&conditions[agencies][]=energy-department&conditions[agencies][]=nuclear-regulatory-commission&conditions[agencies][]=land-management-bureau&conditions[agencies][]=tennessee-valley-authority&conditions[agencies][]=engineers-corps&conditions[agencies][]=surface-transportation-board&conditions[agencies][]=rural-utilities-service"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    JSON: title, abstract, agency_names, type, publication_date, html_url, document_number; full text search.
+    Applicant (pipeline or utility) named; data-center customer sometimes named in the body.
+  geography: "US"
+  refresh_cadence: "Daily (each business day)"
+  lead_time_signal: >-
+    Gas pipeline laterals and expansions whose FERC notices cite data-center demand are filed 1 to 3 years before
+    the load exists: an early pointer to behind-the-meter power for a campus.
+  novelty: >-
+    Following the gas and transmission paperwork to find the campus is not something permit trackers do.
+  license_terms: "Public domain."
+  verified: true
+  verified_note: >-
+    Unfiltered term search since 2026-09-01: 69 documents (noisy). With the eight energy and land agencies since
+    2026-06-01: 8 documents, including ETC Tiger Pipeline 'Franklin Farms Project' (scoping and EA schedule),
+    Natural Gas Pipeline Company of America 'Amarillo Expansion', Transwestern 'Green Chile Project', and an EIA
+    proposed new survey. 0.5 s, CORS *. The same API is registered in power_grid.yaml and seed_news_corporate.yaml
+    with other filters; this entry is the energy-and-land-agency filter.
+  sample: "{\"d\":\"2026-11-05\",\"t\":\"Natural Gas Pipeline Company of America, LLC; Notice of Scoping Period ... Proposed Amarillo Expansion\"}"
+  tier: P1
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/federal_register_api_energy_agencies/fr_data_center_energy_agencies.json"
+
+- id: regulations_gov_api
+  name: "Regulations.gov v4 API (docket documents and public comments)"
+  publisher: "GSA eRulemaking"
+  category: risk_policy
+  url: "https://open.gsa.gov/api/regulationsgov/"
+  endpoint: "https://api.regulations.gov/v4/documents?filter[searchTerm]=%22data%20center%22&sort=-postedDate&page[size]=5&api_key=DEMO_KEY"
+  access: api_json
+  auth: free_key
+  cors: "yes"
+  format_notes: >-
+    JSON:API documents with title, agencyId, docketId, postedDate, documentType. Mostly supporting material and
+    comments.
+  geography: "US federal"
+  refresh_cadence: "Daily"
+  lead_time_signal: >-
+    Opposition and species-petition dockets that cite specific data-center projects (risk flags), not a project
+    feed.
+  novelty: "Finds federal-level opposition material tied to named local projects."
+  license_terms: >-
+    Public data; api.data.gov key (free). The shared DEMO_KEY works for testing at low rate limits.
+  verified: true
+  verified_note: >-
+    DEMO_KEY returned 17,153 matches in 1.7 s, CORS *. Newest items were Fish and Wildlife Service petition
+    attachments, one titled 'Bessemer City Council approves $14 billion data center project in 5-2 vote'. Very
+    noisy.
+  sample: "FWS-R4-ES-2025-1440-0004 | Bessemer City Council approves $14 billion data center project in 5-2 vote | 2026-12-08"
+  tier: P2
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/regulations_gov_api/"
+
+- id: epa_eis_database
+  name: "EPA Environmental Impact Statement database"
+  publisher: "US EPA"
+  category: federal_review
+  url: "https://cdxapps.epa.gov/cdx-enepa-II/public/action/eis/search"
+  endpoint: "https://cdxapps.epa.gov/cdx-enepa-II/public/action/eis/search"
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: "Form-based search of EIS records (title, lead agency, state, dates, documents)."
+  geography: "US"
+  refresh_cadence: "Weekly"
+  lead_time_signal: >-
+    Only projects with a full federal EIS; private-land data centers almost never trigger one. Relevant for
+    associated transmission and generation.
+  novelty: "Low."
+  license_terms: "Public data."
+  verified: false
+  verified_note: >-
+    The search form page loads (200) but a GET with a title parameter redirected to the CDX home page; a form POST
+    was not attempted. Expected yield for data centers is very low.
+  sample: "n/a"
+  tier: P2
+  trust: primary_gov
+  saved_sample: null
+
+- id: blm_eplanning_nepa_register
+  name: "BLM National NEPA Register (ePlanning)"
+  publisher: "Bureau of Land Management"
+  category: federal_review
+  url: "https://eplanning.blm.gov/"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: "NEPA projects on BLM land: name, office, applicant, documents."
+  geography: "Western US public land"
+  refresh_cadence: "Continuous"
+  lead_time_signal: >-
+    Rights-of-way for transmission, gas and water lines serving western campuses, and any campus on BLM land
+    (Nevada, Utah, Arizona).
+  novelty: "Moderate."
+  license_terms: "Public data."
+  verified: false
+  verified_note: >-
+    The old search route (/eplanning-ui/search) now returns 404 from a Power Apps portal; the new search API was not
+    located. Untested.
+  sample: "n/a"
+  tier: P2
+  trust: primary_gov
+  saved_sample: null
+
+- id: nrc_adams_smr_filings
+  name: "NRC ADAMS filings (SMR and microreactor applications tied to data centers)"
+  publisher: "US Nuclear Regulatory Commission"
+  category: federal_review
+  url: "https://www.nrc.gov/reading-rm/adams.html"
+  endpoint: null
+  access: api_json
+  auth: free_key
+  cors: "unknown"
+  format_notes: "Document metadata and PDFs: applicant, docket, site, pre-application meeting notices."
+  geography: "US"
+  refresh_cadence: "Daily"
+  lead_time_signal: >-
+    Pre-application meetings and early site permits for reactors paired with data-center campuses appear years
+    ahead.
+  novelty: "Moderate; only a handful of projects."
+  license_terms: "Public data; the current ADAMS search API needs a free subscription key."
+  verified: false
+  verified_note: >-
+    The legacy keyless host adams.nrc.gov no longer resolves and adams-search.nrc.gov/api returned 404. Not tested
+    with a key. The Federal Register API already surfaces NRC notices.
+  sample: "n/a"
+  tier: P2
+  trust: primary_gov
+  saved_sample: null
+
+- id: ferc_elibrary_api
+  name: "FERC eLibrary search API (co-location, large-load and pipeline filings)"
+  publisher: "Federal Energy Regulatory Commission"
+  category: federal_review
+  url: "https://elibrary.ferc.gov/eLibrary/search"
+  endpoint: "POST https://elibrary.ferc.gov/eLibraryWebAPI/api/Search/AdvancedSearch  body: {\"searchText\":\"\\\"data center\\\" \\\"co-location\\\"\",\"searchFullText\":true,\"searchDescription\":true,\"dateSearches\":[{\"dateType\":\"filed_date\",\"startDate\":\"2026-09-01\",\"endDate\":\"2026-12-08\"}],\"resultsPerPage\":10,\"curPage\":1,\"groupBy\":\"NONE\",\"allDates\":false, ...empty arrays for affiliations, categories, libraries, docketSearches, classTypes}"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    JSON: totalHits, searchHits[] with acesssionNumber (sic), filedDate, description, docketNumbers, affiliations
+    (filer and counsel), document file ids. Full-text search inside filings. Utility and pipeline named; data-center
+    customer named in some interconnection and co-location filings; MW often in the text.
+  geography: "US wholesale power and interstate gas"
+  refresh_cadence: "Continuous"
+  lead_time_signal: >-
+    Interconnection service agreements, co-location arrangements and pipeline certificate applications name the
+    load, the substation and sometimes the customer 1 to 3 years ahead.
+  novelty: "The undocumented JSON search endpoint behind the public UI works without a key."
+  license_terms: "US government public data. Slow service: keep to occasional queries."
+  verified: true
+  verified_note: >-
+    POST returned 200 in 16.5 s with totalHits 68 for filings since 2026-09-01; CORS reflects origin. Hits include
+    PJM 'Large Load Integration Filings' interventions (ER27-520 and related dockets), Columbia Gas Transmission and
+    Vector Pipeline certificate applications, and Monitoring Analytics PJM state of the market reports.
+  sample: "{\"acc\":\"20261207-5195\",\"filed\":\"12/07/2026\",\"desc\":\"Motion to Intervene and Comments of the National Association of Manufacturers on PJM Interconnection, L.L.C.'s Large Load Integration Filings under ER27-520 et al\"}"
+  tier: P1
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/ferc_elibrary_api/"
+
+- id: ferc_form_715
+  name: "FERC Form 715 transmission planning filings"
+  publisher: "Federal Energy Regulatory Commission"
+  category: federal_review
+  url: "https://www.ferc.gov/industries-data/electric/electric-industry-forms/form-no-715-annual-transmission-planning-and-evaluation-report"
+  endpoint: null
+  access: pdf
+  auth: login
+  cors: "no"
+  format_notes: "Power-flow base cases and planning criteria."
+  geography: "US"
+  refresh_cadence: "Annual"
+  lead_time_signal: "Would show planned load at buses, but it is restricted."
+  novelty: "n/a"
+  license_terms: >-
+    Critical Energy Infrastructure Information: access needs an approved CEII request and non-disclosure agreement.
+  verified: false
+  verified_note: >-
+    Not fetched: the useful parts are CEII-restricted by rule, so it fails the free and open test. Dead.
+  sample: "n/a"
+  tier: dead
+  trust: primary_gov
+  saved_sample: null
+
+- id: fcc_uls_asr_bulk
+  name: "FCC ULS licence and Antenna Structure Registration bulk files; FCC open data"
+  publisher: "Federal Communications Commission"
+  category: infrastructure
+  url: "https://www.fcc.gov/wireless/data/public-access-files-database-downloads"
+  endpoint: "https://data.fcc.gov/download/pub/uls/complete/  (r_tower.zip, a_tower.zip, l_micro.zip, l_market.zip)"
+  access: csv
+  auth: none
+  cors: "no"
+  format_notes: >-
+    Pipe-delimited tables inside weekly ZIPs: ASR registrations (owner entity, structure coordinates, height, dates)
+    and microwave licences (licensee, site coordinates). Licensee/owner: yes. opendata.fcc.gov (Socrata) carries
+    earth-station registrations.
+  geography: "US"
+  refresh_cadence: "Weekly full files, daily transactions"
+  lead_time_signal: >-
+    Assessed as weak: data-center operators rarely hold their own microwave or tower registrations; towers above 200
+    ft near airports are already caught by FAA filings. Occasional hit for a campus rooftop earth station.
+  novelty: "Tested and judged low value for this use."
+  license_terms: "US government public data."
+  verified: true
+  verified_note: >-
+    Directory listing fetched (200) showing r_tower.zip, a_tower.zip, l_micro.zip, l_market.zip. The old JSON
+    licence-view API (data.fcc.gov/api/license-view) now returns 'Page Not Found'. The Socrata catalogue for
+    opendata.fcc.gov lists 'Protected FSS Earth Station Registration' (acbv-jbb4, updated 2026-11-24). No
+    data-center-specific rows were extracted.
+  sample: "href=\"r_tower.zip\" href=\"l_micro.zip\""
+  tier: P2
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/fcc_uls_asr_bulk/"
+
+- id: fcc_broadband_fiber_maps
+  name: "FCC National Broadband Map (fiber availability)"
+  publisher: "Federal Communications Commission"
+  category: infrastructure
+  url: "https://broadbandmap.fcc.gov/data-download"
+  endpoint: null
+  access: csv
+  auth: free_key
+  cors: "unknown"
+  format_notes: >-
+    Location-level availability by provider and technology; not long-haul or dark fiber routes.
+  geography: "US"
+  refresh_cadence: "Twice a year"
+  lead_time_signal: "None for timing; mass-market broadband availability is not what campuses buy."
+  novelty: "n/a"
+  license_terms: "Public data; API needs a free registered token."
+  verified: false
+  verified_note: "Not fetched; assessed from documentation knowledge as the wrong kind of fiber data. Skip."
+  sample: "n/a"
+  tier: P2
+  trust: primary_gov
+  saved_sample: null
+
+
+# ============================== PART A. Finance, recorder, state permits, water, utility, internet infrastructure ==============================
+
+- id: msrb_emma
+  name: "MSRB EMMA municipal bond disclosures (industrial development bonds, official statements)"
+  publisher: "Municipal Securities Rulemaking Board"
+  category: finance
+  url: "https://emma.msrb.org/"
+  endpoint: "https://emma.msrb.org/Search/Search.aspx"
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: >-
+    Official statements (PDF) for conduit bonds name the project, borrower, developer and often the construction
+    manager and cost.
+  geography: "US"
+  refresh_cadence: "Continuous"
+  lead_time_signal: >-
+    Bond offering documents for a campus are posted at financing, usually at or before construction start.
+  novelty: "High value content, but not scriptable under its terms."
+  license_terms: >-
+    EMMA Terms of Use must be accepted and prohibit using any automated or data gathering or extraction method;
+    robots.txt disallows PDFs. Manual lookups only; MSRB sells data subscriptions.
+  verified: false
+  verified_note: >-
+    Search page fetched (113 KB): it presents the Terms of Use, whose text bars automated data gathering. No public
+    API. Treated as dead for scripted use; fine for an analyst to check by hand for a named county or authority.
+  sample: "n/a"
+  tier: dead
+  trust: industry_body
+  saved_sample: null
+
+- id: sec_edgar_fts_abs
+  name: "SEC EDGAR full-text search for data-center ABS/CMBS filings (ABS-15G, ABS-EE, 424B5, 8-K)"
+  publisher: "US Securities and Exchange Commission"
+  category: finance
+  url: "https://efts.sec.gov/LATEST/search-index?q=%22data%20center%22"
+  endpoint: "https://efts.sec.gov/LATEST/search-index?q=%22data%20center%22%20%22critical%20load%22&forms=ABS-EE,424B5,ABS-15G,8-K&dateRange=custom&startdt=2026-01-01&enddt=2026-12-08"
+  access: api_json
+  auth: none
+  cors: "no"
+  format_notes: >-
+    Elasticsearch-style JSON: hits.total, hits.hits[] with _id (accession:filename), display_names (issuer and CIK),
+    form, file_date. The exhibits (agreed-upon-procedures reports, offering memoranda excerpts) list securitised
+    properties with address, tenant, critical load in kW or MW and appraised value. Owner/issuer: yes. MW: yes
+    inside exhibits. Design firm, contractor: no.
+  geography: "US"
+  refresh_cadence: "Real time"
+  lead_time_signal: >-
+    Securitisation of a campus happens once leased, so it lags construction; it is the best free source of
+    per-building MW and tenant facts for owned portfolios (Sabey, Stack, Vantage, Aligned, CyrusOne, Switch
+    issuers).
+  novelty: "Property-level MW from ABS exhibits is rarely harvested."
+  license_terms: >-
+    Public domain. SEC fair-access policy: at most 10 requests a second and a declared User-Agent with organisation
+    name and contact email.
+  verified: true
+  verified_note: >-
+    Search JSON returned 6 hits in 1.7 s (no CORS header): Sabey Data Center Asset Holdings LLC ABS-15G
+    (2026-01-16), STACK INFRASTRUCTURE PARENT, LLC ABS-15G (2026-02-05), Blue Owl Digital Infrastructure Trust 8-K,
+    Applied Digital 8-K. Fetching the exhibit itself from www.sec.gov/Archives returned 403 'Undeclared Automated
+    Tool' for both a browser-like and a generic client name; the SEC wants a real contact email in the User-Agent,
+    which was deliberately not supplied here. Set your own declared User-Agent to read the property lists. A sibling
+    researcher also sampled EDGAR FTS under data/raw/seed/sec_edgar_fts. General EDGAR search is registered as
+    sec_edgar_full_text_search in seed_news_corporate.yaml; this entry is the ABS filter.
+  sample: "{\"id\":\"0001193125-26-039159:d77546dex991.htm\",\"names\":[\"STACK INFRASTRUCTURE PARENT, LLC  (CIK 0001765411)\"],\"form\":\"ABS-15G\",\"date\":\"2026-02-05\"}"
+  tier: P1
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/sec_edgar_fts_abs/"
+
+- id: maricopa_recorder_api
+  name: "Maricopa County Recorder document search"
+  publisher: "Maricopa County Recorder (AZ)"
+  category: unconventional
+  url: "https://recorder.maricopa.gov/recording/document-search.html"
+  endpoint: "https://publicapi.recorder.maricopa.gov/documents/search?businessNames=..."
+  access: api_json
+  auth: none
+  cors: "no"
+  format_notes: >-
+    Recorded documents by party name: deeds, deeds of trust (lender), easements (utility), mechanic's liens, notices
+    of completion.
+  geography: "Maricopa County AZ"
+  refresh_cadence: "Daily"
+  lead_time_signal: >-
+    Deeds and utility easements at land stage; liens and notices of completion name contractors.
+  novelty: "High if reachable."
+  license_terms: "Public records; free web search."
+  verified: false
+  verified_note: >-
+    The JSON endpoint returned 403 to a scripted request. The web search may work in a browser; not scriptable as
+    tested. Other researchers in this project saw the same refusals for several US utility and regulator sites from
+    this machine, so the block may be tied to this network or IP rather than to all scripted clients: re-test from a
+    US host before writing it off.
+  sample: "n/a"
+  tier: P2
+  trust: primary_gov
+  saved_sample: null
+
+- id: county_recorder_noc_liens
+  name: "Free county recorder searches: Notices of Commencement and mechanic's liens (FL, OH, TX counties)"
+  publisher: "County clerks and recorders"
+  category: unconventional
+  url: "https://www.myfloridacounty.com/ori/index.do"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: >-
+    Florida Notices of Commencement name owner, general contractor, surety and lender before work starts. Ohio and
+    Texas county indexes show liens and deeds of trust. Each county uses a different vendor portal (Tyler, Kofile,
+    Landmark), usually with a disclaimer click-through and often a CAPTCHA.
+  geography: "County by county; Georgia GSCCCA and Loudoun County VA land records are paid"
+  refresh_cadence: "Daily"
+  lead_time_signal: >-
+    Notice of Commencement is filed days before construction starts and names owner, contractor and lender in one
+    document.
+  novelty: "Very high per record, but there is no uniform or scriptable access."
+  license_terms: "Public records; portal terms vary and several forbid automated access."
+  verified: false
+  verified_note: >-
+    Not verified. No statewide open dataset exists (Socrata catalogue search for mechanics liens: 0 results;
+    recorded-documents search returned only assessor sales files). Maricopa's API refused scripted access. Keep as
+    an analyst playbook for confirmed sites, not a feed.
+  sample: "n/a"
+  tier: P2
+  trust: primary_gov
+  saved_sample: null
+
+- id: ucc_filings_socrata
+  name: "State UCC filings on open data portals (Connecticut, Colorado, Oregon)"
+  publisher: "State Secretaries of State"
+  category: finance
+  url: "https://data.ct.gov/Business/Uniform-Commercial-Code-UCC-Lien-Filings/xfev-8smz"
+  endpoint: "https://data.ct.gov/resource/xfev-8smz.json?$q=%22data%20center%22&$limit=2"
+  access: socrata
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    CT xfev-8smz: debtor and secured party names and addresses, filing type and dates. Colorado: wffy-3uut
+    (filings), 8upq-58vz (debtors), ap62-sav4 (secured parties), 4am6-w6u4 (collateral). Oregon: snfi-f79b (filings
+    entered last month), 2kf7-i54h (secured parties). Lender and debtor: yes.
+  geography: "CT, CO, OR (most states only offer form search, some paid)"
+  refresh_cadence: "Daily to monthly"
+  lead_time_signal: >-
+    Equipment and construction lenders filing against a project SPV; useful only once you know the SPV name.
+  novelty: "Moderate; coverage is three states that are not core data-center markets."
+  license_terms: "Public records, open data terms."
+  verified: true
+  verified_note: >-
+    CT and CO queries returned JSON (CORS *), but full-text matches for data center were noise (a service-centre
+    debtor, a 'Data Management Center' mailing address). Search by exact debtor SPV name instead. Colorado debtor
+    query took 9 s.
+  sample: "{\"debtor_nm_bus\":\"PAULS SERVICE CENTER INC\",\"sec_party_nm_bus\":\"First Data Merchant Services, LLC\"}"
+  tier: P2
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/ucc_filings_socrata/"
+
+- id: tdlr_tabs_projects
+  name: "Texas TDLR TABS architectural barriers project registrations"
+  publisher: "Texas Department of Licensing and Regulation"
+  category: unconventional
+  url: "https://www.tdlr.texas.gov/TABS/Search"
+  endpoint: "POST https://www.tdlr.texas.gov/TABS/Search/SearchProjects  form: draw=1&start=0&length=5&order[0][column]=3&order[0][dir]=desc&columns[3][data]=ProjectCreatedOn&ProjectName=data center  (headers X-Requested-With: XMLHttpRequest, Referer: https://www.tdlr.texas.gov/TABS/Search)"
+  access: api_json
+  auth: none
+  cors: "no"
+  format_notes: >-
+    JSON rows: ProjectNumber, ProjectName, FacilityName, City and County codes, TypeOfWork, EstimatedCost,
+    EstimatedStartDate, EstimatedEndDate, ProjectCreatedOn, ProjectStatus. The project detail page adds OWNER,
+    DESIGN FIRM (registered design professional), tenant, square footage and address. Contractor: no. MW: no.
+  geography: "Texas, every commercial project of $50,000 or more"
+  refresh_cadence: "Daily"
+  lead_time_signal: >-
+    Registration is required before construction documents are submitted for permit, so it leads building permits by
+    weeks to months and names the architect or engineer of record.
+  novelty: >-
+    A statewide, free, design-stage register with owner, designer and cost; unknown outside Texas accessibility
+    consulting.
+  license_terms: "Texas public information; fetch politely (about 11 s per call)."
+  verified: true
+  verified_note: >-
+    POST returned 200 in 11.2 s: recordsFiltered 286 for project names containing data center; newest TABS2027007453
+    'Bank of America - Richardson Data Center - Control Room Modernization', created 2026-12-07, estimated cost
+    $3,250,000, start 2027-01-15. A sibling researcher pulled the full set with details under
+    data/raw/local/tdlr_tabs. Same source as tdlr_tabs_search and tdlr_tabs_project_detail in
+    local_land_incentives.yaml, which hold the full pull.
+  sample: "{\"ProjectNumber\":\"TABS2027007453\",\"ProjectName\":\"Bank of America - Richardson Data Center - Control Room Modernization\",\"ProjectCreatedOn\":\"2026-12-07T14:28:33\",\"EstimatedCost\":3250000.0}"
+  tier: P0
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/tdlr_tabs_projects/tabs_search_data_center_newest5.json"
+
+- id: storage_tank_registries
+  name: "State petroleum storage tank registries (TX TCEQ delivery certificates, CO, NY, DE)"
+  publisher: "TCEQ; Colorado OPS; NYSDEC; Delaware DNREC"
+  category: unconventional
+  url: "https://data.texas.gov/dataset/jx8f-z4hu"
+  endpoint: "https://data.texas.gov/resource/jx8f-z4hu.json?$q=%22data%20center%22&$limit=5"
+  access: socrata
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    TX jx8f-z4hu: regulated_entity_name, owner_name and address, facility address, county, coordinates, tank_number,
+    capacity_gallons, product_type (diesel), status. CO iazk-c8xj: facility_name, address, lat/long,
+    number_of_tanks. NY pteg-c78n: bulk storage facilities and tanks. DE cgmv-7ssg: aboveground tanks. OWNER: yes.
+    Others: no.
+  geography: "TX, CO, NY, DE (plus Virginia via a sibling's DEQ sample)"
+  refresh_cadence: "Weekly to monthly"
+  lead_time_signal: >-
+    Generator fuel tanks are registered shortly before commissioning: a late-stage confirmation with the legal owner
+    name and tank count (a proxy for generator count).
+  novelty: "Counting diesel tanks to size backup generation is uncommon."
+  license_terms: "State open data, no restriction."
+  verified: true
+  verified_note: >-
+    TX: 36 rows match data center (for example LOWES DATA CENTER, San Antonio, 20,000 gal diesel, owner LOWES HOME
+    CENTERS LLC); mostly older underground tanks, few hyperscale sites. CO: 'Visa USA Inc Data Center', 3 tanks,
+    Highlands Ranch. NY full-text match was noise. CORS *, 1.2 to 4.5 s.
+  sample: "{\"regulated_entity_name\":\"LOWES DATA CENTER\",\"capacity_gallons\":\"20000\",\"product_type\":\"DIESEL\",\"facility_city\":\"SAN ANTONIO\"}"
+  tier: P2
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/storage_tank_registries/"
+
+- id: wa_lni_electrical_permits
+  name: "Washington L&I electrical permits"
+  publisher: "Washington Department of Labor and Industries"
+  category: unconventional
+  url: "https://secure.lni.wa.gov/epispub/"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: "Statewide electrical permits name the electrical contractor, site address and fee class."
+  geography: "Washington (outside cities that run their own programme)"
+  refresh_cadence: "Daily"
+  lead_time_signal: >-
+    Would name the electrical contractor on Quincy and East Wenatchee campuses at construction start.
+  novelty: "High in principle."
+  license_terms: "Public records."
+  verified: false
+  verified_note: >-
+    Not on data.wa.gov: the Socrata catalogue has only L&I contractor licence datasets (m8qx-ubtq and related), no
+    permits. The permit lookup is a form-based web app and was not scripted. Treated as not available as open data.
+  sample: "n/a"
+  tier: P2
+  trust: primary_gov
+  saved_sample: null
+
+- id: state_boiler_elevator_permits
+  name: "State boiler, elevator and crane registrations (TX TDLR, MI, MN, CA)"
+  publisher: "State licensing agencies"
+  category: unconventional
+  url: "https://www.tdlr.texas.gov/boilers/"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: "Equipment registrations by owner and address."
+  geography: "State by state"
+  refresh_cadence: "Varies"
+  lead_time_signal: "Late-stage: equipment registered at or after installation. Data centers have few boilers."
+  novelty: "Low yield."
+  license_terms: "Public records."
+  verified: false
+  verified_note: >-
+    A national Socrata catalogue search for boiler inspection datasets returned nothing; no open statewide dataset
+    was found for these registers. Not pursued further.
+  sample: "n/a"
+  tier: P2
+  trust: primary_gov
+  saved_sample: null
+
+- id: state_dot_superload_permits
+  name: "State DOT oversize/overweight (superload) permits for transformer moves"
+  publisher: "State DOTs"
+  category: unconventional
+  url: "https://www.arcgis.com/sharing/rest/search?q=superload"
+  endpoint: "https://www.arcgis.com/sharing/rest/search?q=oversize%20overweight%20permits%20type:%22Feature%20Service%22&f=json&num=8"
+  access: arcgis_rest
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    What exists openly: corridor and restriction layers (MnDOT superload corridors, IDOT obstructions). Permit-level
+    records with origin, destination and load description are not published.
+  geography: "n/a"
+  refresh_cadence: "n/a"
+  lead_time_signal: "Would flag 300-ton transformer deliveries a few months before energisation."
+  novelty: "Good idea, no data."
+  license_terms: "n/a"
+  verified: false
+  verified_note: >-
+    ArcGIS Online search (keyless, works) found 6 superload and 34 oversize/overweight items; the two that looked
+    like permit-level layers ('Oversize Overweight Permit Locations', KDOT 'K-TRIPS On-System Permit Types') refused
+    anonymous access. The national Socrata search found only FHWA enforcement summaries. New York's highway work
+    permit dataset (data.ny.gov 698j-9a6e) returned no data-center rows. Dead as a feed.
+  sample: "n/a"
+  tier: dead
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/arcgis_online_item_search/"
+
+- id: twdb_well_reports
+  name: "Texas well reports (TDLR Submitted Driller's Reports via TWDB): monitor wells, soil borings and test wells"
+  publisher: "Texas Water Development Board / TDLR"
+  category: unconventional
+  url: "https://www3.twdb.texas.gov/apps/waterdatainteractive/groundwaterdataviewer"
+  endpoint: "https://services.twdb.texas.gov/arcgis/rest/services/Public/WellReports/MapServer/0/query?where=DateOfWellCompletion>=DATE '2021-01-01'&geometry=-99.785,32.501&geometryType=esriGeometryPoint&inSR=4326&distance=4000&units=esriSRUnit_Meter&spatialRel=esriSpatialRelIntersects&outFields=WellReportTrackingNumber,WellType,ProposedUse,WellOwner,WellStreet,WellCity,LatitudeDD,LongitudeDD,DateOfWellCompletion,BoreholeDepthFt&orderByFields=DateOfWellCompletion DESC&f=json"
+  access: arcgis_rest
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Fields: WellReportTrackingNumber, WellType, ProposedUse (Monitor, Environmental Soil Boring, Test Well,
+    Industrial, Closed-Loop Geothermal...), County, WellOwner, WellStreet, WellCity, LatitudeDD, LongitudeDD,
+    DateOfWellCompletion, BoreholeDepthFt. WellOwner is the developer SPV, the operator or the engineering firm that
+    ordered the borings. OWNER/developer: yes. CIVIL or geotechnical engineer: sometimes (as owner of record).
+    Contractor, MW: no. Query by owner name (LIKE) or by radius around a point with a date filter.
+  geography: "Texas, 2001 to present"
+  refresh_cadence: "Continuous (drillers must file within 60 days)"
+  lead_time_signal: >-
+    Environmental monitor wells, soil borings and test wells are drilled during land due diligence and geotechnical
+    investigation, typically 6 to 24 months before vertical construction, and the report names who paid for them.
+  novelty: >-
+    Nobody treats driller reports as a real-estate signal; it exposes the developer and sometimes the civil engineer
+    at the due-diligence stage, with coordinates.
+  license_terms: "Texas public data, no restriction."
+  verified: true
+  verified_note: >-
+    Owner LIKE '%DATA CENT%': newest rows are 'NTT Global Data Centers AUI, LLC, 15000 Cameron Rd, Pflugerville',
+    monitor wells completed 2026-06-25/26; 21 such reports since 2025-01-01. Radius query 4 km around the Abilene
+    campus: 18 test wells for 'Crusoe Energy Systems LLC, 615 FM 2404' (2026-04-30) and a 2024-05 boring owned by
+    'Pape Dawson Consulting Engineers' (the civil engineer). 0.6 to 1.1 s; CORS reflects origin.
+  sample: "{\"ProposedUse\":\"Monitor\",\"County\":\"Travis\",\"WellOwner\":\"NTT Global Data Centers AUI, LLC\",\"WellStreet\":\"15000 Cameron Rd\",\"WellCity\":\"Pflugerville\",\"LatitudeDD\":30.41236,\"LongitudeDD\":-97.570458,\"BoreholeDepthFt\":50.0}"
+  tier: P0
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/twdb_well_reports/"
+
+- id: adwr_well_registry
+  name: "Arizona ADWR Well Registry (Wells 55)"
+  publisher: "Arizona Department of Water Resources"
+  category: unconventional
+  url: "https://azwatermaps.azwater.gov/wellreg"
+  endpoint: "https://services.arcgis.com/C34zQ7veRS0V1t04/arcgis/rest/services/Well_Registry_2024/FeatureServer/0/query?where=UPPER(OWNER_NAME) LIKE '%DATA CENT%'&outFields=*&f=json"
+  access: arcgis_rest
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Fields: REGISTRY_ID, OWNER_NAME, WELLTYPE, WELL_TYPE_GROUP, APPLICATION_DATE, APPROVED, INSTALLED, WELL_DEPTH,
+    PUMPRATE, COUNTY, AMA, CADASTRAL, ADDRESS1, CITY, WATER_USE, SITE_USE, UTM coordinates. OWNER: yes. Others: no.
+  geography: "Arizona"
+  refresh_cadence: "Layer last edited 2026-12 (frequent)"
+  lead_time_signal: >-
+    Notices of intent to drill monitor, geotechnical and production wells on Phoenix-area campus parcels precede
+    construction and name the owner.
+  novelty: "Same due-diligence logic as the Texas driller reports, for the Phoenix market."
+  license_terms: "Arizona public data."
+  verified: true
+  verified_note: >-
+    Layer metadata and query returned in 0.4 to 1.0 s, CORS *. Owner filter returned Microsoft-owned environmental
+    monitoring wells in Maricopa County (Phoenix AMA, West Salt River Valley). Filter on APPLICATION_DATE for new
+    filings.
+  sample: "{\"REGISTRY_ID\":\"482907\",\"OWNER_NAME\":\"  MICROSOFT\",\"WELLTYPE\":\"ENV - SOIL VAPOR EXTRACTION / MONITORING\",\"COUNTY\":\"MARICOPA\",\"AMA\":\"PHOENIX AMA\"}"
+  tier: P1
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/adwr_well_registry/"
+
+- id: state_water_rights_withdrawal_permits
+  name: "State water rights and withdrawal permits (TCEQ water rights, Virginia DEQ VWP, Colorado DWR)"
+  publisher: "State water agencies"
+  category: unconventional
+  url: "https://data.colorado.gov/Water/DWR-Well-Application-Permit/wumm-7awb"
+  endpoint: "https://data.colorado.gov/resource/wumm-7awb.json?$q=%22data%20center%22&$limit=2"
+  access: socrata
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Colorado DWR well permit applications (applicant, use, location). Texas surface water rights and Virginia water
+    withdrawal permits were not located as open APIs in this session.
+  geography: "State by state"
+  refresh_cadence: "Varies"
+  lead_time_signal: >-
+    Large withdrawal permits for cooling water would precede operation by a year or more, but most campuses buy
+    municipal water and never file.
+  novelty: "Low yield."
+  license_terms: "State open data."
+  verified: false
+  verified_note: >-
+    Colorado dataset reachable (200, CORS *) but returned an empty list for data center. No real data-center rows
+    seen, so not counted as verified. Municipal water and sewer capacity agreements live in council agendas, covered
+    elsewhere.
+  sample: "[]"
+  tier: P2
+  trust: primary_gov
+  saved_sample: null
+
+- id: epa_echo_cwa_npdes
+  name: "EPA ECHO Clean Water Act facility search (NPDES permits, cooling-tower blowdown)"
+  publisher: "US EPA"
+  category: unconventional
+  url: "https://echo.epa.gov/facilities/facility-search?mediaSelected=cwa"
+  endpoint: "https://echodata.epa.gov/echo/cwa_rest_services.get_facilities?output=JSON&p_fn=data%20center&p_st=VA"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Two-step API: get_facilities returns QueryID and row counts; get_qid?qid=... returns facility rows (name,
+    address, permit number, permit status and dates, lat/long, SIC/NAICS). Mostly construction stormwater general
+    permit coverage for data-center sites; individual permits are rare. Operator name: yes.
+  geography: "US"
+  refresh_cadence: "Weekly"
+  lead_time_signal: >-
+    Construction stormwater coverage is obtained just before grading; the permittee name is often the GC or the
+    owner SPV.
+  novelty: "Using the water side of ECHO rather than air permits."
+  license_terms: "US government public data."
+  verified: true
+  verified_note: >-
+    Returned QueryRows 60 for facility names containing data center in Virginia (34 with inspections) in 0.9 s; CORS
+    reflects origin. Rows not paged in this session. Sibling researchers cover ECHO air and the EPA construction
+    general permit eNOI search.
+  sample: "{\"Results\":{\"Message\":\"Success\",\"QueryRows\":\"60\",\"INSPRows\":\"34\",\"QueryID\":\"132\"}}"
+  tier: P2
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/epa_echo_cwa_npdes/"
+
+- id: ercot_rpg_large_load
+  name: "ERCOT Regional Planning Group submissions and large-load reports"
+  publisher: "ERCOT"
+  category: infrastructure
+  url: "https://www.ercot.com/committees/rpg"
+  endpoint: "https://www.ercot.com/committees/rpg"
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: >-
+    RPG project submissions (PDF) name the transmission owner, county, new substations and the load in MW that
+    drives the project.
+  geography: "Texas (ERCOT)"
+  refresh_cadence: "Monthly meetings"
+  lead_time_signal: "Transmission projects justified by a named large load, 2 to 4 years ahead."
+  novelty: "High value."
+  license_terms: "Public documents, but the website blocks scripts."
+  verified: false
+  verified_note: >-
+    www.ercot.com returned 403 to scripted requests on three URLs (committee page, large-load page and the MIS
+    document-list JSON). Readable in a browser only; ERCOT's public API needs a free subscription key. Dead for
+    keyless scripting. Other researchers in this project saw the same refusals for several US utility and regulator
+    sites from this machine, so the block may be tied to this network or IP rather than to all scripted clients:
+    re-test from a US host before writing it off.
+  sample: "n/a"
+  tier: P1
+  trust: industry_body
+  saved_sample: null
+
+- id: puct_interchange_ccn
+  name: "Texas PUC Interchange filings (CCN applications for lines to named substations)"
+  publisher: "Public Utility Commission of Texas"
+  category: infrastructure
+  url: "https://interchange.puc.texas.gov/"
+  endpoint: "https://interchange.puc.texas.gov/search/filings/?UtilityType=A&Description=data%20center"
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: "Dockets and filings (PDF) with utility, route, substation names and need statements."
+  geography: "Texas"
+  refresh_cadence: "Daily"
+  lead_time_signal: "CCN applications name the substation and the load 1 to 3 years ahead."
+  novelty: "High value."
+  license_terms: "Public records, but behind a bot challenge."
+  verified: false
+  verified_note: >-
+    Returned 403 with a Cloudflare 'Attention Required' challenge. Not scriptable without defeating bot protection.
+    Browser only. Other researchers in this project saw the same refusals for several US utility and regulator sites
+    from this machine, so the block may be tied to this network or IP rather than to all scripted clients: re-test
+    from a US host before writing it off.
+  sample: "n/a"
+  tier: P1
+  trust: primary_gov
+  saved_sample: null
+
+- id: tva_nepa_reviews
+  name: "TVA environmental reviews (NEPA) for substations and lines serving large loads"
+  publisher: "Tennessee Valley Authority"
+  category: federal_review
+  url: "https://www.tva.com/environment/environmental-stewardship/environmental-reviews"
+  endpoint: "https://www.tva.com/environment/environmental-stewardship/environmental-reviews"
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: >-
+    Environmental assessments naming the delivery point, county and often the customer project.
+  geography: "TN, AL, MS, KY and parts of GA, NC, VA"
+  refresh_cadence: "Continuous"
+  lead_time_signal: >-
+    EAs for new 161 kV or 500 kV delivery points to industrial customers appear 1 to 2 years ahead.
+  novelty: "Federal utility paperwork reveals campuses in a region with thin county data."
+  license_terms: "Public documents, but the site is behind a bot challenge."
+  verified: false
+  verified_note: >-
+    Returned 403 'Just a moment...' (Cloudflare challenge). Not scriptable. TVA notices that reach the Federal
+    Register are caught by the Federal Register API entry. Other researchers in this project saw the same refusals
+    for several US utility and regulator sites from this machine, so the block may be tied to this network or IP
+    rather than to all scripted clients: re-test from a US host before writing it off.
+  sample: "n/a"
+  tier: P2
+  trust: primary_gov
+  saved_sample: null
+
+- id: dominion_transmission_project_pages
+  name: "Dominion Energy power line project pages (data center alley)"
+  publisher: "Dominion Energy"
+  category: infrastructure
+  url: "https://www.dominionenergy.com/projects-and-facilities/electric-projects/power-line-projects"
+  endpoint: "https://www.dominionenergy.com/projects-and-facilities/electric-projects/power-line-projects"
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: "Project pages with route maps, substation names, need statements and schedules."
+  geography: "Virginia, North Carolina"
+  refresh_cadence: "As projects launch"
+  lead_time_signal: "New 230 kV and 500 kV lines and substations named for the load pocket, 2 to 4 years ahead."
+  novelty: "Moderate."
+  license_terms: "Company website terms."
+  verified: false
+  verified_note: >-
+    Returned 403 to a scripted request. Browser only. The PJM TEAC supplemental project slides (captured by a
+    sibling under data/raw/power_grid) carry the same projects in scriptable form. Other researchers in this project
+    saw the same refusals for several US utility and regulator sites from this machine, so the block may be tied to
+    this network or IP rather than to all scripted clients: re-test from a US host before writing it off.
+  sample: "n/a"
+  tier: P2
+  trust: commercial_free_tier
+  saved_sample: null
+
+- id: electric_coop_board_minutes
+  name: "Electric cooperative and municipal utility board minutes"
+  publisher: "Individual cooperatives and public power utilities"
+  category: infrastructure
+  url: "https://www.electric.coop/our-organization/nreca-member-directory"
+  endpoint: null
+  access: pdf
+  auth: none
+  cors: "no"
+  format_notes: >-
+    Board minutes and annual-meeting notices mention new large-load contracts, substations and wholesale power
+    amendments, sometimes with MW.
+  geography: "Rural US"
+  refresh_cadence: "Monthly"
+  lead_time_signal: >-
+    Co-ops approve service agreements and substation budgets for rural campuses 1 to 2 years before energisation.
+  novelty: "High, because rural campuses are the hardest to see, but there is no aggregator."
+  license_terms: "Varies; many co-ops only share minutes with members."
+  verified: false
+  verified_note: >-
+    Not tested: there is no common platform or index, and many co-ops do not publish minutes at all. Would need a
+    hand-built watchlist of perhaps 30 co-ops in target counties. Idea only.
+  sample: "n/a"
+  tier: P2
+  trust: industry_body
+  saved_sample: null
+
+- id: peeringdb_new_facilities
+  name: "PeeringDB facility records filtered by created date"
+  publisher: "PeeringDB"
+  category: infrastructure
+  url: "https://www.peeringdb.com/advanced_search?reftag=fac"
+  endpoint: "https://www.peeringdb.com/api/fac?country=US&created__gte=2026-06-01&limit=8&depth=0"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    JSON: id, name, org_name, address1, city, state, zipcode, latitude, longitude, created, updated, status, clli,
+    npanxx, available_voltage_services, property (owner/lease). Operator: yes. Filters like created__gte and
+    updated__gte work without a key.
+  geography: "Global"
+  refresh_cadence: "Real time"
+  lead_time_signal: >-
+    Colocation operators register a facility when they start selling interconnection, often at or shortly before
+    opening; new records with exact coordinates.
+  novelty: "The created-date filter turns a directory into a new-facility feed."
+  license_terms: >-
+    PeeringDB acceptable use policy: free for operational purposes; anonymous queries are rate limited (about 20 a
+    minute), a free API key lifts that. Do not resell the data.
+  verified: true
+  verified_note: >-
+    Returned 6 US facilities created since 2026-06-01 in 0.6 s (CORS reflects origin): Centersquare Seattle SEA1-A
+    (Tukwila), Cloudnium Phoenix (Tempe) and Chicago (Lombard), CoreSite Denver DE3, IXP.US Wichita, 2210Cortez LLC.
+    A sibling saved the full US facility list under data/raw/seed/peeringdb_fac_us. The full facility list is
+    registered as peeringdb_fac_us in seed_news_corporate.yaml; this entry is the created-date filter.
+  sample: "{\"id\":17733,\"name\":\"CoreSite - Denver (DE3)\",\"address1\":\"4900 Race Street\",\"city\":\"Denver\",\"latitude\":39.785596,\"longitude\":-104.96294,\"created\":\"2026-11-17T03:52:33Z\"}"
+  tier: P1
+  trust: open_community
+  saved_sample: "data/raw/unconventional/peeringdb_new_facilities/"
+
+- id: arin_whois_rws
+  name: "ARIN Whois-RWS (organisations and network allocations)"
+  publisher: "American Registry for Internet Numbers"
+  category: infrastructure
+  url: "https://www.arin.net/resources/registry/whois/rws/api/"
+  endpoint: "https://whois.arin.net/rest/orgs;name=Crusoe*"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    XML or JSON (Accept header): organisation handles, addresses, registration dates, related networks and ASNs.
+  geography: "North America"
+  refresh_cadence: "Real time"
+  lead_time_signal: >-
+    A new organisation record or ASN for an AI cloud operator shows where it is registering networks; weak
+    geographic signal because addresses are corporate.
+  novelty: "Moderate; mainly useful to confirm that a new entity is a real operator."
+  license_terms: "ARIN Whois terms of use: no bulk harvesting for marketing; lookups are fine."
+  verified: true
+  verified_note: "Wildcard organisation search returned XML (200, 0.7 s, CORS *)."
+  sample: "XML orgRef list for name=Crusoe*"
+  tier: P2
+  trust: industry_body
+  saved_sample: "data/raw/unconventional/arin_whois_rws/"
+
+- id: cloud_ip_ranges_regions
+  name: "Cloud provider published IP range files (new region codes)"
+  publisher: "Amazon Web Services; Google Cloud"
+  category: infrastructure
+  url: "https://docs.aws.amazon.com/vpc/latest/userguide/aws-ip-ranges.html"
+  endpoint: "https://ip-ranges.amazonaws.com/ip-ranges.json ; https://www.gstatic.com/ipranges/cloud.json"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    AWS: prefixes[] with region, service, network_border_group (local zones appear here, for example
+    us-east-1-atl-1). Google: prefixes[] with scope (region). Diff the distinct region and border-group list daily.
+  geography: "Global"
+  refresh_cadence: "Several times a week"
+  lead_time_signal: >-
+    A new region or local-zone code shows up in the IP file when the provider starts numbering it, weeks to months
+    before general availability; metro-level only.
+  novelty: "Region codes leak through routing data before marketing pages."
+  license_terms: "Published for customer use; no restriction on reading."
+  verified: true
+  verified_note: >-
+    AWS file 2.8 MB (createDate 2026-12-08-20-17-05, CORS *); Google file 119 KB (no CORS header). Both parsed;
+    trimmed region lists saved.
+  sample: "{\"ip_prefix\":\"3.5.140.0/22\",\"region\":\"ap-northeast-2\",\"service\":\"AMAZON\",\"network_border_group\":\"ap-northeast-2\"}"
+  tier: P2
+  trust: commercial_free_tier
+  saved_sample: "data/raw/unconventional/cloud_ip_ranges_regions/"
+
+- id: cloudflare_radar
+  name: "Cloudflare Radar API"
+  publisher: "Cloudflare"
+  category: infrastructure
+  url: "https://developers.cloudflare.com/radar/"
+  endpoint: null
+  access: api_json
+  auth: free_key
+  cors: "unknown"
+  format_notes: "Traffic, routing and ASN statistics by country and network."
+  geography: "Global"
+  refresh_cadence: "Hourly"
+  lead_time_signal: "None at site level."
+  novelty: "n/a"
+  license_terms: "CC BY-NC 4.0; needs a free API token."
+  verified: false
+  verified_note: "Not tested (token required). Country and ASN granularity cannot locate a campus; skip."
+  sample: "n/a"
+  tier: P2
+  trust: commercial_free_tier
+  saved_sample: null
+
+- id: telegeography_submarine_cables
+  name: "TeleGeography submarine cable map data (landing points)"
+  publisher: "TeleGeography"
+  category: infrastructure
+  url: "https://www.submarinecablemap.com/"
+  endpoint: "https://www.submarinecablemap.com/api/v3/landing-point/landing-point-geo.json"
+  access: api_json
+  auth: none
+  cors: "no"
+  format_notes: "GeoJSON landing points (id, name, is_tbd) and cables (ready-for-service year, owners)."
+  geography: "Global coasts"
+  refresh_cadence: "Monthly"
+  lead_time_signal: >-
+    Planned cables (is_tbd or future ready-for-service year) hint at coastal campus clusters (Virginia Beach,
+    Hillsboro, Jacksonville) years ahead.
+  novelty: "Context layer."
+  license_terms: "CC BY-NC-SA 3.0: non-commercial with attribution to TeleGeography."
+  verified: true
+  verified_note: "Landing-point GeoJSON 362 KB fetched in 1.4 s; no CORS header."
+  sample: "{\"id\":\"piedra-santa-spain\",\"name\":\"...\",\"is_tbd\":false}"
+  tier: P2
+  trust: commercial_free_tier
+  saved_sample: "data/raw/unconventional/telegeography_submarine_cables/"
+
+
+# ============================== PART A. Corporate registries, labour statistics, web signals, procurement, opposition, discovery tools ==============================
+
+- id: gleif_lei_api
+  name: "GLEIF LEI API: new legal entity identifiers for data-center SPVs"
+  publisher: "Global Legal Entity Identifier Foundation"
+  category: corporate_registry
+  url: "https://www.gleif.org/en/lei-data/gleif-api"
+  endpoint: "https://api.gleif.org/api/v1/lei-records?filter[entity.legalName]=Vantage%20Data%20Centers&filter[entity.category]=GENERAL&page[size]=8&sort=-registration.initialRegistrationDate"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    JSON:API records: lei, entity.legalName, legalAddress and headquartersAddress, jurisdiction, category (GENERAL,
+    FUND...), registration.initialRegistrationDate, and relationship links to direct and ultimate parent (or a
+    reporting exception). Filter entity.category=GENERAL to drop ETFs and funds. OWNER/SPV and parent: yes. Others:
+    no.
+  geography: "Global"
+  refresh_cadence: "Golden copy published three times a day"
+  lead_time_signal: >-
+    Borrowers need an LEI to close financing, so site-coded SPVs (state plus number) are registered when a campus is
+    being financed, typically before construction and before any announcement.
+  novelty: >-
+    Financial-plumbing data repurposed as a site pipeline: free, keyless, with dates and parent links, including
+    Delaware entities that are otherwise paywalled.
+  license_terms: "CC0 1.0, no restriction."
+  verified: true
+  verified_note: >-
+    Name filter 'Vantage Data Centers' with category GENERAL: 83 records, newest first 'Retained Vantage Data
+    Centers Development II, LLC' (2026-07-28), 'VANTAGE DATA CENTERS OH21, LLC' (2026-06-30), 'VANTAGE DATA CENTERS
+    TX41, LLC' (2025-07-08), 'VANTAGE DATA CENTERS WISCO ACQUISITION COMPANY, LLC'. Generic legalName 'data center'
+    in the US without the category filter: 44 records, half of them leveraged ETFs (noise). About 1 s, CORS *. The
+    direct-parent sub-resource returns 404 where the entity filed a reporting exception.
+  sample: "{\"lei\":\"2549003OA5LCZR71CM77\",\"name\":\"VANTAGE DATA CENTERS OH21, LLC\",\"hq\":{\"c\":\"Denver\",\"r\":\"US-CO\"},\"reg\":\"2026-06-30\"}"
+  tier: P0
+  trust: industry_body
+  saved_sample: "data/raw/unconventional/gleif_lei_api/"
+
+- id: state_sos_entities_socrata
+  name: "State business entity registers on open data portals (Colorado, New York, Oregon)"
+  publisher: "Colorado, New York and Oregon Secretaries of State"
+  category: corporate_registry
+  url: "https://data.colorado.gov/Business/Business-Entities-in-Colorado/4ykn-tg5h"
+  endpoint: "https://data.colorado.gov/resource/4ykn-tg5h.json?$where=upper(entityname) like '%25DATA CENTER%25'&$order=entityformdate DESC&$limit=3"
+  access: socrata
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    CO 4ykn-tg5h: entityid, entityname, principal address, entitytype, entitystatus, jurisdiction of formation,
+    entityformdate, agent name and address. NY n9v6-gdp6 (active corporations): current_entity_name,
+    initial_dos_filing_date, county, jurisdiction, process agent. OR tckn-sxa6 (active businesses) and esjy-u4fc
+    (new businesses last month): business_name, entity_type, registry_date, associated names and addresses. Entity
+    and registered agent: yes.
+  geography: "CO, NY, OR (Texas via the Comptroller entry; Delaware is paid; Virginia, Georgia, Ohio have form search only)"
+  refresh_cadence: "Daily"
+  lead_time_signal: >-
+    New LLCs with data center, digital, compute, campus or land-holdings names, and foreign (Delaware) registrations
+    in the state, appear at site-control stage.
+  novelty: "A dated new-entity feed by name pattern; it also catches opposition groups incorporating."
+  license_terms: "State open data, no restriction."
+  verified: true
+  verified_note: >-
+    CO: newest match 'Workhorse Data Centers, LLC' (Littleton, good standing, with agent). NY: 'CAU DATA CENTER
+    SOLUTIONS LLC', foreign LLC from Delaware, filed 2026-11-20. OR: newest match is 'WILLAMETTE VALLEY NEIGHBORS
+    AGAINST DATA CENTERS', a nonprofit registered 2026-10-30 (an opposition signal). 0.9 to 7.8 s, CORS *. An Iowa
+    dataset id guessed from memory returned 404.
+  sample: "{\"dos_id\":\"8139625\",\"current_entity_name\":\"CAU DATA CENTER SOLUTIONS LLC\",\"initial_dos_filing_date\":\"2026-11-20\",\"jurisdiction\":\"Delaware\"}"
+  tier: P1
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/state_sos_entities_socrata/"
+
+- id: tx_comptroller_franchise_search
+  name: "Texas Comptroller franchise tax account search (entity, officers, registered agent)"
+  publisher: "Texas Comptroller of Public Accounts"
+  category: corporate_registry
+  url: "https://comptroller.texas.gov/taxes/franchise/account-status/search"
+  endpoint: "https://comptroller.texas.gov/data-search/franchise-tax?name=data%20center  then  https://comptroller.texas.gov/data-search/franchise-tax/{taxpayerId}"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Search returns name, taxpayerId, mailing ZIP. Detail returns feiNumber, dbaName, mailing address,
+    rightToTransactTX, stateOfFormation, sosRegistrationStatus, effectiveSosRegistrationDate, sosFileNumber,
+    registeredAgentName and office address, reportYear and officerInfo[] (officer and director names, titles,
+    addresses). OWNER entity and named officers: yes.
+  geography: "Texas (every entity registered to do business there, including Delaware LLCs)"
+  refresh_cadence: "Live"
+  lead_time_signal: >-
+    A project SPV must register with the Secretary of State before buying land or signing an abatement; the
+    effective registration date and officers are visible the same day.
+  novelty: >-
+    A free JSON substitute for the paid Texas SOS search that also names the people behind code-named LLCs.
+  license_terms: >-
+    Texas public information; unofficial JSON endpoint behind the public search page, so keep volumes low.
+  verified: true
+  verified_note: >-
+    Search for 'data center' returned count 52 in 0.5 s (CORS *). Detail for taxpayer 14806851870 returned state of
+    formation, SOS registration date 04/14/1997, registered agent and officerInfo.
+  sample: "{\"name\":\"DATA CENTER INSTALLATION COMPANY, INC.\",\"taxpayerId\":\"17602451936\",\"mailingAddressZip\":\"77477\"}"
+  tier: P1
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/tx_comptroller_franchise_search/"
+
+- id: opencorporates_api
+  name: "OpenCorporates API"
+  publisher: "OpenCorporates"
+  category: corporate_registry
+  url: "https://api.opencorporates.com/"
+  endpoint: "https://api.opencorporates.com/v0.4/companies/search?q=data+center+holdings&jurisdiction_code=us_tx"
+  access: api_json
+  auth: login
+  cors: "no"
+  format_notes: "Company search across US state registers."
+  geography: "Global"
+  refresh_cadence: "Varies by register"
+  lead_time_signal: "Would unify new-entity searches across states."
+  novelty: "n/a"
+  license_terms: >-
+    API token required; free access is limited to approved public-benefit users, otherwise paid.
+  verified: false
+  verified_note: >-
+    Returned 401 'Invalid Api Token' with no key. There is no anonymous tier any more. Use GLEIF plus state portals
+    instead.
+  sample: "{\"error\":{\"message\":\"Invalid Api Token. Please check your OpenCorporates account\"}}"
+  tier: dead
+  trust: commercial_free_tier
+  saved_sample: null
+
+- id: delaware_division_of_corporations
+  name: "Delaware Division of Corporations entity search"
+  publisher: "State of Delaware"
+  category: corporate_registry
+  url: "https://icis.corp.delaware.gov/ecorp/entitysearch/namesearch.aspx"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: >-
+    Name search returns entity name and file number free; formation date, agent and status cost $10 to $20 per
+    entity.
+  geography: "Delaware"
+  refresh_cadence: "Live"
+  lead_time_signal: "Most project SPVs are Delaware LLCs, but the free tier shows almost nothing."
+  novelty: "n/a"
+  license_terms: "Free name lookup with CAPTCHA; details paid; automated use prohibited."
+  verified: false
+  verified_note: >-
+    Not fetched: paid details and CAPTCHA. Dead for this tracker; GLEIF and the foreign-registration records in
+    Texas, New York and Colorado expose the same Delaware entities for free.
+  sample: "n/a"
+  tier: dead
+  trust: primary_gov
+  saved_sample: null
+
+- id: bls_qcew_county_naics
+  name: "BLS QCEW county employment for NAICS 518210 (data processing and hosting) and construction"
+  publisher: "US Bureau of Labor Statistics"
+  category: unconventional
+  url: "https://www.bls.gov/cew/downloadable-data-files.htm"
+  endpoint: "https://data.bls.gov/cew/data/api/2026/1/industry/518210.csv"
+  access: csv
+  auth: none
+  cors: "no"
+  format_notes: >-
+    CSV per industry per quarter, one row per area and ownership: area_fips, qtrly_estabs, month1-3_emplvl,
+    total_qtrly_wages, avg_wkly_wage, and over-the-year changes (oty_month3_emplvl_chg and pct_chg). Swap 518210 for
+    236220 or 238210 for commercial building and electrical contractor employment. County totals only; no names.
+  geography: "US, every county"
+  refresh_cadence: "Quarterly, about 5 months after the quarter"
+  lead_time_signal: >-
+    A jump in hosting-industry establishments or employment in a county flags campuses going operational;
+    construction NAICS jumps flag large builds under way. County-level screening, not project-level.
+  novelty: "A labour-market tripwire for counties nobody is watching."
+  license_terms: "Public domain."
+  verified: true
+  verified_note: >-
+    2026 Q1 file: 2,066 rows, 1,894 county-level private rows, 0.9 s (no CORS header). Largest over-the-year
+    employment gains include FIPS 18011 Boone County IN (+393%), 56021 Laramie County WY (+311%, 48 establishments,
+    432 jobs), 39041 Delaware County OH (+267%), 19181 Warren County IA (+344%): all known campus counties.
+  sample: "area_fips 56021 | qtrly_estabs 48 | month3_emplvl 432 | oty change +327 | +311.4%"
+  tier: P1
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/bls_qcew_county_naics/"
+
+- id: census_vip_construction_spending
+  name: "Census Value of Construction Put in Place (data center category)"
+  publisher: "US Census Bureau"
+  category: unconventional
+  url: "https://www.census.gov/construction/c30/c30index.html"
+  endpoint: "https://api.census.gov/data/timeseries/eits/vip"
+  access: api_json
+  auth: free_key
+  cors: "yes"
+  format_notes: >-
+    Monthly national spending by construction type; data center is a published sub-category of office.
+  geography: "US national only"
+  refresh_cadence: "Monthly"
+  lead_time_signal: "Market-level trend only."
+  novelty: "Low."
+  license_terms: "Public domain; the API now insists on a free key."
+  verified: false
+  verified_note: >-
+    Keyless call returned a 'Missing Key' page. Not tested with a key. National series: context for a dashboard
+    header, not a lead source.
+  sample: "n/a"
+  tier: P2
+  trust: primary_gov
+  saved_sample: null
+
+- id: usaspending_api
+  name: "USAspending API: federal data-center construction awards"
+  publisher: "US Treasury"
+  category: unconventional
+  url: "https://api.usaspending.gov/"
+  endpoint: "POST https://api.usaspending.gov/api/v2/search/spending_by_award/  body: {\"filters\":{\"keywords\":[\"data center construction\"],\"time_period\":[{\"start_date\":\"2025-10-01\",\"end_date\":\"2026-12-08\"}],\"award_type_codes\":[\"A\",\"B\",\"C\",\"D\"],\"naics_codes\":[\"236220\",\"237130\"]},\"fields\":[\"Award ID\",\"Recipient Name\",\"Award Amount\",\"Awarding Agency\",\"Description\",\"Place of Performance State Code\"],\"limit\":5,\"page\":1,\"sort\":\"Award Amount\",\"order\":\"desc\"}"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Award ID, Recipient Name (CONTRACTOR), Award Amount, Awarding Agency, dates, description, place of performance.
+    Owner is the federal agency.
+  geography: "US federal"
+  refresh_cadence: "Daily"
+  lead_time_signal: >-
+    Federal agency data-center builds and retrofits at award, with the contractor named. Small projects; a niche
+    segment.
+  novelty: "Covers the government segment that private trackers skip."
+  license_terms: "Public domain."
+  verified: true
+  verified_note: >-
+    POST returned 3 awards in 0.45 s (CORS *): VA EHRM infrastructure data-center construction contracts, for
+    example Hawk Contracting Group LLC, $3.86M, Grand Junction CO.
+  sample: "{\"id\":\"36C77623C0092\",\"r\":\"HAWK CONTRACTING GROUP LLC\",\"amt\":3862677.9,\"d\":\"EHRM INFRASTRUCTURE DATA CENTER CONSTRUCTION-GRAND JUNCTION\"}"
+  tier: P2
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/usaspending_api/"
+
+- id: contractor_designer_sitemaps
+  name: "Sitemap diffing of general contractor and design-firm websites"
+  publisher: "Individual firms (Mortenson, Corgan, Burns & McDonnell, HITT, DPR and others)"
+  category: unconventional
+  url: "https://www.sitemaps.org/protocol.html"
+  endpoint: "https://www.mortenson.com/sitemap.xml ; https://www.corgan.com/sitemap.xml ; https://www.burnsmcd.com/sitemap.xml ; https://www.hitt.com/sitemap.xml (index: rd_project-sitemap.xml, news-sitemap.xml)"
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: >-
+    XML sitemaps list every page URL, many with lastmod. New or modified URLs containing data-center,
+    mission-critical or a campus name mark a project page, case study or press item that names the client, location,
+    size and partner firms. DESIGN FIRM and CONTRACTOR: yes (the publisher). Owner: often.
+  geography: "US"
+  refresh_cadence: "Whenever firms publish"
+  lead_time_signal: >-
+    Firms publish project pages and hiring pushes once a contract is public or complete: a lagging signal, but it is
+    the cheapest way to map who works with whom.
+  novelty: >-
+    Treats the vendors' own websites as a structured feed; no scraping of page bodies needed to detect additions.
+  license_terms: >-
+    Sitemaps are published for crawlers; respect each robots.txt. Link to pages, do not copy content.
+  verified: true
+  verified_note: >-
+    Mortenson: 340 URLs, 5 data-center URLs with lastmod (industries/data-centers updated 2026-10-16). Corgan: 1,330
+    URLs, 79 matching data-center or mission-critical. Burns & McDonnell: 1,489 URLs, 11 matching (lastmod
+    2026-01-30 on two). HITT and DPR expose sitemap indexes (project and news sub-sitemaps) that need one more hop.
+  sample: "https://www.mortenson.com/industries/data-centers/projects  2026-03-10T20:08:36Z"
+  tier: P1
+  trust: commercial_free_tier
+  saved_sample: "data/raw/unconventional/contractor_designer_sitemaps/"
+
+- id: wayback_cdx_api
+  name: "Internet Archive Wayback CDX API (detect new location pages on operator sites)"
+  publisher: "Internet Archive"
+  category: unconventional
+  url: "https://archive.org/developers/wayback-cdx-server.html"
+  endpoint: "http://web.archive.org/cdx/search/cdx?url=vantage-dc.com/data-centers/*&output=json&from=2026&collapse=urlkey&limit=8&fl=timestamp,original,statuscode"
+  access: api_json
+  auth: none
+  cors: "no"
+  format_notes: >-
+    Rows of timestamp, original URL, status for every captured URL under a prefix; first-seen date of a URL
+    approximates when a location page went live.
+  geography: "Any website"
+  refresh_cadence: "Depends on crawl frequency"
+  lead_time_signal: >-
+    Dates the first appearance of an operator's campus page; also recovers pages that were later removed.
+  novelty: "Useful for back-dating announcements; weak as a live feed."
+  license_terms: "Free; Internet Archive terms of use; be gentle."
+  verified: true
+  verified_note: >-
+    Returned JSON in 19.4 s (slow, no CORS header): one 2026 capture for the tested prefix (a 301). Works, but
+    coverage of deep pages is patchy.
+  sample: "[\"20261010221430\",\"https://vantage-dc.com/data-centers/\",\"301\"]"
+  tier: P2
+  trust: research_org
+  saved_sample: "data/raw/unconventional/wayback_cdx_api/"
+
+- id: crt_sh_certificate_transparency
+  name: "Certificate Transparency search (crt.sh) for new site hostnames"
+  publisher: "Sectigo (crt.sh)"
+  category: unconventional
+  url: "https://crt.sh/"
+  endpoint: "https://crt.sh/?q=%25.datacenter.%25&output=json&exclude=expired"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: "Certificates by hostname pattern with issue dates."
+  geography: "Global"
+  refresh_cadence: "Real time"
+  lead_time_signal: "Hypothesis: operators issue TLS certificates for new site-code hostnames before opening."
+  novelty: "Clever on paper."
+  license_terms: "Free service, no SLA."
+  verified: false
+  verified_note: >-
+    The wildcard test query returned an empty list after 5.8 s; middle-wildcard patterns are not supported well and
+    hyperscalers do not put site codes in public certificates. Judged not worth building.
+  sample: "[]"
+  tier: dead
+  trust: commercial_free_tier
+  saved_sample: null
+
+- id: conference_exhibitor_speaker_lists
+  name: "Industry conference speaker and exhibitor lists (7x24 Exchange, DCD Connect, Data Center World, PTC, Bisnow DICE)"
+  publisher: "Event organisers"
+  category: unconventional
+  url: "https://www.7x24exchange.org/"
+  endpoint: "https://www.7x24exchange.org/"
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: >-
+    Speaker names, titles, companies and session titles; exhibitor directories. People and vendor names, no project
+    data.
+  geography: "US"
+  refresh_cadence: "Per event"
+  lead_time_signal: >-
+    Session titles occasionally preview campuses; mainly a contact-enrichment source for owner, design and
+    construction leads.
+  novelty: "Low; every sales team already does this by hand."
+  license_terms: "Organiser website terms; lists are copyrighted compilations, use for lookup only."
+  verified: false
+  verified_note: >-
+    Only the 7x24 Exchange home page was fetched (200). Exhibitor and speaker pages were not parsed. Low priority.
+  sample: "n/a"
+  tier: P2
+  trust: industry_body
+  saved_sample: null
+
+- id: youtube_data_api_drone_progress
+  name: "YouTube Data API: construction-progress and drone videos of named campuses"
+  publisher: "Google"
+  category: unconventional
+  url: "https://developers.google.com/youtube/v3"
+  endpoint: "https://www.googleapis.com/youtube/v3/search?part=snippet&q=%22data+center%22+construction+drone+abilene&order=date&type=video&key=YOUR_KEY"
+  access: api_json
+  auth: free_key
+  cors: "yes"
+  format_notes: >-
+    Video id, title, channel, publishedAt, description. Local drone hobbyists post monthly fly-overs of large
+    campuses with dates. Channel uploads can be followed keyless through the RSS feed
+    https://www.youtube.com/feeds/videos.xml?channel_id=...
+  geography: "Global"
+  refresh_cadence: "Real time"
+  lead_time_signal: >-
+    Dated visual progress (steel, roofing, generators, substations) between satellite passes, at much higher
+    resolution.
+  novelty: "Crowd-sourced aerial monitoring that no data vendor packages."
+  license_terms: >-
+    Needs a free Google API key (10,000 quota units a day; a search costs 100). Embed videos; do not download them.
+  verified: false
+  verified_note: "Not tested: search requires a key, which was out of scope. Noted as a free-key option."
+  sample: "n/a"
+  tier: P2
+  trust: commercial_free_tier
+  saved_sample: null
+
+- id: texas_esbd_and_public_bid_boards
+  name: "Public bid boards for utility and road extensions (Texas ESBD, city bid postings, public plan rooms)"
+  publisher: "Texas Comptroller; cities and utilities"
+  category: unconventional
+  url: "https://www.txsmartbuy.gov/esbd"
+  endpoint: "https://www.txsmartbuy.gov/esbd?keyword=data%20center"
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: >-
+    Solicitations for water, sewer, road and substation work that serve a campus; plan holders lists name bidding
+    contractors.
+  geography: "Texas and individual cities"
+  refresh_cadence: "Daily"
+  lead_time_signal: >-
+    A city bidding a 24-inch water main or road widening to an 'industrial site' is 6 to 18 months ahead of the
+    campus opening.
+  novelty: "Follows the public infrastructure a private project forces."
+  license_terms: "Public procurement notices."
+  verified: false
+  verified_note: >-
+    The ESBD page returned a 7 KB JavaScript shell; its search API was not identified. General contractors' own bid
+    invitations live on login-walled platforms (BuildingConnected, iSqFt), which are out of bounds. Not verified.
+  sample: "n/a"
+  tier: P2
+  trust: primary_gov
+  saved_sample: null
+
+- id: data_center_watch_reports
+  name: "Data Center Watch opposition reports"
+  publisher: "Data Center Watch (10a Labs)"
+  category: risk_policy
+  url: "https://www.datacenterwatch.org/report"
+  endpoint: "https://www.datacenterwatch.org/report"
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: >-
+    Periodic reports (2023 to Q1 2025, Q2 2025, Q3-Q4 2025, Q1 2026, Q2 2026, Midterm 2026) listing blocked and
+    delayed projects by state with dollar values and the local groups involved; embedded Flourish charts. No
+    downloadable dataset on the page.
+  geography: "US"
+  refresh_cadence: "Quarterly"
+  lead_time_signal: "Flags projects at risk of delay or cancellation and the jurisdictions turning hostile."
+  novelty: "A risk overlay most sales tools lack."
+  license_terms: "Copyright Data Center Watch; cite and link, do not republish tables."
+  verified: true
+  verified_note: >-
+    Report page fetched (405 KB): headline '$64 billion of data center projects have been blocked or delayed amid
+    local opposition'; navigation lists six reports through 'Midterm 2026 Report'. Text needs manual or LLM
+    extraction.
+  sample: "$64 billion of data center projects have been blocked or delayed amid local opposition"
+  tier: P1
+  trust: research_org
+  saved_sample: "data/raw/unconventional/data_center_watch_reports/report_page_extract.txt"
+
+- id: ncsl_data_center_legislation
+  name: "NCSL data center legislation tracking"
+  publisher: "National Conference of State Legislatures"
+  category: risk_policy
+  url: "https://www.ncsl.org/technology-and-communication"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: "State bill summaries."
+  geography: "US states"
+  refresh_cadence: "Session-driven"
+  lead_time_signal: "Moratorium, incentive-repeal and large-load tariff bills by state."
+  novelty: "n/a"
+  license_terms: "NCSL copyright."
+  verified: false
+  verified_note: >-
+    Returned 403 'Security verification required' to a scripted request. Browser only. Use LegiScan for a machine
+    feed.
+  sample: "n/a"
+  tier: dead
+  trust: research_org
+  saved_sample: null
+
+- id: legiscan_api
+  name: "LegiScan API (state bills mentioning data centers)"
+  publisher: "LegiScan"
+  category: risk_policy
+  url: "https://legiscan.com/legiscan"
+  endpoint: "https://api.legiscan.com/?key=YOUR_KEY&op=getSearch&state=ALL&query=%22data+center%22"
+  access: api_json
+  auth: free_key
+  cors: "unknown"
+  format_notes: "Bill number, title, state, status, last action date, sponsors, text links."
+  geography: "50 states and Congress"
+  refresh_cadence: "Daily"
+  lead_time_signal: "Moratoria, sales-tax exemption changes and large-load rules before they take effect."
+  novelty: "Policy-risk layer per state."
+  license_terms: "Free public API key (30,000 queries a month); CC BY 4.0 data."
+  verified: false
+  verified_note: "Not tested: requires registering for a key."
+  sample: "n/a"
+  tier: P1
+  trust: commercial_free_tier
+  saved_sample: null
+
+- id: state_press_public_notice_sites
+  name: "State press-association public notice sites (legal notices: rezonings, bond validations, air permits, abatement hearings)"
+  publisher: "Georgia Press Association, Virginia Press Association, Texas Press Association and peers"
+  category: unconventional
+  url: "https://www.georgiapublicnotice.com/"
+  endpoint: "https://www.georgiapublicnotice.com/default.aspx (ASP.NET form; also https://www.publicnoticevirginia.com/ and https://www.texaslegalnotices.com/)"
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: >-
+    Full text of newspaper legal notices by county and date: zoning hearings, development-authority bond validations
+    (which name the project code, dollar amount and sometimes the company), tax abatement hearings, utility notices.
+  geography: "Most states have one"
+  refresh_cadence: "Daily"
+  lead_time_signal: >-
+    Legally required notices run 2 to 6 weeks before hearings, often the first public trace of a code-named project
+    and its bond size.
+  novelty: >-
+    A statewide text search over every county's legal notices; nobody in this market reads them systematically.
+  license_terms: >-
+    Each site's Terms of Use govern; notices are public but the compilations are copyrighted and some sites restrict
+    automated access.
+  verified: false
+  verified_note: >-
+    Home pages for Georgia, Virginia and Texas fetched (200, same ASP.NET WebForms platform, no CAPTCHA on the
+    search form). A scripted form POST for 'data center' on the Georgia site returned the page without results, so
+    the search flow was not reproduced. Promising but unproven; check the terms before automating.
+  sample: "n/a"
+  tier: P1
+  trust: industry_body
+  saved_sample: null
+
+- id: fema_lomr_clomr
+  name: "FEMA Letters of Map Revision (LOMR/CLOMR) in the National Flood Hazard Layer"
+  publisher: "FEMA"
+  category: federal_review
+  url: "https://msc.fema.gov/portal/advanceSearch"
+  endpoint: "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/1/query?where=EFF_DATE>date'2026-06-01'&outFields=*&f=json"
+  access: arcgis_rest
+  auth: none
+  cors: "unknown"
+  format_notes: >-
+    LOMR polygons with case number, effective date and status; the case number encodes year and region. Requester
+    and project name are in the determination PDF, not the layer.
+  geography: "US"
+  refresh_cadence: "Weekly"
+  lead_time_signal: >-
+    A conditional map revision is requested during site civil design when a campus fills floodplain, a year or more
+    before construction.
+  novelty: "Floodplain paperwork as a siting signal."
+  license_terms: "Public domain."
+  verified: false
+  verified_note: >-
+    Both hazards.fema.gov and msc.fema.gov reset the connection on every attempt from this network (curl error 35),
+    so nothing was retrieved. Untested; may work from another network. Other researchers in this project saw the
+    same refusals for several US utility and regulator sites from this machine, so the block may be tied to this
+    network or IP rather than to all scripted clients: re-test from a US host before writing it off.
+  sample: "n/a"
+  tier: P2
+  trust: primary_gov
+  saved_sample: null
+
+- id: stb_filings
+  name: "Surface Transportation Board filings (rail spur construction and exemptions)"
+  publisher: "Surface Transportation Board"
+  category: federal_review
+  url: "https://www.stb.gov/proceedings-actions/filings/"
+  endpoint: "https://www.stb.gov/proceedings-actions/filings/"
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: "Filings search by docket, party and date; PDFs."
+  geography: "US"
+  refresh_cadence: "Daily"
+  lead_time_signal: >-
+    Rail is rarely relevant to data centers (occasionally for on-site power plant fuel or heavy equipment).
+  novelty: "Low yield."
+  license_terms: "Public domain."
+  verified: false
+  verified_note: >-
+    Filings page loads (200, 119 KB) but no data-center content was retrieved or searched. STB notices also appear
+    in the Federal Register API. Low priority.
+  sample: "n/a"
+  tier: P2
+  trust: primary_gov
+  saved_sample: null
+
+- id: non_public_environmental_filings
+  name: "Not public: USFWS IPaC project reviews, EPA Tier II chemical inventories, SPCC plans, Section 106 consultation logs"
+  publisher: "USFWS, EPA, State Emergency Response Commissions, State Historic Preservation Offices"
+  category: federal_review
+  url: "https://ipac.ecosphere.fws.gov/"
+  endpoint: null
+  access: html
+  auth: login
+  cors: "no"
+  format_notes: >-
+    IPaC species lists are generated per user project and not published. Tier II reports go to state and local
+    emergency planners and are released only on request. SPCC plans stay on site. Most state historic preservation
+    offices do not publish review logs.
+  geography: "US"
+  refresh_cadence: "n/a"
+  lead_time_signal: "All four would be early design-stage signals if they were open."
+  novelty: "n/a"
+  license_terms: "Not publicly released; access by records request only."
+  verified: false
+  verified_note: >-
+    Not fetched: none of these has a public listing to fetch. Recorded so nobody spends time on them. A state
+    public-records request for Tier II filers by NAICS is the only route.
+  sample: "n/a"
+  tier: dead
+  trust: primary_gov
+  saved_sample: null
+
+- id: arcgis_online_item_search
+  name: "ArcGIS Online item search (discover city, county and utility layers by keyword)"
+  publisher: "Esri"
+  category: unconventional
+  url: "https://www.arcgis.com/home/search.html"
+  endpoint: "https://www.arcgis.com/sharing/rest/search?q=ADWR%20well%20registry&f=json&num=5"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    JSON: results[] with id, title, type, owner, url (service endpoint), modified. Query syntax supports
+    type:"Feature Service" and owner:.
+  geography: "Global"
+  refresh_cadence: "Live"
+  lead_time_signal: >-
+    A discovery tool: finds the unlisted permit, zoning-case, well and utility-project layers that local governments
+    publish without telling anyone.
+  novelty: >-
+    This is how the Arizona and Texas well layers were found; competitors rely on catalogue pages.
+  license_terms: "Public search; each item carries its own terms."
+  verified: true
+  verified_note: >-
+    Keyless, 0.2 to 0.3 s, CORS reflects origin. 'ADWR well registry' returned 76 items; 'submitted drillers reports
+    TWDB' 14; 'superload permit route' 6; 'oversize overweight permits' 34.
+  sample: "{\"id\":\"749dda092fc346b7a009d6916b9ad07e\",\"title\":\"Well Registry\",\"type\":\"Feature Service\",\"url\":\"https://services.arcgis.com/C34zQ7veRS0V1t04/arcgis/rest/services/Well_Registry_2024/FeatureServer\"}"
+  tier: P1
+  trust: commercial_free_tier
+  saved_sample: "data/raw/unconventional/arcgis_online_item_search/"
+
+- id: socrata_discovery_api
+  name: "Socrata Discovery API (search every state and city open-data portal at once)"
+  publisher: "Tyler Technologies"
+  category: unconventional
+  url: "https://dev.socrata.com/docs/other/discovery"
+  endpoint: "https://api.us.socrata.com/api/catalog/v1?q=storage%20tank%20registration%20aboveground&limit=10&only=datasets"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    JSON: results[] with resource.id, name, updatedAt and metadata.domain; add domains= to scope to one portal.
+  geography: "US"
+  refresh_cadence: "Live"
+  lead_time_signal: >-
+    Discovery tool for statewide registers (tanks, UCC, business entities, well permits) that expose owner names and
+    dates.
+  novelty: "One query replaces browsing hundreds of portals."
+  license_terms: "Public catalogue."
+  verified: true
+  verified_note: >-
+    Keyless, about 1 to 2 s, CORS *. Found the Texas, Colorado, New York, Delaware and Connecticut tank registers,
+    the Colorado and Oregon UCC and business-entity sets, and confirmed there is no open mechanic's-lien or boiler
+    dataset.
+  sample: "data.texas.gov | jx8f-z4hu | Texas Commission on Environmental Quality - Petroleum Storage Tank (PST) Delivery Certificates | 2026-11-26"
+  tier: P1
+  trust: commercial_free_tier
+  saved_sample: "data/raw/unconventional/socrata_discovery_api/catalog_search_trimmed.json"
+
+
+# ============================== PART B. Open satellite and map data (all tested keyless) ==============================
+
+- id: pc_stac_sentinel2
+  name: "Microsoft Planetary Computer STAC API (Sentinel-2 L2A search)"
+  publisher: "Microsoft Planetary Computer"
+  category: satellite
+  url: "https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a"
+  endpoint: "POST https://planetarycomputer.microsoft.com/api/stac/v1/search  body: {\"collections\":[\"sentinel-2-l2a\"],\"intersects\":{\"type\":\"Point\",\"coordinates\":[-99.78,32.50]},\"datetime\":\"2026-09-01/2026-12-08\",\"query\":{\"eo:cloud_cover\":{\"lt\":5}},\"limit\":5,\"sortby\":[{\"field\":\"properties.datetime\",\"direction\":\"desc\"}]}"
+  access: stac
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    GeoJSON FeatureCollection of scenes: id, datetime, eo:cloud_cover, s2:mgrs_tile, asset hrefs (visual, B02..B12,
+    SCL). Imagery metadata only; no owner/design firm/contractor/MW.
+  geography: "Global, all US"
+  refresh_cadence: "New scenes within about 1 day of acquisition; revisit 2 to 5 days (a 2026-12-07 scene was already listed on 2026-12-08)"
+  lead_time_signal: >-
+    Finds the before and after scenes for any site; clearing and grading are visible at 10 m within days of
+    starting, typically 12 to 24 months before a campus is operating.
+  novelty: >-
+    Competitors buy paid imagery or use none; this gives a dated, keyless scene index for every site at zero cost.
+  license_terms: >-
+    Sentinel-2/Landsat/NAIP data are open (Copernicus free and open licence, USGS and USDA public domain); the
+    Planetary Computer API is free, keyless for these calls, no SLA, subject to Microsoft terms of use and fair-use
+    throttling.
+  verified: true
+  verified_note: >-
+    POST search returned 200 in 0.8 to 1.3 s with access-control-allow-origin: *; OPTIONS preflight returns 204
+    allowing POST and content-type. Abilene: S2B_MSIL2A_20230812T170859_R112_T14SMB_20241025T052904 (2023-08-12,
+    cloud 0.0004) and S2B_MSIL2A_20261207T172719_R012_T14SMB_20261207T193520 (2026-12-07, cloud 0.001). Loudoun:
+    S2B_MSIL2A_20230602T155819_R097_T18STJ_20240911T111208 (2023-06-02, cloud 0.02) and
+    S2B_MSIL2A_20261110T155459_R054_T18STJ_20261110T192229 (2026-11-10, cloud 0.001). The fields include/exclude
+    extension works to shrink responses to under 2 KB.
+  sample: "S2B_MSIL2A_20261207T172719_R012_T14SMB_20261207T193520 | 2026-12-07T17:27:19Z | cloud 0.000976"
+  tier: P0
+  trust: commercial_free_tier
+  saved_sample: "data/raw/unconventional/pc_stac_sentinel2/"
+
+- id: pc_data_api_tiles
+  name: "Planetary Computer Data API (TiTiler): item XYZ tiles, TileJSON and bbox crops"
+  publisher: "Microsoft Planetary Computer"
+  category: satellite
+  url: "https://planetarycomputer.microsoft.com/docs/reference/data/"
+  endpoint: "https://planetarycomputer.microsoft.com/api/data/v1/item/tiles/WebMercatorQuad/14/3650/6626@1x?collection=sentinel-2-l2a&item=S2B_MSIL2A_20261207T172719_R012_T14SMB_20261207T193520&assets=visual"
+  access: tiles
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    XYZ raster tiles (JPEG or PNG, 256 px, @2x for 512 px). Template:
+    /api/data/v1/item/tiles/WebMercatorQuad/{z}/{x}/{y}@1x?collection=sentinel-2-l2a&item={ITEM_ID}&assets=visual.
+    TileJSON at /api/data/v1/item/tilejson.json?collection=...&item=...&assets=visual. Static crop:
+    /api/data/v1/item/bbox/{minx},{miny},{maxx},{maxy}/{w}x{h}.png?collection=...&item=...&assets=visual. Band maths
+    tiles also work:
+    &assets=B08&assets=B04&expression=(B08_b1-B04_b1)/(B08_b1+B04_b1)&rescale=-0.1,0.6&colormap_name=rdylgn. No
+    owner/design firm/contractor/MW.
+  geography: "Global"
+  refresh_cadence: "On demand, any scene in the STAC catalogue (2015 to today)"
+  lead_time_signal: >-
+    Renders the before and after imagery slider for any site and date pair directly in the browser.
+  novelty: >-
+    A free dynamic tile server over the full Sentinel-2 archive with no key: no imagery vendor, no tile cache to
+    build.
+  license_terms: >-
+    Sentinel-2/Landsat/NAIP data are open (Copernicus free and open licence, USGS and USDA public domain); the
+    Planetary Computer API is free, keyless for these calls, no SLA, subject to Microsoft terms of use and fair-use
+    throttling. Attribution: 'Contains modified Copernicus Sentinel data [year]'.
+  verified: true
+  verified_note: >-
+    Fetched 256 px tiles for both Abilene scenes (z14/3650/6626) and both Loudoun scenes (z14/4666/6260): all 200,
+    image/jpeg, 0.85 to 1.8 s each, access-control-allow-origin: *. bbox crops 768x512 PNG returned in 2.2 to 2.4 s;
+    the 2023 Abilene crop shows scrubland and the 2026 crop shows the built campus (eight halls plus substation).
+    TileJSON returned in 0.4 s.
+  sample: "tiles[0] = https://planetarycomputer.microsoft.com/api/data/v1/item/tiles/WebMercatorQuad/{z}/{x}/{y}@1x?collection=sentinel-2-l2a&item=S2B_MSIL2A_20261207T172719_R012_T14SMB_20261207T193520&assets=visual"
+  tier: P0
+  trust: commercial_free_tier
+  saved_sample: "data/raw/unconventional/pc_data_api_tiles/"
+
+- id: pc_data_api_statistics
+  name: "Planetary Computer Data API: zonal statistics for a GeoJSON polygon with band expressions"
+  publisher: "Microsoft Planetary Computer"
+  category: satellite
+  url: "https://planetarycomputer.microsoft.com/docs/reference/data/"
+  endpoint: "POST https://planetarycomputer.microsoft.com/api/data/v1/item/statistics?collection=sentinel-2-l2a&item=S2B_MSIL2A_20261207T172719_R012_T14SMB_20261207T193520&expression=(B08-B04)/(B08%2BB04)&asset_as_band=true&max_size=512  body: GeoJSON Feature (Polygon)"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Returns the input Feature with properties.statistics per expression: min, max, mean, count, sum, std, median,
+    percentile_2, percentile_98, histogram. Several expressions can be sent at once separated by ';' (NDVI; bare
+    soil index; visible brightness). Works for sentinel-2-l2a, landsat-c2-l2 (assets=lwir11) and sentinel-1-rtc
+    (expression=10*log10(vv)). No owner/design firm/contractor/MW.
+  geography: "Global"
+  refresh_cadence: "On demand per scene"
+  lead_time_signal: >-
+    Computes a per-site ground-disturbance score from two scenes without downloading imagery; detects clearing and
+    grading as soon as it happens.
+  novelty: >-
+    Server-side zonal statistics with no key and no raster stack: a 100-line stdlib script scores any site in about
+    8 seconds.
+  license_terms: >-
+    Sentinel-2/Landsat/NAIP data are open (Copernicus free and open licence, USGS and USDA public domain); the
+    Planetary Computer API is free, keyless for these calls, no SLA, subject to Microsoft terms of use and fair-use
+    throttling.
+  verified: true
+  verified_note: >-
+    Abilene polygon: NDVI mean 0.221 (2023-08-12) vs 0.161 (2026-12-07), std 0.068 vs 0.116; each call 1.0 to 1.7 s,
+    CORS *. Full recipe (same-season pair, site box vs 3x control ring): Abilene score 100 (NDVI change vs control
+    -0.124, brightness +1033, texture gain 2.4), Loudoun 39.02,-77.46 score 55, rural control point 32.60,-99.95
+    score 0.
+  sample: "{\"(B08-B04)/(B08+B04)\":{\"min\":-0.28,\"max\":0.63,\"mean\":0.161,\"count\":90315,\"std\":0.116}}"
+  tier: P0
+  trust: commercial_free_tier
+  saved_sample: "data/raw/unconventional/pc_data_api_statistics/"
+
+- id: pc_mosaic_register
+  name: "Planetary Computer mosaic registration (one nationwide 'latest low-cloud' tile layer)"
+  publisher: "Microsoft Planetary Computer"
+  category: satellite
+  url: "https://planetarycomputer.microsoft.com/docs/reference/data/"
+  endpoint: "POST https://planetarycomputer.microsoft.com/api/data/v1/mosaic/register  body: CQL2 search {collections:[sentinel-2-l2a], filter: cloud<=5 and datetime interval}; then GET https://planetarycomputer.microsoft.com/api/data/v1/mosaic/{searchid}/tiles/WebMercatorQuad/{z}/{x}/{y}?collection=sentinel-2-l2a&assets=visual"
+  access: tiles
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Register returns a searchid plus TileJSON and WMTS links; tiles are mosaicked on the fly from all matching
+    scenes. Good for a national 'now' layer and a national 'then' layer without choosing scenes per site.
+  geography: "Global"
+  refresh_cadence: "Dynamic: the mosaic always reflects the registered query"
+  lead_time_signal: >-
+    A single tile URL per period for the whole map, so the slider works even for sites nobody has pre-selected
+    scenes for.
+  novelty: >-
+    Removes per-site scene selection entirely; nobody in sales intelligence ships a self-updating national
+    Sentinel-2 layer.
+  license_terms: >-
+    Sentinel-2/Landsat/NAIP data are open (Copernicus free and open licence, USGS and USDA public domain); the
+    Planetary Computer API is free, keyless for these calls, no SLA, subject to Microsoft terms of use and fair-use
+    throttling.
+  verified: true
+  verified_note: >-
+    Register returned searchid in 0.86 s; TileJSON in 0.42 s; tile 13/1825/3313 returned image/jpeg in 1.3 s, CORS
+    *. The older path /mosaic/tiles/{searchid}/... returns 404; use /mosaic/{searchid}/tiles/WebMercatorQuad/....
+  sample: "searchid pc1.1796855845.9c7fe0afb1dc425c8084a9a68fca5d15"
+  tier: P1
+  trust: commercial_free_tier
+  saved_sample: "data/raw/unconventional/pc_mosaic_register/"
+
+- id: pc_naip
+  name: "NAIP aerial imagery (0.3 to 1 m) via Planetary Computer STAC and tiles"
+  publisher: "USDA Farm Production and Conservation, hosted by Microsoft Planetary Computer"
+  category: satellite
+  url: "https://planetarycomputer.microsoft.com/dataset/naip"
+  endpoint: "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-99.80,32.495,-99.77,32.51/1024x512.png?collection=naip&item=tx_m_3209934_ne_14_060_20240930&assets=image&asset_bidx=image%7C1,2,3"
+  access: tiles
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    STAC collection 'naip': one item per quarter-quad per flight year with gsd. Tiles:
+    /api/data/v1/item/tiles/WebMercatorQuad/{z}/{x}/{y}@1x?collection=naip&item={ID}&assets=image&asset_bidx=image|1,2,3.
+    Imagery only.
+  geography: "Contiguous US, each state flown every 2 to 3 years"
+  refresh_cadence: "Abilene TX: 2012, 2014, 2016, 2018, 2020, 2022-07-26, 2024-09-30. Loudoun VA: 2011 to 2021, 2023-10-11, 2025-08-10 (30 cm)"
+  lead_time_signal: >-
+    Sub-metre before and after for sites cleared at least a year ago; shows building pads, cranes and substation
+    yards.
+  novelty: >-
+    Public-domain high-resolution imagery with exact flight dates, served keyless; most tools show an undated
+    commercial basemap.
+  license_terms: "Public domain (USDA NAIP). API terms as for Planetary Computer."
+  verified: true
+  verified_note: >-
+    STAC search returned 14 items for Abilene and 8 for Loudoun in 0.8 s. bbox crops for 2022 and 2024 returned
+    1024x512 PNG in 2.3 s each; z16 tile in 1.2 s; CORS *.
+  sample: "tx_m_3209934_ne_14_060_20240930 | 2024-09-30 | gsd 0.6 ; va_m_3907761_sw_18_030_20250810 | 2025-08-10 | gsd 0.3"
+  tier: P0
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/pc_naip/"
+
+- id: pc_sentinel1_rtc
+  name: "Sentinel-1 RTC radar backscatter (cloud-proof change detection) via Planetary Computer"
+  publisher: "ESA Copernicus, processed by Microsoft Planetary Computer"
+  category: satellite
+  url: "https://planetarycomputer.microsoft.com/dataset/sentinel-1-rtc"
+  endpoint: "POST https://planetarycomputer.microsoft.com/api/data/v1/item/statistics?collection=sentinel-1-rtc&item=S1D_IW_GRDH_1SDV_20261204T003513_20261204T003538_005748_00B0D8_rtc&expression=10*log10(vv);10*log10(vh)&asset_as_band=true&max_size=256"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    STAC items carry sat:orbit_state and sat:relative_orbit; compare scenes from the same relative orbit. Statistics
+    give mean, std and percentile_98 of VV and VH in dB. Buildings and steel raise the 98th percentile sharply
+    (double-bounce).
+  geography: "Global"
+  refresh_cadence: "6 to 12 day repeat per orbit"
+  lead_time_signal: >-
+    Detects structural steel and roofs going up regardless of cloud; complements the optical score in the cloudy
+    Southeast and Pacific Northwest.
+  novelty: >-
+    SAR is rarely used outside remote-sensing teams; here it is one keyless HTTP call per scene.
+  license_terms: >-
+    Sentinel-2/Landsat/NAIP data are open (Copernicus free and open licence, USGS and USDA public domain); the
+    Planetary Computer API is free, keyless for these calls, no SLA, subject to Microsoft terms of use and fair-use
+    throttling.
+  verified: true
+  verified_note: >-
+    Documentation says RTC assets need an account, but the data API statistics call worked with no token. Abilene,
+    relative orbit 107: VV p98 -5.7 dB and std 2.2 (2023-12-25) vs VV p98 +3.9 dB and std 4.7 (2026-12-04). Each
+    call about 1.1 s.
+  sample: "2023-12-25 10*log10(vv): mean -10.08 std 2.20 p98 -5.74 | 2026-12-04: mean -9.15 std 4.75 p98 +3.89"
+  tier: P1
+  trust: commercial_free_tier
+  saved_sample: "data/raw/unconventional/pc_sentinel1_rtc/"
+
+- id: pc_landsat_thermal
+  name: "Landsat Collection 2 Level-2 surface temperature (lwir11) via Planetary Computer"
+  publisher: "USGS, hosted by Microsoft Planetary Computer"
+  category: satellite
+  url: "https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2"
+  endpoint: "POST https://planetarycomputer.microsoft.com/api/data/v1/item/statistics?collection=landsat-c2-l2&item=LC09_L2SP_028037_20260802_02_T1&assets=lwir11&max_size=256"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    lwir11 digital numbers; Kelvin = DN*0.00341802 + 149.0. 100 m native thermal resolution resampled to 30 m.
+  geography: "Global"
+  refresh_cadence: "8 days with Landsat 8 and 9 combined"
+  lead_time_signal: >-
+    Hypothesis tested: operating data halls should run hot. Result: no usable signal in daytime scenes.
+  novelty: >-
+    Tested so the team does not have to: bright white roofs read cooler than surrounding scrub in daytime thermal.
+  license_terms: "Public domain (USGS). API terms as for Planetary Computer."
+  verified: true
+  verified_note: >-
+    Works keyless (1.1 s per call) but the idea is weak: Abilene campus minus surrounding ring was -0.18 C on
+    2023-08-18 and -0.46 C on 2026-08-02. Site maximum rose only 57.2 to 58.6 C. Do not use as an 'energised'
+    signal; use night lights instead.
+  sample: "LC09_L2SP_028037_20260802_02_T1 site_LST_C=50.4 ring_LST_C=50.8 delta_C=-0.46"
+  tier: P2
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/pc_landsat_thermal/"
+
+- id: earth_search_element84
+  name: "Element 84 Earth Search STAC (Sentinel-2 COGs on AWS Open Data)"
+  publisher: "Element 84 / AWS Open Data"
+  category: satellite
+  url: "https://element84.com/earth-search/"
+  endpoint: "POST https://earth-search.aws.element84.com/v1/search  body: {\"collections\":[\"sentinel-2-l2a\"],\"intersects\":{...},\"datetime\":\"2026-10-01T00:00:00Z/2026-12-08T23:59:59Z\",\"query\":{\"eo:cloud_cover\":{\"lt\":5}},\"limit\":2}"
+  access: stac
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    STAC items with public COG hrefs on sentinel-cogs.s3.us-west-2.amazonaws.com (visual=TCI.tif, red, nir,
+    swir16...). The COGs themselves send Access-Control-Allow-Origin: * and accept range requests, so a browser COG
+    reader or any TiTiler can read them.
+  geography: "Global"
+  refresh_cadence: "Within about a day of acquisition"
+  lead_time_signal: "Fallback scene index and raw COG source if Planetary Computer throttles or changes policy."
+  novelty: >-
+    Second independent keyless provider keeps the slider and score alive without vendor lock-in.
+  license_terms: >-
+    Copernicus Sentinel data, free and open with attribution; Earth Search is a free public service with no SLA.
+  verified: true
+  verified_note: >-
+    200 in 1.3 s, CORS *. Returned S2B_14SMA_20261207_0_L2A and S2B_14SMB_20261207_0_L2A (cloud 0.0005 and 0.001).
+    HEAD on the TCI.tif COG: 200, 232 MB, Accept-Ranges: bytes, ACAO *.
+  sample: "S2B_14SMB_20261207_0_L2A | https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/14/S/MB/2026/12/S2B_14SMB_20261207_0_L2A/TCI.tif"
+  tier: P1
+  trust: commercial_free_tier
+  saved_sample: "data/raw/unconventional/earth_search_element84/"
+
+- id: titiler_xyz_demo
+  name: "titiler.xyz public demo TiTiler (reads any public COG)"
+  publisher: "Development Seed"
+  category: satellite
+  url: "https://titiler.xyz/"
+  endpoint: "https://titiler.xyz/cog/tiles/WebMercatorQuad/13/1825/3313.png?url=https%3A%2F%2Fsentinel-cogs.s3.us-west-2.amazonaws.com%2Fsentinel-s2-l2a-cogs%2F14%2FS%2FMA%2F2026%2F12%2FS2B_14SMA_20261207_0_L2A%2FTCI.tif"
+  access: tiles
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    /cog/tiles/WebMercatorQuad/{z}/{x}/{y}.png?url={COG}, /cog/bbox/{bbox}/{w}x{h}.png?url=, /cog/statistics (POST
+    GeoJSON) with expression support. TiTiler 2.5.0.
+  geography: "Any public COG"
+  refresh_cadence: "n/a"
+  lead_time_signal: "Lets the Earth Search COGs be tiled and scored without running any server."
+  novelty: "Zero-infrastructure fallback renderer."
+  license_terms: >-
+    Open-source demo endpoint, explicitly a demonstration with no SLA and no published usage terms; fine for a
+    prototype, self-host TiTiler (MIT) for anything real.
+  verified: true
+  verified_note: >-
+    Tile returned 200 image/png in 1.8 s; bbox crop 768x512 in 2.0 s. CORS reflects the request origin
+    (access-control-allow-origin: https://example.com).
+  sample: "256x256 PNG tile of S2B_14SMA_20261207 TCI"
+  tier: P2
+  trust: open_community
+  saved_sample: "data/raw/unconventional/titiler_xyz_demo/"
+
+- id: esri_wayback
+  name: "Esri World Imagery Wayback (dated archive of the high-resolution basemap)"
+  publisher: "Esri (imagery from Vantor/Maxar and others)"
+  category: satellite
+  url: "https://livingatlas.arcgis.com/wayback/"
+  endpoint: "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json ; tiles https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/{releaseNum}/{z}/{y}/{x}"
+  access: tiles
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    waybackconfig.json maps releaseNum to itemTitle (release date), itemURL (tile template with {level}/{row}/{col})
+    and metadataLayerUrl. 199 releases from 2014-02-20 to 2026-11-18. Release 25982 = 2023-06-13, 47963 =
+    2023-06-29, 43291 = 2026-10-29, 3692 = 2026-11-18. The metadata MapServer identify call returns SRC_DATE (true
+    acquisition date), SRC_RES and provider for a point. /MapServer/tilemap/{release}/{z}/{y}/{x} tells you which
+    release last changed a tile.
+  geography: "Global; 30 cm to 1 m over most US metros and many rural areas"
+  refresh_cadence: "Roughly monthly releases; a given place is re-imaged every 1 to 3 years"
+  lead_time_signal: >-
+    High-resolution before and after where a NAIP year is missing; shows individual buildings, cranes, transformer
+    yards.
+  novelty: >-
+    Release list plus true acquisition date per point is little known; gives dated sub-metre history with no key.
+  license_terms: >-
+    Esri World Imagery terms: free to display with attribution ('Esri, Vantor, Earthstar Geographics, and the GIS
+    User Community') in non-commercial and internal apps; no bulk download, no derived-data extraction; production
+    commercial use expects an ArcGIS account. Acceptable for a non-commercial demo with attribution.
+  verified: true
+  verified_note: >-
+    Config JSON 107 KB in 1.3 s, CORS *. Tiles for releases 25982 and 3692 at z16 over Abilene returned different
+    JPEGs (md5 differ) in 0.9 to 1.2 s, CORS *. Metadata identify for release 2026-11-18 at the Abilene campus:
+    SRC_DATE 2025-11-21, SRC_RES 0.34 m, Vantor Vivid. Note the release date is not the acquisition date; always
+    read SRC_DATE.
+  sample: "{\"3692\":{\"itemTitle\":\"World Imagery (Wayback 2026-11-18)\",\"layerIdentifier\":\"WB_2026_R11\"}} ; SRC_DATE 20251121 SRC_RES 0.34 NICE_DESC Vantor"
+  tier: P1
+  trust: commercial_free_tier
+  saved_sample: "data/raw/unconventional/esri_wayback/"
+
+- id: esri_sentinel2_imageserver
+  name: "Esri Living Atlas Sentinel-2 image service (last 14 months, multitemporal)"
+  publisher: "Esri"
+  category: satellite
+  url: "https://sentinel.arcgis.com/arcgis/rest/services/Sentinel2/ImageServer"
+  endpoint: "https://sentinel.arcgis.com/arcgis/rest/services/Sentinel2/ImageServer/exportImage?bbox=-99.81,32.48,-99.75,32.52&bboxSR=4326&size=400,300&format=jpg&f=image"
+  access: arcgis_rest
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    ArcGIS ImageServer with time support and server-side raster functions (NDVI, SWIR composites). Holds only the
+    most recent 14 months, so it cannot supply a 2023 baseline.
+  geography: "Global"
+  refresh_cadence: "Daily"
+  lead_time_signal: >-
+    Convenient 'latest image' layer for Esri-based maps; not enough history for before and after.
+  novelty: "Previously subscriber-only; exportImage answered without a token today."
+  license_terms: >-
+    Esri Living Atlas terms; historically required an ArcGIS subscription, so keyless access may be withdrawn.
+    Attribution to Esri and Copernicus.
+  verified: true
+  verified_note: >-
+    exportImage returned a 400x300 JPEG (28 KB) in 4.2 s with no token; CORS reflects origin. Service description
+    confirms a 14-month rolling window.
+  sample: "JPEG 400x300 over Abilene campus"
+  tier: P2
+  trust: commercial_free_tier
+  saved_sample: "data/raw/unconventional/esri_sentinel2_imageserver/"
+
+- id: esri_lulc_10m
+  name: "Esri / Impact Observatory Sentinel-2 10 m annual land cover (2017 to 2025)"
+  publisher: "Impact Observatory, Microsoft and Esri"
+  category: satellite
+  url: "https://livingatlas.arcgis.com/landcoverexplorer/"
+  endpoint: "https://ic.imagery1.arcgis.com/arcgis/rest/services/Sentinel2_10m_LandCover/ImageServer/exportImage?bbox=-99.83,32.455,-99.74,32.545&bboxSR=4326&size=600,600&format=png&f=image&time=1735689600000,1767225599000"
+  access: arcgis_rest
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Annual 9-class land cover; time parameter selects the year (epoch ms). Built Area class renders as RGB 237,2,42.
+    Count red pixels in the site box per year for a built-area fraction.
+  geography: "Global"
+  refresh_cadence: "Annual (time extent 2017-01-01 to 2025-12-31)"
+  lead_time_signal: >-
+    Confirms conversion to built land a year after the fact; lagging but independent of the NDVI method.
+  novelty: "A third-party classification as a cross-check costs one image request per year."
+  license_terms: "CC BY 4.0 (Impact Observatory, Microsoft, Esri)."
+  verified: true
+  verified_note: >-
+    exportImage with time worked keyless in 1.4 to 1.9 s. Built fraction inside the Abilene site box: 7.4% (2022),
+    9.1% (2024), 17.5% (2025). Slow to react: graded pads are labelled rangeland. computeHistograms returned an
+    empty list, so count pixels client-side.
+  sample: "2022 built 0.074 | 2024 built 0.091 | 2025 built 0.175"
+  tier: P2
+  trust: research_org
+  saved_sample: "data/raw/unconventional/esri_lulc_10m/"
+
+- id: eox_s2cloudless
+  name: "EOX Sentinel-2 cloudless annual mosaics (2016 to 2025)"
+  publisher: "EOX IT Services GmbH"
+  category: satellite
+  url: "https://s2maps.eu/"
+  endpoint: "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/13/3313/1825.jpg"
+  access: tiles
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    WMTS/XYZ: https://tiles.maps.eox.at/wmts/1.0.0/{layer}/default/g/{z}/{y}/{x}.jpg where layer = s2cloudless_3857
+    (2016) or s2cloudless-{YEAR}_3857 for 2017 to 2025. Note the y/x order. Capabilities at
+    /wmts/1.0.0/WMTSCapabilities.xml.
+  geography: "Global, 10 m"
+  refresh_cadence: "One mosaic per calendar year, published the following spring"
+  lead_time_signal: >-
+    Simplest possible year-by-year slider: one fixed URL per year, no scene search, never cloudy.
+  novelty: "Lets a static page show eight years of site history with no API logic at all."
+  license_terms: >-
+    2016 layer: CC BY 4.0. 2017 onward: CC BY-NC-SA 4.0, so non-commercial use only with attribution 'Sentinel-2
+    cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data [year])'. A
+    commercial product needs an EOX licence.
+  verified: true
+  verified_note: >-
+    Tiles for 2016 and 2018 to 2025 returned JPEG in about 1.1 s; the 2017 layer returned a 116-byte blank PNG at
+    z13 for this tile. CORS reflects origin. Capabilities lists layers through s2cloudless-2025.
+  sample: "s2cloudless-2025_3857 z13 tile 19 KB JPEG"
+  tier: P1
+  trust: commercial_free_tier
+  saved_sample: "data/raw/unconventional/eox_s2cloudless/"
+
+- id: usgs_naip_imageserver
+  name: "USGS The National Map NAIP ImageServer (latest NAIP mosaic)"
+  publisher: "USGS / USDA"
+  category: satellite
+  url: "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer"
+  endpoint: "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-99.795,32.497,-99.775,32.507&bboxSR=4326&imageSR=3857&size=512,256&format=jpg&f=image"
+  access: arcgis_rest
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Two services: USGSNAIPImagery and USGSNAIPPlus. timeInfo is null: latest mosaic only, no time slider, so no
+    before and after. Use Planetary Computer NAIP items for per-year imagery.
+  geography: "Contiguous US"
+  refresh_cadence: "As states are re-flown; service notes dated 2025"
+  lead_time_signal: "Public-domain high-resolution 'current' basemap."
+  novelty: "Low; listed because the per-year claim was tested and is false for this service."
+  license_terms: "Public domain."
+  verified: true
+  verified_note: >-
+    USGSNAIPImagery exportImage timed out at 60 s; USGSNAIPPlus returned a 512x256 JPEG in 9.9 s. Slow and
+    single-epoch: not recommended for the slider.
+  sample: "JPEG 512x256, 30 KB"
+  tier: P2
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/usgs_naip_imageserver/"
+
+- id: usgs_3dep
+  name: "USGS 3DEP elevation ImageServer"
+  publisher: "USGS"
+  category: satellite
+  url: "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer"
+  endpoint: "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/identify?geometry={\"x\":-99.785,\"y\":32.501,\"spatialReference\":{\"wkid\":4326}}&geometryType=esriGeometryPoint&returnGeometry=false&f=json"
+  access: arcgis_rest
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Elevation in metres at a point, plus hillshade and slope raster functions. Single epoch per area (lidar vintage
+    varies), so it describes pre-construction terrain, not change.
+  geography: "US"
+  refresh_cadence: "Static per lidar project"
+  lead_time_signal: "Site suitability context (flat, large parcels) rather than a timing signal."
+  novelty: "Low."
+  license_terms: "Public domain."
+  verified: true
+  verified_note: >-
+    identify returned value 536.177 m for the Abilene campus in 10.3 s (slow); CORS *. The geometry must carry its
+    spatial reference or the call returns NoData.
+  sample: "{\"name\":\"Pixel\",\"value\":\"536.177\"}"
+  tier: P2
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/usgs_3dep/"
+
+- id: nasa_gibs_wmts
+  name: "NASA GIBS WMTS (HLS 30 m daily, VIIRS night lights, OPERA disturbance)"
+  publisher: "NASA EOSDIS"
+  category: satellite
+  url: "https://nasa-gibs.github.io/gibs-api-docs/"
+  endpoint: "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/HLS_S30_Nadir_BRDF_Adjusted_Reflectance/default/2026-12-04/GoogleMapsCompatible_Level12/12/1656/912.png"
+  access: tiles
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Template:
+    https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/{Layer}/default/{YYYY-MM-DD}/{TileMatrixSet}/{z}/{y}/{x}.png.
+    Useful layers: HLS_S30_Nadir_BRDF_Adjusted_Reflectance and HLS_L30_... (Level12, daily),
+    VIIRS_NOAA20_GapFilled_BRDF_Corrected_DayNightBand_Radiance and VIIRS_SNPP_GapFilled_... (Level8, daily),
+    OPERA_L3_DIST-ANN-HLS_Color_Index (Level12, yearly 2023 to 2025), OPERA_L3_DIST-ALERT-HLS_Color_Index (Level12,
+    daily). Capabilities XML is 6.5 MB.
+  geography: "Global"
+  refresh_cadence: "Daily"
+  lead_time_signal: >-
+    Date-stamped tiles for any day: a keyless time slider at 30 m, plus night-light and disturbance overlays.
+  novelty: >-
+    Date-in-URL tiles need no scene search at all; almost nobody outside earth science uses GIBS.
+  license_terms: "NASA open data policy, free without restriction; acknowledge NASA GIBS/EOSDIS."
+  verified: true
+  verified_note: >-
+    HLS S30 tile for 2026-12-04 returned a 145 KB PNG in 1.1 s; night-light tiles for 2023-11-20 and 2026-11-20 and
+    OPERA DIST-ANN tiles returned in 0.5 to 0.9 s; all CORS *. Maximum zoom is 12 for HLS (about 30 m) and 8 for
+    night lights.
+  sample: "PNG 256x256 HLS tile over Abilene"
+  tier: P1
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/nasa_gibs_wmts/"
+
+- id: nasa_worldview_snapshots_night_lights
+  name: "NASA Worldview Snapshots API: VIIRS Black Marble night lights by bbox and date"
+  publisher: "NASA EOSDIS"
+  category: satellite
+  url: "https://wvs.earthdata.nasa.gov/"
+  endpoint: "https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&TIME=2026-11-10T00:00:00Z&BBOX=32.2,-100.1,32.8,-99.4&CRS=EPSG:4326&LAYERS=VIIRS_NOAA20_GapFilled_BRDF_Corrected_DayNightBand_Radiance&WRAP=none&FORMAT=image/png&WIDTH=700&HEIGHT=600"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Returns a rendered PNG or JPEG for any GIBS layer, bbox (lat,lon order) and date. Rendered greyscale, not
+    calibrated radiance; compare the site to a saturated town centre and a dark rural patch in the same image. Use
+    the SNPP layer for 2023 and NOAA20 or SNPP for 2026. Some dates and very small bboxes return an empty 1.7 KB
+    image; retry another date.
+  geography: "Global, about 500 m"
+  refresh_cadence: "Daily (gap-filled product lags a few days)"
+  lead_time_signal: >-
+    Night-light growth marks construction lighting and then an energised campus: independent confirmation that a
+    site is live, roughly at commissioning.
+  novelty: >-
+    Nobody in this market checks whether a campus is lit at night; one keyless image request answers it.
+  license_terms: "NASA open data, no restriction; credit NASA Worldview / Black Marble."
+  verified: true
+  verified_note: >-
+    Abilene campus mean grey level 71 on 2023-11-20 vs 199 to 215 on 2026-10-15 and 2026-11-10; downtown Abilene
+    stayed 237 to 249 and a rural patch 10 to 40. Each request about 1 s, CORS *. Requests for 2026-11-20 and
+    2026-12-05 came back empty.
+  sample: "2023-11-20 campus=71 downtown=245 rural=40 | 2026-11-10 campus=205 downtown=249 rural=10"
+  tier: P1
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/nasa_worldview_snapshots_night_lights/"
+
+- id: nasa_opera_dist_hls
+  name: "NASA/JPL OPERA DIST-HLS land surface disturbance (annual and alert) via GIBS/Worldview Snapshots"
+  publisher: "NASA JPL OPERA project"
+  category: satellite
+  url: "https://www.jpl.nasa.gov/go/opera/products/dist-product-suite/"
+  endpoint: "https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&TIME=2025-01-01T00:00:00Z&BBOX=32.455,-99.83,32.545,-99.74&CRS=EPSG:4326&LAYERS=OPERA_L3_DIST-ANN-HLS_Color_Index&WRAP=none&FORMAT=image/png&WIDTH=600&HEIGHT=600"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Ready-made 30 m vegetation-disturbance product from Harmonized Landsat Sentinel-2. The annual layer (TIME =
+    YYYY-01-01 for 2023, 2024, 2025) renders disturbed pixels as yellow, red or grey on a near-black background;
+    count pixels with R+G+B above 90 inside the site box. The alert layer is daily and sparse. The underlying
+    granules need an Earthdata login; the rendered tiles do not.
+  geography: "Global"
+  refresh_cadence: "Annual summary each January; alert layer daily"
+  lead_time_signal: >-
+    An independent, NASA-validated 'ground was disturbed here this year' flag: a second opinion on the Sentinel-2
+    score, and usable for scanning whole counties for unknown large clearings.
+  novelty: >-
+    A purpose-built disturbance product that data-center trackers have not discovered; no modelling needed.
+  license_terms: "NASA open data, no restriction."
+  verified: true
+  verified_note: >-
+    Disturbed fraction inside the Abilene campus box: 1.8% (2023), 8.9% (2024), 36.2% (2025); outside the box 1.3%,
+    1.2%, 5.1%. Snapshot requests 1.3 to 2.2 s, CORS *. The DIST-ALERT snapshots for 2026-06-01 and 2026-12-01 were
+    empty (daily granule coverage).
+  sample: "opera_ann_2025 site_disturbed_frac=0.362 outside=0.051"
+  tier: P1
+  trust: primary_gov
+  saved_sample: "data/raw/unconventional/nasa_opera_dist_hls/"
+
+- id: overture_buildings
+  name: "Overture Maps buildings theme (monthly GeoParquet on S3)"
+  publisher: "Overture Maps Foundation"
+  category: satellite
+  url: "https://docs.overturemaps.org/guides/buildings/"
+  endpoint: "s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/*  (release index https://stac.overturemaps.org/catalog.json)"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    GeoParquet with id, names, class, subtype, height, sources[].dataset and sources[].update_time, bbox struct,
+    geometry. Cheapest tested method: DuckDB with httpfs and spatial, filter on bbox.xmin/xmax/ymin/ymax, compute
+    ST_Area_Spheroid, keep footprints of 5,000 m2 or more. Only the two most recent releases stay on S3
+    (2026-10-21.0 and 2026-11-18.0 today), so a monthly diff needs your own stored snapshot; within one release,
+    sources[1].update_time already tells you which big footprints are newly mapped.
+  geography: "Global"
+  refresh_cadence: "Monthly"
+  lead_time_signal: >-
+    New footprints of 5,000 m2 or more near a tracked point confirm vertical construction; lags reality by months
+    because it depends on OSM mappers and ML imagery vintage.
+  novelty: >-
+    Automated 'new large building near site' check from open data; competitors eyeball imagery.
+  license_terms: >-
+    ODbL for OSM-derived buildings, CDLA Permissive 2.0 for other sources; attribution required.
+  verified: true
+  verified_note: >-
+    DuckDB 2.0.1 over S3 for a 0.06 degree box at Abilene: 2,185 buildings, 42 of 5,000 m2 or more, 10 of them with
+    update_time in 2025 or later (the campus halls, about 9,765 m2 each, source OpenStreetMap, updated 2026-06-20).
+    61 to 68 s per release from a laptop; no new large ids between the two releases. DuckDB 2.x needs SET
+    geometry_always_xy = true. The catalogue JSON sends CORS *.
+  sample: "{\"id\":\"8323bfcb-64d5-46b1-a4bc-7769a08ae86b\",\"src\":\"OpenStreetMap\",\"upd\":\"2026-06-20T06:57:33.000Z\",\"area_m2\":9766,\"lat\":32.49658,\"lon\":-99.79223}"
+  tier: P1
+  trust: open_community
+  saved_sample: "data/raw/unconventional/overture_buildings/"
+
+- id: ms_global_building_footprints
+  name: "Microsoft Global ML Building Footprints"
+  publisher: "Microsoft"
+  category: satellite
+  url: "https://github.com/microsoft/GlobalMLBuildingFootprints"
+  endpoint: "https://minedbuildings.z5.web.core.windows.net/global-buildings/dataset-links.csv"
+  access: csv
+  auth: none
+  cors: "no"
+  format_notes: >-
+    Index CSV (Location, QuadKey, Url, Size, UploadDate) pointing to gzipped GeoJSONL per level-9 quadkey;
+    footprints carry height and confidence but no capture date per building. Already folded into Overture.
+  geography: "Global; 2,415 US quadkey files"
+  refresh_cadence: "Irregular; current release dated 2026-02-03"
+  lead_time_signal: "Static footprint layer; weak for timing because imagery vintage per tile is unknown."
+  novelty: "Low; superseded by Overture for this purpose."
+  license_terms: "ODbL."
+  verified: true
+  verified_note: >-
+    Index CSV 7.2 MB fetched in 3.2 s; no CORS header. 2,415 UnitedStates rows, UploadDate 2026-02-23.
+  sample: "UnitedStates,002302201,https://minedbuildings.z5.web.core.windows.net/global-buildings/2026-02-03/global-buildings.geojsonl/RegionName=UnitedStates/quadkey=002302201/part-00090-....csv.gz,10.5KB,2026-02-23"
+  tier: P2
+  trust: commercial_free_tier
+  saved_sample: "data/raw/unconventional/ms_global_building_footprints/"
+
+- id: google_open_buildings_temporal
+  name: "Google Open Buildings 2.5D Temporal"
+  publisher: "Google Research"
+  category: satellite
+  url: "https://sites.research.google/gr/open-buildings/temporal/"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: "Annual building presence and height rasters 2016 to 2023 from Sentinel-2."
+  geography: "Africa, South Asia, South-East Asia, Latin America and the Caribbean only"
+  refresh_cadence: "Annual"
+  lead_time_signal: "None for this tracker: no US coverage."
+  novelty: "n/a"
+  license_terms: "CC BY 4.0."
+  verified: false
+  verified_note: >-
+    Project page fetched (200); it states the dataset 'is available across Africa, South Asia, South-East Asia,
+    Latin America and the Caribbean'. The only US entry in the country list is the US Virgin Islands. Dead for a US
+    tracker.
+  sample: "n/a"
+  tier: dead
+  trust: research_org
+  saved_sample: null
+
+- id: osm_overpass_construction_newer
+  name: "OpenStreetMap Overpass API: data-center, construction and 'newer' queries"
+  publisher: "OpenStreetMap contributors (overpass-api.de run by FOSSGIS)"
+  category: satellite
+  url: "https://overpass-turbo.eu/"
+  endpoint: "POST https://overpass-api.de/api/interpreter  data=[out:json][timeout:120][bbox:24.5,-125,49.5,-66.9];(nwr[\"telecom\"=\"data_center\"];nwr[\"building\"=\"data_center\"];);out count;"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Tags that matter: telecom=data_center, building=data_center, landuse=construction (+name),
+    building=construction, construction=data_center, construction:building=data_center,
+    proposed:telecom=data_center, power=substation. The (newer:"ISO date") filter returns features edited since a
+    date; 'out tags center meta' adds timestamp and coordinates; around:3500,lat,lon scopes to a site. Names often
+    include operator and building code. No owner field as such, no design firm/contractor/MW.
+  geography: "Global"
+  refresh_cadence: "Minutely"
+  lead_time_signal: >-
+    Hobby mappers trace construction sites and name them (operator plus building number) within weeks of clearing,
+    often before press coverage.
+  novelty: >-
+    Using the edit timestamp as a news feed of newly mapped data-center footprints is unusual; counts below show it
+    is rich.
+  license_terms: >-
+    ODbL, attribution '(c) OpenStreetMap contributors'. Public Overpass instances ask for light use (a few queries a
+    minute); heavy use should self-host.
+  verified: true
+  verified_note: >-
+    Contiguous-US bbox counts on 2026-12-08: 1,946 features tagged telecom=data_center or building=data_center (150
+    nodes, 1,782 ways, 14 relations); 804 of them edited since 2026-06-01; 76 tagged as under construction or
+    proposed (for example CloudHQ MCC3 to MCC7, Corscale Gainesville Building 3, PowerHouse Pacific Buildings 1 to
+    3, AWS IAD-500/501, Coravel Fort Worth, DC BLOX BHM1-B). Around the Abilene point: landuse=construction named
+    'Lancium Clean Campus', a 138 kV substation and 20+ building=data_center ways dated 2026-06-20. Queries took 44
+    to 59 s. overpass-api.de returned 502 'at capacity' several times and 406 for a non-browser User-Agent;
+    overpass.private.coffee and overpass.kumi.systems were down; CORS *.
+  sample: "way 1579822752 | 2026-11-15 | 38.7221904,-77.5010859 | CloudHQ MCC7"
+  tier: P0
+  trust: open_community
+  saved_sample: "data/raw/unconventional/osm_overpass_construction_newer/"
+
+- id: osm_taginfo
+  name: "OSM Taginfo API (global and US tag counts)"
+  publisher: "OpenStreetMap / Geofabrik"
+  category: satellite
+  url: "https://taginfo.geofabrik.de/north-america:us/"
+  endpoint: "https://taginfo.geofabrik.de/north-america:us/api/4/tag/stats?key=telecom&value=data_center"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Counts per tag by element type. A cheap daily counter to chart how fast mappers add data centers.
+  geography: "Global and per country"
+  refresh_cadence: "Daily"
+  lead_time_signal: "Trend indicator only (market-level)."
+  novelty: "Low effort health check on the OSM signal."
+  license_terms: "ODbL."
+  verified: true
+  verified_note: >-
+    US counts: telecom=data_center 1,845; building=data_center 553; construction=data_center 29. Global:
+    telecom=data_center 4,917; construction=data_center 58. 0.8 s, CORS *.
+  sample: "{\"type\":\"all\",\"count\":1845}"
+  tier: P2
+  trust: open_community
+  saved_sample: "data/raw/unconventional/osm_taginfo/"
+
+- id: ohsome_api
+  name: "ohsome API (OSM history counts over time)"
+  publisher: "HeiGIT"
+  category: satellite
+  url: "https://docs.ohsome.org/ohsome-api/"
+  endpoint: "https://api.ohsome.org/v1/elements/count"
+  access: api_json
+  auth: none
+  cors: "unknown"
+  format_notes: "Would give monthly counts of data-center features per bbox back to 2008."
+  geography: "Global"
+  refresh_cadence: "Weekly"
+  lead_time_signal: "Historical growth curve of mapped data centers per county."
+  novelty: "n/a"
+  license_terms: "ODbL."
+  verified: false
+  verified_note: >-
+    The v1 endpoint now returns an HTML 'Migrate from v1' documentation page (ohsome API 2.1.3) instead of JSON; the
+    v2 route was not tested. Treat as not working until re-tested.
+  sample: "n/a"
+  tier: P2
+  trust: research_org
+  saved_sample: null

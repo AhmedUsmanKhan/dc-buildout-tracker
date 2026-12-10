@@ -1,0 +1,706 @@
+# Cadence data center partner and customer ecosystem (Table 1) and ranked state priority.
+# Built 2026-12-08 from public sources only. Every row carries a source URL.
+# Top-level keys: metadata, ecosystem, unverified_from_prompt, cadence_regional_focus, state_priority.
+metadata:
+  generated: "2026-12-08"
+  scope: "Organizations publicly tied to Cadence Reality Digital Twin Platform / Reality DC / Future Facilities 6SigmaDCX, built only from public web sources."
+  confidence_rule: "high = stated by Cadence, the partner, or NVIDIA in its own release; medium = trade press or a third party; low = indirect mention only."
+  direct_cadence_tie_rule: "true when a source names both the organization and Cadence's data center tools together; false when the organization is only a co-member of NVIDIA's DSX ecosystem."
+  verification_values:
+    page_fetched: "the cited page was fetched and read in this session"
+    search_index_only: "cadence.com, community.cadence.com and some trade sites return HTTP 403 to automated fetches; the cited page and matching text were seen through web search results or a syndicated copy listed in additional_sources"
+  row_counts:
+    ecosystem: 43
+    state_priority: 22
+ecosystem:
+  - organization: "NVIDIA"
+    relationship_type: "technology_partner"
+    description: "Cadence Reality Digital Twin Platform is built with NVIDIA Omniverse libraries and CUDA and is the thermal-simulation node of NVIDIA's Omniverse (DSX) blueprint for AI factory digital twins; Cadence added a DGX SuperPOD (GB200) model in Sept 2025 and SimReady GB300 NVL72 models in March 2026."
+    date: "2025-10-28"
+    source_url: "https://blogs.nvidia.com/blog/omniverse-dsx-blueprint/"
+    confidence: "high"
+    direct_cadence_tie: true
+    us_data_center_presence: true
+    verification: "page_fetched"
+    additional_sources:
+      - "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+      - "https://blogs.nvidia.com/blog/omniverse-blueprint-ai-factory"
+      - "https://blogs.nvidia.com/blog/omniverse-blueprint-ai-factories-expands"
+      - "https://blogs.nvidia.com/blog/omniverse-next-gen-data-center/"
+      - "https://www.eenewseurope.com/en/cadence-adds-nvidia-dgx-superpod-digital-twin-for-ai-data-center/"
+  - organization: "NVIDIA"
+    relationship_type: "customer"
+    description: "Cadence states that NVIDIA engineering teams use the Reality Digital Twin Platform to plan and simulate upgrades to NVIDIA's own data centers."
+    date: "2025-01-01"
+    source_url: "https://www.cadence.com/en_US/home/resources/technical-briefs/cadence-reality-digital-twin-platform-and-nvidia-omniverse-integration-tb.html"
+    confidence: "high"
+    direct_cadence_tie: true
+    us_data_center_presence: true
+    verification: "search_index_only"
+    additional_sources:
+      - "https://blogs.nvidia.com/blog/omniverse-next-gen-data-center/"
+    note: "Date is approximate (undated technical brief). NVIDIA's March 2024 blog also describes its own data center digital twin built with the Cadence platform."
+  - organization: "Switch"
+    relationship_type: "customer"
+    description: "Switch uses the Reality Digital Twin Platform for pre-modeling, design and validation of cooling, and is building a 5-star Cadence Reality DC Element of its patent-pending EVO Chamber (for GB200/GB300 NVL72-class racks)."
+    date: "2026-03-17"
+    source_url: "https://community.cadence.com/cadence_blogs_8/b/data-center/posts/accelerating-the-ai-factory-switch-and-cadence-redefine-high-density-design"
+    confidence: "high"
+    direct_cadence_tie: true
+    us_data_center_presence: true
+    verification: "search_index_only"
+    additional_sources:
+      - "https://www.cadence.com/en_US/home/resources/videos/designed-with-cadence/switch-provides-unparalleled-exascale-data-center-solutions-with.html"
+  - organization: "Switch"
+    relationship_type: "dsx_ecosystem"
+    description: "NVIDIA names Switch as a contributor to the Vera Rubin DSX reference design; Switch is building its EVO AI Factories and LDC EVO operating system with the Omniverse DSX Blueprint."
+    date: "2026-03-16"
+    source_url: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+    confidence: "high"
+    direct_cadence_tie: true
+    us_data_center_presence: true
+    verification: "page_fetched"
+    additional_sources:
+      - "https://www.switch.com/category/press-release/"
+      - "https://blogs.nvidia.com/blog/omniverse-dsx-blueprint/"
+  - organization: "Kao Data"
+    relationship_type: "customer"
+    description: "UK colocation operator; quoted in Cadence's 2024 platform launch release and subject of a Cadence / Future Facilities CFD case study (with JCA Engineering)."
+    date: "2024-03-18"
+    source_url: "https://www.datacenterdynamics.com/en/product-news/cadence-reality-digital-twin-platform-to-transform-data-center-design-for-the-ai-era"
+    confidence: "high"
+    direct_cadence_tie: true
+    us_data_center_presence: false
+    verification: "search_index_only"
+    additional_sources:
+      - "https://www.nasdaq.com/press-release/revolutionary-cadence-reality-digital-twin-platform-to-transform-data-center-design"
+      - "https://www.cadence.com/en_US/home/resources/success-stories/kao-data-and-cadence-ss.html"
+      - "https://kaodata.com/using-cfd-analysis-to-design-and-build-the-uk-innovation-corridors-home-for-hpc-and-ai/"
+      - "https://design-reuse.com/news/52320/cadence-future-facilities-acquisition.html"
+    note: "Kao Data's own June 2021 blog (fetched) confirms Future Facilities CFD and the 6SigmaDCX digital twin. The Kao-hosted case-study PDF returned HTTP 404 on 2026-12-08 and was dropped as a source."
+  - organization: "Thésée DataCenter"
+    relationship_type: "customer"
+    description: "French Tier IV colocation operator; each hall has a Cadence Reality digital twin used from design (led by HPE) through daily operations since 2021."
+    date: "2025-11-06"
+    source_url: "https://semiengineering.com/innovation-in-data-center-design-and-operations/"
+    confidence: "high"
+    direct_cadence_tie: true
+    us_data_center_presence: false
+    verification: "page_fetched"
+    additional_sources:
+      - "https://www.cadence.com/en_US/home/resources/success-stories/thesee-datacenter-and-cadence-ss.html"
+      - "https://www.cadence.com/en_US/home/resources/videos/designed-with-cadence/from-design-to-operations-thesee-data-centers-digital-twin.html"
+      - "https://digitalinfrastructure.news/news/61846/future-facilities-helps-with-frances-first-tier-iv-colocation-data-center-thesee-datacenter"
+  - organization: "France Télévisions"
+    relationship_type: "customer"
+    description: "Colocation client of Thésée DataCenter whose IT and facility teams use the Cadence digital twin daily to run their space remotely."
+    date: "2025-11-06"
+    source_url: "https://semiengineering.com/innovation-in-data-center-design-and-operations/"
+    confidence: "medium"
+    direct_cadence_tie: false
+    us_data_center_presence: false
+    verification: "page_fetched"
+    note: "End user of Thésée's twin rather than a stated Cadence licensee."
+  - organization: "Nation Data Center"
+    relationship_type: "customer"
+    description: "French operator using the Reality Digital Twin Platform to design and validate sovereign, high-density AI infrastructure before deployment (named in Cadence's Munich sovereign AI platform release)."
+    date: "2026-10-21"
+    source_url: "https://www.cadence.com/en_US/home/company/newsroom/press-releases/pr/2026/cadence-unveils-europes-first-sovereign-ai-platform-for.html"
+    confidence: "high"
+    direct_cadence_tie: true
+    us_data_center_presence: false
+    verification: "search_index_only"
+    additional_sources:
+      - "https://futurumgroup.com/insights/cadence-opens-europes-first-sovereign-ai-platform-for-chip-and-ai-factory-design-with-nvidia"
+  - organization: "Digital Realty"
+    relationship_type: "customer"
+    description: "Named by Cadence in 2022 as a user of Future Facilities (6SigmaDCX) technology when Cadence acquired the company."
+    date: "2022-07-11"
+    source_url: "https://design-reuse.com/news/52320/cadence-future-facilities-acquisition.html"
+    confidence: "high"
+    direct_cadence_tie: true
+    us_data_center_presence: true
+    verification: "page_fetched"
+    additional_sources:
+      - "https://www.nasdaq.com/press-release/cadence-completes-acquisition-of-future-facilities-2022-07-15"
+    note: "Legacy statement from 2022; no 2024 to 2026 Cadence or Digital Realty statement naming Reality DC was found."
+  - organization: "Digital Realty"
+    relationship_type: "dsx_ecosystem"
+    description: "Hosts NVIDIA's AI Factory Research Center at its Manassas, Virginia campus, where the Omniverse DSX blueprint (which includes Cadence Reality) was validated."
+    date: "2025-11-03"
+    source_url: "https://investor.digitalrealty.com/news-releases/news-release-details/digital-realty-advances-ai-infrastructure-innovation-supporting"
+    confidence: "high"
+    direct_cadence_tie: false
+    us_data_center_presence: true
+    verification: "search_index_only"
+    additional_sources:
+      - "https://blogs.nvidia.com/blog/omniverse-dsx-blueprint/"
+  - organization: "Equinix"
+    relationship_type: "customer"
+    description: "Named by Cadence in 2022 as a user of Future Facilities (6SigmaDCX) technology when Cadence acquired the company."
+    date: "2022-07-11"
+    source_url: "https://design-reuse.com/news/52320/cadence-future-facilities-acquisition.html"
+    confidence: "high"
+    direct_cadence_tie: true
+    us_data_center_presence: true
+    verification: "page_fetched"
+    additional_sources:
+      - "https://www.nasdaq.com/press-release/cadence-completes-acquisition-of-future-facilities-2022-07-15"
+    note: "Legacy statement from 2022; no 2024 to 2026 statement naming Reality DC was found."
+  - organization: "Hewlett Packard Enterprise (HPE)"
+    relationship_type: "channel"
+    description: "Expanded collaboration: HPE Data Center Services standardizes the Reality Digital Twin Platform and DC Elements library within its AI Mod POD modular data center and delivers digital-twin-driven modernization to its customers."
+    date: "2026-06-17"
+    source_url: "https://iconnect007.com/article/150444/cadence-accelerates-digital-twindriven-data-center-ai-modernization-with-hpe/150441/ein"
+    confidence: "high"
+    direct_cadence_tie: true
+    us_data_center_presence: true
+    verification: "page_fetched"
+    additional_sources:
+      - "https://community.cadence.com/cadence_blogs_8/b/data-center/posts/cadence-accelerates-digital-twin-driven-data-center-ai-modernization-with-hpe"
+      - "https://www.cadence.com/en_US/home/company/newsroom/press-releases/pr/2026/cadence-unveils-europes-first-sovereign-ai-platform-for.html"
+  - organization: "Hewlett Packard Enterprise (HPE)"
+    relationship_type: "design_firm_user"
+    description: "HPE's data center design and engineering team models IT and facility systems in the Reality Digital Twin Platform (led Thésée design; named as a Future Facilities user in 2022)."
+    date: "2026-07-01"
+    source_url: "https://community.cadence.com/cadence_blogs_8/b/corporate-news/posts/hpe-designing-data-centers-for-ai-at-scale"
+    confidence: "high"
+    direct_cadence_tie: true
+    us_data_center_presence: true
+    verification: "search_index_only"
+    additional_sources:
+      - "https://design-reuse.com/news/52320/cadence-future-facilities-acquisition.html"
+      - "https://semiengineering.com/innovation-in-data-center-design-and-operations/"
+    note: "Date is approximate (July 2026 Cadence blog)."
+  - organization: "Microsoft"
+    relationship_type: "technology_partner"
+    description: "Joint Cadence and Microsoft research paper at IEEE ITherm 2026 on physics-based CFD digital twins for hyperscale data centers, run in the Reality Digital Twin Platform."
+    date: "2026-05-19"
+    source_url: "https://community.cadence.com/cadence_blogs_8/b/data-center/posts/cadence-and-microsoft-present-new-insights-on-data-center-cfd-modeling-at-itherm"
+    confidence: "medium"
+    direct_cadence_tie: true
+    us_data_center_presence: true
+    verification: "search_index_only"
+    note: "Research collaboration; no commercial customer relationship is stated."
+  - organization: "Wistron"
+    relationship_type: "customer"
+    description: "NVIDIA case study: Wistron engineers use AI-physics digital twins alongside the Cadence Reality Digital Twin Platform (factory quality-control simulation, not a data center project)."
+    date: "2026-01-01"
+    source_url: "https://www.nvidia.com/en-us/case-studies/wistron/"
+    confidence: "medium"
+    direct_cadence_tie: true
+    us_data_center_presence: true
+    verification: "page_fetched"
+    note: "Stated by NVIDIA, not by Cadence or Wistron. Date is approximate (undated page, copyright 2026)."
+  - organization: "Foxconn"
+    relationship_type: "customer"
+    description: "NVIDIA case study says Foxconn trains AI surrogate models on data from traditional CFD solvers '(e.g., Cadence)' for near-real-time thermal simulation such as data center POD cooling."
+    date: "2026-01-01"
+    source_url: "https://www.nvidia.com/en-in/case-studies/foxconn-develops-physical-ai-enabled-smart-factories-with-digital-twins"
+    confidence: "low"
+    direct_cadence_tie: true
+    us_data_center_presence: true
+    verification: "page_fetched"
+    note: "Indirect, parenthetical mention by NVIDIA only. No Cadence or Foxconn statement about Reality Digital Twin was found. Date is approximate."
+  - organization: "Vertiv"
+    relationship_type: "equipment_partner"
+    description: "Vertiv uses the Reality Digital Twin Platform to design, simulate and validate its modular MegaMod HDX AI data center, and supplies SimReady power and cooling assets to the same NVIDIA blueprint that Cadence simulates."
+    date: "2026-10-21"
+    source_url: "https://www.cadence.com/en_US/home/company/newsroom/press-releases/pr/2026/cadence-unveils-europes-first-sovereign-ai-platform-for.html"
+    confidence: "high"
+    direct_cadence_tie: true
+    us_data_center_presence: true
+    verification: "search_index_only"
+    additional_sources:
+      - "https://www.cadence.com/en_US/home/resources/videos/designed-with-cadence/vertiv-engineers-the-future-of-ai-infrastructure-with-the.html"
+      - "https://futurumgroup.com/insights/cadence-opens-europes-first-sovereign-ai-platform-for-chip-and-ai-factory-design-with-nvidia"
+      - "https://blogs.nvidia.com/blog/omniverse-blueprint-ai-factories-expands"
+      - "https://blogs.nvidia.com/blog/omniverse-next-gen-data-center/"
+    note: "Vertiv also works with Synopsys/Ansys on a separate physics-based digital twin (https://www.engineering.com/synopsys-and-nvidia-expand-ai-engineering-at-gtc-d-c/)."
+  - organization: "Schneider Electric"
+    relationship_type: "equipment_partner"
+    description: "Cadence's platform was used to simulate Schneider Electric (and Vertiv) liquid-cooling systems in NVIDIA's data center digital twin, and Schneider contributes SimReady assets to the same blueprint; Cadence's technical brief names Schneider as a partner."
+    date: "2025-03-18"
+    source_url: "https://blogs.nvidia.com/blog/omniverse-blueprint-ai-factory"
+    confidence: "high"
+    direct_cadence_tie: true
+    us_data_center_presence: true
+    verification: "page_fetched"
+    additional_sources:
+      - "https://blogs.nvidia.com/blog/omniverse-next-gen-data-center/"
+      - "https://blogs.nvidia.com/blog/omniverse-blueprint-ai-factories-expands"
+      - "https://www.cadence.com/en_US/home/resources/technical-briefs/cadence-reality-digital-twin-platform-and-nvidia-omniverse-integration-tb.html"
+    note: "No bilateral Cadence and Schneider agreement was found. Schneider is also a competitor through ETAP, EcoStruxure IT and AVEVA."
+  - organization: "NV5"
+    relationship_type: "design_firm_user"
+    description: "Mission-critical engineering firm that relies on Cadence Reality DC Design with NVIDIA Omniverse to build digital twins of AI data centers."
+    date: "2026-03-16"
+    source_url: "https://community.cadence.com/cadence_blogs_8/b/data-center/posts/digital-twins-enable-the-next-era-of-ai-infrastructure"
+    confidence: "high"
+    direct_cadence_tie: true
+    us_data_center_presence: true
+    verification: "search_index_only"
+    additional_sources:
+      - "https://www.cadence.com/en_US/home/resources/videos/designed-with-cadence/nv5-nvidia-and-cadence-collaboration-optimizes-data-center.html"
+      - "https://community.cadence.com/cadence_blogs_8/b/corporate-news/posts/nv5-is-optimizing-data-center-efficiency-performance-and-reliability"
+    note: "Date is that of Cadence's March 2026 blog naming NV5; the NV5 video and blog are earlier. NV5 became a subsidiary of Acuren in August 2025."
+  - organization: "JCA Engineering"
+    relationship_type: "design_firm_user"
+    description: "UK design-engineering firm that worked with Cadence / Future Facilities and Kao Data on CFD validation of Kao's cooling design (named in Cadence's Kao Data success story)."
+    date: "2023-12-05"
+    source_url: "https://www.cadence.com/en_US/home/resources/success-stories/kao-data-and-cadence-ss.html"
+    confidence: "medium"
+    direct_cadence_tie: true
+    us_data_center_presence: false
+    verification: "search_index_only"
+    note: "Date is approximate. Cadence's page returned HTTP 403 to the fetcher and the Kao-hosted PDF copy returned HTTP 404 on 2026-12-08, so this row rests on search-index text only; confidence lowered to medium."
+  - organization: "Larsen & Toubro (L&T)"
+    relationship_type: "design_firm_user"
+    description: "Cadence blog: L&T used Cadence Reality DC Design 16.3 CFD on a data center project."
+    date: "2024-01-01"
+    source_url: "https://community.cadence.com/cadence_blogs_8/b/data-center/posts/validating-data-center-performance-using-cadence-datacenter-design-software"
+    confidence: "high"
+    direct_cadence_tie: true
+    us_data_center_presence: false
+    verification: "search_index_only"
+    note: "Date is approximate."
+  - organization: "Watt Design"
+    relationship_type: "channel"
+    description: "French firm described in a June 2021 Future Facilities brochure as Future Facilities' French reseller; helped build the Thésée DataCenter digital twin model."
+    date: "2021-06-09"
+    source_url: "https://www.issuu.com/businessrevieweme/docs/bro-future-facilities-june2021"
+    confidence: "medium"
+    direct_cadence_tie: true
+    us_data_center_presence: false
+    verification: "search_index_only"
+    additional_sources:
+      - "https://www.intelligentcio.com/eu/2021/07/30/thesee-datacenter-sets-new-benchmark-as-first-french-tier-iv-colo-data-centre/"
+      - "https://semiengineering.com/innovation-in-data-center-design-and-operations/"
+    note: "Only named reseller found, and it predates the Cadence acquisition; no current Cadence listing of Watt Design as a channel partner was found. The reseller wording was seen through the search index only (the brochure is a flipbook the fetcher could not read in full); the fetched 2021 trade article names Watt Design only as a Thésée project partner. France only."
+  - organization: "New Generation"
+    relationship_type: "design_firm_user"
+    description: "Named with HPE, Future Facilities and Watt Design as a partner on the Thésée DataCenter project; built the Nuvea customer portal that the digital twin feeds."
+    date: "2021-07-30"
+    source_url: "https://www.intelligentcio.com/eu/2021/07/30/thesee-datacenter-sets-new-benchmark-as-first-french-tier-iv-colo-data-centre/"
+    confidence: "medium"
+    direct_cadence_tie: true
+    us_data_center_presence: false
+    verification: "page_fetched"
+    note: "Software integrator on the project rather than a design firm; no direct Cadence statement. France only."
+  - organization: "ETAP (Schneider Electric)"
+    relationship_type: "dsx_ecosystem"
+    description: "Power-system simulation node of the NVIDIA blueprint, connected alongside Cadence Reality's thermal simulation."
+    date: "2025-05-18"
+    source_url: "https://blogs.nvidia.com/blog/omniverse-blueprint-ai-factories-expands"
+    confidence: "high"
+    direct_cadence_tie: false
+    us_data_center_presence: true
+    verification: "page_fetched"
+    additional_sources:
+      - "https://blogs.nvidia.com/blog/omniverse-blueprint-ai-factory"
+      - "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+  - organization: "Jacobs"
+    relationship_type: "dsx_ecosystem"
+    description: "Built its Data Center Digital Twin solution on the Omniverse DSX Blueprint; tested the end-to-end blueprint workflow."
+    date: "2026-03-16"
+    source_url: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+    confidence: "high"
+    direct_cadence_tie: false
+    us_data_center_presence: true
+    verification: "page_fetched"
+    additional_sources:
+      - "https://blogs.nvidia.com/blog/omniverse-blueprint-ai-factories-expands"
+      - "https://blogs.nvidia.com/blog/omniverse-dsx-blueprint/"
+  - organization: "Bechtel"
+    relationship_type: "dsx_ecosystem"
+    description: "Named with Vertiv as delivering prefabricated modules in the Omniverse DSX workflow."
+    date: "2025-10-28"
+    source_url: "https://blogs.nvidia.com/blog/omniverse-dsx-blueprint/"
+    confidence: "high"
+    direct_cadence_tie: false
+    us_data_center_presence: true
+    verification: "page_fetched"
+  - organization: "Siemens"
+    relationship_type: "dsx_ecosystem"
+    description: "Contributes SimReady power, electrical and cooling assets and a framework for the DSX reference design."
+    date: "2026-03-16"
+    source_url: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+    confidence: "high"
+    direct_cadence_tie: false
+    us_data_center_presence: true
+    verification: "page_fetched"
+    additional_sources:
+      - "https://blogs.nvidia.com/blog/omniverse-blueprint-ai-factories-expands"
+      - "https://blogs.nvidia.com/blog/omniverse-dsx-blueprint/"
+    note: "Also a competitor (Simcenter) and EDA rival."
+  - organization: "Eaton"
+    relationship_type: "dsx_ecosystem"
+    description: "Provides SimReady assets of generators, electrical equipment and cooling systems to the DSX blueprint."
+    date: "2026-03-16"
+    source_url: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+    confidence: "high"
+    direct_cadence_tie: false
+    us_data_center_presence: true
+    verification: "page_fetched"
+    additional_sources:
+      - "https://blogs.nvidia.com/blog/omniverse-dsx-blueprint/"
+  - organization: "Trane Technologies"
+    relationship_type: "dsx_ecosystem"
+    description: "Uses the DSX blueprint to optimize thermal management for gigawatt-scale AI factories; provides SimReady assets."
+    date: "2026-03-16"
+    source_url: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+    confidence: "high"
+    direct_cadence_tie: false
+    us_data_center_presence: true
+    verification: "page_fetched"
+    additional_sources:
+      - "https://blogs.nvidia.com/blog/omniverse-dsx-blueprint/"
+  - organization: "GE Vernova"
+    relationship_type: "dsx_ecosystem"
+    description: "Energy partner extending digital twin capabilities across the power stack for the DSX reference architecture."
+    date: "2026-03-16"
+    source_url: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+    confidence: "high"
+    direct_cadence_tie: false
+    us_data_center_presence: true
+    verification: "page_fetched"
+    additional_sources:
+      - "https://blogs.nvidia.com/blog/omniverse-dsx-blueprint/"
+  - organization: "Siemens Energy"
+    relationship_type: "dsx_ecosystem"
+    description: "Energy partner using NVIDIA technologies in its grid digital twin platform, named in the DSX release."
+    date: "2026-03-16"
+    source_url: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+    confidence: "high"
+    direct_cadence_tie: false
+    us_data_center_presence: true
+    verification: "page_fetched"
+  - organization: "Hitachi"
+    relationship_type: "dsx_ecosystem"
+    description: "Energy and equipment specialist named in the DSX blueprint and release (grid planning)."
+    date: "2026-03-16"
+    source_url: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+    confidence: "high"
+    direct_cadence_tie: false
+    us_data_center_presence: true
+    verification: "page_fetched"
+    additional_sources:
+      - "https://blogs.nvidia.com/blog/omniverse-dsx-blueprint/"
+  - organization: "Delta Electronics"
+    relationship_type: "dsx_ecosystem"
+    description: "Adding models of its equipment to the Omniverse blueprint for AI factory digital twins."
+    date: "2025-05-18"
+    source_url: "https://blogs.nvidia.com/blog/omniverse-blueprint-ai-factories-expands"
+    confidence: "high"
+    direct_cadence_tie: false
+    us_data_center_presence: true
+    verification: "page_fetched"
+  - organization: "Dassault Systèmes"
+    relationship_type: "dsx_ecosystem"
+    description: "Integrating the DSX reference design and blueprint into its model-based systems engineering platform."
+    date: "2026-03-16"
+    source_url: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+    confidence: "high"
+    direct_cadence_tie: false
+    us_data_center_presence: true
+    verification: "page_fetched"
+    note: "Also a competitor (SIMULIA / 3DEXPERIENCE)."
+  - organization: "PTC"
+    relationship_type: "dsx_ecosystem"
+    description: "Integrating the DSX blueprint into Windchill PLM."
+    date: "2026-03-16"
+    source_url: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+    confidence: "high"
+    direct_cadence_tie: false
+    us_data_center_presence: true
+    verification: "page_fetched"
+    additional_sources:
+      - "https://blogs.nvidia.com/blog/omniverse-dsx-blueprint/"
+  - organization: "Procore"
+    relationship_type: "dsx_ecosystem"
+    description: "Integrating Omniverse libraries and the DSX Blueprint into the Procore construction platform."
+    date: "2026-03-16"
+    source_url: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+    confidence: "high"
+    direct_cadence_tie: false
+    us_data_center_presence: true
+    verification: "page_fetched"
+  - organization: "Phaidra"
+    relationship_type: "dsx_ecosystem"
+    description: "AI control agents trained in the digital twin; integrated DSX Max-Q."
+    date: "2026-03-16"
+    source_url: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+    confidence: "high"
+    direct_cadence_tie: false
+    us_data_center_presence: true
+    verification: "page_fetched"
+    additional_sources:
+      - "https://blogs.nvidia.com/blog/omniverse-blueprint-ai-factory"
+      - "https://blogs.nvidia.com/blog/omniverse-dsx-blueprint/"
+  - organization: "Emerald AI"
+    relationship_type: "dsx_ecosystem"
+    description: "Integrating DSX Flex with its Conductor platform for grid-responsive AI factories."
+    date: "2026-03-16"
+    source_url: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+    confidence: "high"
+    direct_cadence_tie: false
+    us_data_center_presence: true
+    verification: "page_fetched"
+    additional_sources:
+      - "https://blogs.nvidia.com/blog/omniverse-dsx-blueprint/"
+  - organization: "Nscale"
+    relationship_type: "dsx_ecosystem"
+    description: "Bringing DSX Vera Rubin reference designs to life on a multi-gigawatt site in West Virginia with Caterpillar."
+    date: "2026-03-16"
+    source_url: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+    confidence: "high"
+    direct_cadence_tie: false
+    us_data_center_presence: true
+    verification: "page_fetched"
+  - organization: "Caterpillar"
+    relationship_type: "dsx_ecosystem"
+    description: "Named as Nscale's partner on the West Virginia DSX reference-design site (on-site power)."
+    date: "2026-03-16"
+    source_url: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+    confidence: "medium"
+    direct_cadence_tie: false
+    us_data_center_presence: true
+    verification: "page_fetched"
+  - organization: "CoreWeave"
+    relationship_type: "dsx_ecosystem"
+    description: "Uses NVIDIA DSX Air to build and test digital twins of AI factories in the cloud."
+    date: "2026-03-16"
+    source_url: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+    confidence: "high"
+    direct_cadence_tie: false
+    us_data_center_presence: true
+    verification: "page_fetched"
+    note: "DSX Air is an NVIDIA tool. No Cadence tie was found for CoreWeave."
+  - organization: "AVEVA (Schneider Electric)"
+    relationship_type: "dsx_ecosystem"
+    description: "Piloting an 'Immersive Twin' based on the DSX Blueprint with Schneider Electric, Nscale and Start Campus."
+    date: "2026-01-01"
+    source_url: "https://www.nvidia.com/en-us/use-cases/ai-factory-digital-twins/"
+    confidence: "high"
+    direct_cadence_tie: false
+    us_data_center_presence: true
+    verification: "page_fetched"
+    note: "Date is approximate (undated NVIDIA page)."
+  - organization: "Vertech"
+    relationship_type: "dsx_ecosystem"
+    description: "Working with NVIDIA's data center engineering team on the AI factory control system for the blueprint."
+    date: "2025-03-18"
+    source_url: "https://blogs.nvidia.com/blog/omniverse-blueprint-ai-factory"
+    confidence: "high"
+    direct_cadence_tie: false
+    us_data_center_presence: true
+    verification: "page_fetched"
+unverified_from_prompt:
+  - organization: "NTT (NTT DATA / NTT Global Data Centers)"
+    finding: "No public source ties NTT to Cadence Reality DC, Future Facilities or 6SigmaDCX. Left out of the ecosystem table."
+    searched: "cadence.com, community.cadence.com, trade press"
+  - organization: "Crusoe"
+    finding: "Only tie found: a Crusoe executive is listed as a speaker on a GTC 2026 panel that Cadence promoted ('How to Build Planetary-Scale AI Infrastructure'). No customer or partner statement."
+    source_url: "https://community.cadence.com/cadence_blogs_8/b/corporate-news/posts/the-new-engineering-stack-at-nvidia-gtc-2026"
+  - organization: "CoreWeave"
+    finding: "NVIDIA says CoreWeave uses NVIDIA DSX Air. No Cadence statement found. Kept only as a dsx_ecosystem row with direct_cadence_tie false."
+    source_url: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+  - organization: "Foxconn"
+    finding: "Only an indirect NVIDIA case-study mention ('traditional CFD solvers (e.g., Cadence)'). Kept at low confidence."
+    source_url: "https://www.nvidia.com/en-in/case-studies/foxconn-develops-physical-ai-enabled-smart-factories-with-digital-twins"
+  - organization: "Eaton, Trane Technologies, Siemens, GE Vernova"
+    finding: "All are NVIDIA DSX ecosystem members alongside Cadence. No bilateral Cadence co-marketing or modeling announcement was found for any of them."
+    source_url: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+  - organization: "Schneider Electric"
+    finding: "Tie rests on NVIDIA's blueprint posts and Cadence's technical brief. No bilateral Cadence and Schneider press release was found."
+    source_url: "https://blogs.nvidia.com/blog/omniverse-blueprint-ai-factory"
+  - organization: "Digital Realty, Equinix"
+    finding: "Customer status rests on Cadence's July 2022 Future Facilities acquisition releases only."
+    source_url: "https://design-reuse.com/news/52320/cadence-future-facilities-acquisition.html"
+  - organization: "Channel / reseller partners"
+    finding: "Cadence's channel-partner program lists the Reality Digital Twin Platform among covered products, but no current named reseller of Reality DC was found. HPE is the only current publicly named route to market other than Cadence direct. The one named reseller found is Watt Design, described in 2021 as Future Facilities' French reseller (pre-acquisition, France only)."
+    source_url: "https://www.cadence.com/en_US/home/alliances/channel-partner.html"
+cadence_regional_focus:
+  - signal: "Job posting: Senior Data Center Sales Executive, San Jose CA; promotes the Data Center Digital Twin across North America to the DCIM / data center market."
+    source_url: "https://www.themuse.com/jobs/cadence/senior-data-center-sales-executive"
+    confidence: "medium"
+    note: "Job-board copy; page returned HTTP 403 to the fetcher, content seen through search index."
+  - signal: "Job posting: Digital Twin / DCIM / Colo Data Center Account Technical Executive, North America region; copies list Cary NC, Washington DC, Boston MA and Pennsylvania (posted April 2026)."
+    source_url: "https://www.themuse.com/jobs/cadence/digital-twindcimcolo-data-center-account-technical-executive"
+    confidence: "medium"
+    additional_sources:
+      - "https://www.careerbuilder.com/job-details/dcim-colo-data-center-account-technical-executive-cary-nc--636fc6b7-97db-4791-aa93-fb0000b3c58c"
+      - "https://www.theladders.com/job/dcim-colo-data-center-account-technical-executive-cadencedesignsystems-washington-dc_86601848"
+      - "https://www.theladders.com/job/dcim-colo-data-center-account-technical-executive-cadencedesignsystems-boston-ma_86601845"
+  - signal: "Job posting: Account Executive, Data Center Digital Twin (NA); candidates must be based in the Southeast, Mid-Atlantic or Northeast; verticals named in a sibling posting are enterprise, hyperscalers, colocation, telecom and finance."
+    source_url: "https://themuse.com/jobs/cadence/account-executive-data-center-digital-twin-na"
+    confidence: "medium"
+    note: "The sibling posting (jobs.recruiter.com/jobs/7839649015-senior-system-sales-executive) returned HTTP 404 on 2026-12-08; its vertical list was seen through the search index only."
+  - signal: "Cadence exhibited the Reality Digital Twin Platform at Data Center World 2026 (Washington DC) and DCD Connect New York 2026."
+    source_url: "https://www.cadence.com/en_US/home/company/events/industry-events/data-center-world-2026.html"
+    confidence: "medium"
+    additional_sources:
+      - "https://www.cadence.com/en_US/home/company/events/industry-events/dcd-connect-new-york-2026.html"
+  - signal: "Cadence positions the platform at data center designers and operators, with equipment suppliers feeding validated 'DC Elements'; no US region is named."
+    source_url: "https://www.datacenterfrontier.com/featured/podcast/55344673/designing-the-ai-factory-cadences-sherman-ikemoto-on-digital-twins-power-reality-and-the-end-of-guesswork"
+    confidence: "medium"
+state_priority:
+  - rank: 1
+    state: "GA"
+    score: 5
+    reason: "Three documented Cadence customers are building here at once: Switch KEEP 2.0 in Cartersville, Digital Realty (200 MW under construction plus an 873-acre gigawatt site) and Equinix's 240 MW Hampton xScale campus; plus Microsoft Fairwater Atlanta and a new Siemens plant."
+    source_urls:
+      - "https://datacenterdynamics.com/en/news/switch-to-invest-772-million-in-second-georgia-campus-outside-atlanta"
+      - "https://www.fool.com/earnings/call-transcripts/2026/04/23/digital-realty-dlr-q1-2026-earnings-transcript/"
+      - "https://newprojectmedia.com/earnings-equinix-adds-1-gw-to-powered-land-pipeline-clocks-60-of-4q25-bookings-from-ai-workloads/"
+      - "https://news.microsoft.com/source/features/ai/from-wisconsin-to-atlanta-microsoft-connects-datacenters-to-build-its-first-ai-superfactory/"
+      - "https://www.hpcwire.com/aiwire/2026/08/07/siemens-invests-200m-in-us-manufacturing-to-power-ai-data-centers"
+  - rank: 2
+    state: "VA"
+    score: 5
+    reason: "Digital Realty's largest development market (about 275 MW for 2027 to 2028) and home of NVIDIA's AI Factory Research Center at Digital Realty Manassas, where the DSX blueprint containing Cadence Reality was validated; Eaton's Henrico plant; Cadence data center sales role posted for Washington DC."
+    source_urls:
+      - "https://www.fool.com/earnings/call-transcripts/2026/04/23/digital-realty-dlr-q1-2026-earnings-transcript/"
+      - "https://investor.digitalrealty.com/news-releases/news-release-details/digital-realty-advances-ai-infrastructure-innovation-supporting"
+      - "https://blogs.nvidia.com/blog/omniverse-dsx-blueprint/"
+      - "https://www.businesswire.com/news/home/20251210442028/en/Eaton-invests-$50M-in-new-Virginia-facility-to-advance-grid-to-chip-AI-data-center-solutions"
+      - "https://www.theladders.com/job/dcim-colo-data-center-account-technical-executive-cadencedesignsystems-washington-dc_86601848"
+  - rank: 3
+    state: "TX"
+    score: 5
+    reason: "Largest volume, but mostly through NVIDIA-linked and unverified-tie builders: Crusoe's Abilene, Childress and Armstrong County campuses (multi-GW; Cadence tie unverified), Wistron Fort Worth and Foxconn Houston NVIDIA system plants, Schneider and Siemens plants, NTT Lancaster."
+    source_urls:
+      - "https://www.crusoe.ai/resources/newsroom/crusoe-expands-ai-data-center-campus-in-abilene-to-1-2-gigawatts"
+      - "https://www.crusoe.ai/resources/newsroom/crusoe-and-lancium-announce-1-gigawatt-ai-data-center-campus-in-childress-texas"
+      - "https://blogs.nvidia.com/blog/wistron-manufacturing-texas/"
+      - "https://blogs.nvidia.com/blog/nvidia-and-partners-build-in-america-for-america/"
+      - "https://www.se.com/us/en/about-us/newsroom/news/press-releases/Schneider-Electric-Plans-to-Invest-Over-700-million-in-the-U-S-Supporting-Energy-AI-Sectors-and-Job-Growth-67bdeb3ee4475a5955011b6a"
+      - "https://www.hpcwire.com/aiwire/2026/08/07/siemens-invests-200m-in-us-manufacturing-to-power-ai-data-centers"
+      - "https://baxtel.com/campus/ntt-lancaster-tx10-campus"
+  - rank: 4
+    state: "NV"
+    score: 4
+    reason: "Home base of Switch, Cadence's best-documented US operator customer: EVO AI Factory buildings under construction in Las Vegas, designed with the DSX blueprint and a Cadence DC Element of the EVO Chamber."
+    source_urls:
+      - "https://community.cadence.com/cadence_blogs_8/b/data-center/posts/accelerating-the-ai-factory-switch-and-cadence-redefine-high-density-design"
+      - "https://baxtel.com/data-center/switch-evo-ai-factory-1"
+      - "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+  - rank: 5
+    state: "PA"
+    score: 4
+    reason: "Switch's new 382-acre Beaver County campus (announced April 2026), a new Vertiv racks and containment plant, and CoreWeave's $6B Lancaster build (CoreWeave has no verified Cadence tie)."
+    source_urls:
+      - "https://www.switch.com/switch-announces-new-data-center-campus-in-beaver-county-pennsylvania/"
+      - "https://coreweave.com/news/coreweave-announces-multi-billion-dollar-commitment-to-ai-infrastructure-in-pennsylvania"
+      - "https://investors.vertiv.com/news/news-details/2026/Vertiv-Announces-Expansion-of-Manufacturing-Capacity-Spanning-Infrastructure-Solutions-Power-and-Rack-Systems-to-Meet-Rising-Demand/default.aspx"
+  - rank: 6
+    state: "NC"
+    score: 4
+    reason: "Digital Realty's Charlotte campus (200 MW hyperscale lease under construction, second 200 MW building planned) and a Cadence data center sales role posted in Cary."
+    source_urls:
+      - "https://www.fool.com/earnings/call-transcripts/2026/04/23/digital-realty-dlr-q1-2026-earnings-transcript/"
+      - "https://www.careerbuilder.com/job-details/dcim-colo-data-center-account-technical-executive-cary-nc--636fc6b7-97db-4791-aa93-fb0000b3c58c"
+      - "https://www.se.com/us/en/about-us/newsroom/news/press-releases/Schneider-Electric-Plans-to-Invest-Over-700-million-in-the-U-S-Supporting-Energy-AI-Sectors-and-Job-Growth-67bdeb3ee4475a5955011b6a"
+  - rank: 7
+    state: "SC"
+    score: 3
+    reason: "Equipment-partner manufacturing: Vertiv is adding two infrastructure-solutions plants (about 7x regional capacity) and Eaton is building a $340M transformer plant in Jonesville."
+    source_urls:
+      - "https://investors.vertiv.com/news/news-details/2026/Vertiv-Announces-Expansion-of-Manufacturing-Capacity-Spanning-Infrastructure-Solutions-Power-and-Rack-Systems-to-Meet-Rising-Demand/default.aspx"
+      - "https://www.businesswire.com/news/home/20250212663224/en/Eaton-invests-in-new-South-Carolina-transformer-manufacturing-site-to-power-data-centers-grid-modernization-electrification-and-industrialization"
+  - rank: 8
+    state: "OH"
+    score: 3
+    reason: "Vertiv headquarters and its Ironton thermal plant expansion (operational Q2 2027); Schneider Electric's Fairfield plant upgrade."
+    source_urls:
+      - "https://investors.vertiv.com/news/news-details/2026/Vertiv-to-Expand-Ohio-Manufacturing-to-Boost-U-S--Production-of-Critical-Thermal-Management-Technologies-for-AI-Data-Centers/default.aspx"
+      - "https://www.se.com/us/en/about-us/newsroom/news/press-releases/Schneider-Electric-Plans-to-Invest-Over-700-million-in-the-U-S-Supporting-Energy-AI-Sectors-and-Job-Growth-67bdeb3ee4475a5955011b6a"
+  - rank: 9
+    state: "WV"
+    score: 3
+    reason: "Nscale's Monarch campus in Mason County is the named NVIDIA DSX Vera Rubin reference-design site (1.35 GW Microsoft letter of intent, Caterpillar on-site power)."
+    source_urls:
+      - "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+      - "https://www.hpcwire.com/off-the-wire/nscale-targets-1-35gw-ai-deployment-with-microsoft-at-monarch-ai-campus/"
+  - rank: 10
+    state: "OR"
+    score: 3
+    reason: "Hillsboro: Digital Realty's new 30-acre, 160 MW site and NTT DATA's additional 216 MW of planned capacity (NTT tie unverified)."
+    source_urls:
+      - "https://www.fool.com/earnings/call-transcripts/2026/04/23/digital-realty-dlr-q1-2026-earnings-transcript/"
+      - "https://markets.financialcontent.com/lightport.lightport1/article/bizwire-2025-5-13-ntt-data-expands-global-data-center-footprint-with-land-acquisitions-across-seven-strategic-markets"
+  - rank: 11
+    state: "CA"
+    score: 2
+    reason: "Headquarters cluster (Cadence, NVIDIA, Equinix) and Cadence's San Jose data center sales base, but little new partner construction beyond Equinix SV18 (Q4 2026)."
+    source_urls:
+      - "https://www.themuse.com/jobs/cadence/senior-data-center-sales-executive"
+      - "https://www.equinix.com/data-centers/expansions"
+  - rank: 12
+    state: "WI"
+    score: 2
+    reason: "Microsoft Fairwater in Mount Pleasant (first facility complete June 2026, second under construction); Microsoft's Cadence tie is a research collaboration only."
+    source_urls:
+      - "https://news.microsoft.com/source/2026/06/23/microsoft-completes-construction-on-first-datacenter-facility-in-mount-pleasant-wisconsin/"
+      - "https://community.cadence.com/cadence_blogs_8/b/data-center/posts/cadence-and-microsoft-present-new-insights-on-data-center-cfd-modeling-at-itherm"
+  - rank: 13
+    state: "AZ"
+    score: 2
+    reason: "NTT DATA's 174-acre, 324 MW Mesa campus (first building FY2028) is the only partner-list project found, and NTT's Cadence tie is unverified."
+    source_urls:
+      - "https://markets.financialcontent.com/lightport.lightport1/article/bizwire-2025-5-13-ntt-data-expands-global-data-center-footprint-with-land-acquisitions-across-seven-strategic-markets"
+  - rank: 14
+    state: "IL"
+    score: 2
+    reason: "Digital Realty reported strong Chicago bookings in Q1 2026; no specific new campus was named."
+    source_urls:
+      - "https://www.fool.com/earnings/call-transcripts/2026/04/23/digital-realty-dlr-q1-2026-earnings-transcript/"
+  - rank: 15
+    state: "NJ"
+    score: 2
+    reason: "CoreWeave's 40 MW NEST 11 redevelopment in Kenilworth (CoreWeave tie is NVIDIA DSX Air only)."
+    source_urls:
+      - "https://www.coreweave.com/ai-data-center-development/kenilworth-new-jersey"
+  - rank: 16
+    state: "WY"
+    score: 1
+    reason: "Crusoe and Tallgrass's Project Jade near Cheyenne: Crusoe paused its role in June 2026 and Google was later revealed as the customer."
+    source_urls:
+      - "https://news.bloomberglaw.com/artificial-intelligence/crusoe-touts-5-gigawatts-of-data-centers-pauses-wyoming-site"
+  - rank: 17
+    state: "ND"
+    score: 1
+    reason: "CoreWeave is the tenant at Applied Digital's Ellendale campus (aggregator-sourced; CoreWeave has no verified Cadence tie)."
+    source_urls:
+      - "https://baxtel.com/companies/coreweave"
+  - rank: 18
+    state: "TN"
+    score: 1
+    reason: "Schneider Electric's new medium-voltage facility in Mt. Juliet."
+    source_urls:
+      - "https://www.se.com/us/en/about-us/newsroom/news/press-releases/Schneider-Electric-Plans-to-Invest-Over-700-million-in-the-U-S-Supporting-Energy-AI-Sectors-and-Job-Growth-67bdeb3ee4475a5955011b6a"
+  - rank: 19
+    state: "MA"
+    score: 1
+    reason: "Schneider Electric's Andover data center test labs; Cadence data center sales role posted in Boston."
+    source_urls:
+      - "https://www.se.com/us/en/about-us/newsroom/news/press-releases/Schneider-Electric-Plans-to-Invest-Over-700-million-in-the-U-S-Supporting-Energy-AI-Sectors-and-Job-Growth-67bdeb3ee4475a5955011b6a"
+      - "https://www.theladders.com/job/dcim-colo-data-center-account-technical-executive-cadencedesignsystems-boston-ma_86601845"
+  - rank: 20
+    state: "NE"
+    score: 1
+    reason: "Eaton's new Bellevue switchgear plant for AI data center customers."
+    source_urls:
+      - "https://www.plantservices.com/industry-news/news/55369599/eaton-to-open-new-30-million-nebraska-switchgear-factory"
+  - rank: 21
+    state: "AR"
+    score: 1
+    reason: "Eaton's $242M Fibrebond modular-enclosure plant in North Little Rock."
+    source_urls:
+      - "https://itbrief.news/story/eaton-to-build-usd-242m-arkansas-plant-add-1-200-jobs"
+  - rank: 22
+    state: "OK"
+    score: 1
+    reason: "CoreWeave leases Core Scientific capacity at the Port of Muskogee (aggregator-sourced; CoreWeave has no verified Cadence tie)."
+    source_urls:
+      - "https://baxtel.com/companies/coreweave"

@@ -1,0 +1,42 @@
+# Data refresh.
+# It needs no secrets: every source is free and keyless.
+name: Refresh data
+
+# The daily schedule is switched off for now: the job only runs when started by hand
+# (Actions tab -> Refresh data -> Run workflow). To switch it on, uncomment the two schedule lines.
+on:
+  # schedule:
+  #   - cron: '17 10 * * *' # 10:17 UTC, early morning US time
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Pulls every connector, rebuilds the site list, the change log, the digest and tracker.csv.
+      # A connector that fails keeps its last good data and is marked on the Sources page.
+      - run: npm run refresh
+      # Satellite change scores for the best-fit pipeline sites not checked in the last 30 days.
+      - run: npm run satellite
+      - run: npm run refresh:build
+      - name: Commit refreshed data
+        run: |
+          git config user.name "data-refresh"
+          git config user.email "data-refresh@users.noreply.github.com"
+          git add data/store app/public/data
+          git diff --cached --quiet || git commit -m "Refresh data $(date -u +%F)"
+          git push

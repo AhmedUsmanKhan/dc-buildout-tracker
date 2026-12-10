@@ -1,0 +1,3345 @@
+# Table 3: organizations active in US data center work, for resolving names on filings.
+# Built 2026-12-08 from public sources only. A top-level list; one entry per organization.
+# Keys: id, name, type, aliases, parent, hq_state, cadence_tie, cadence_tie_source, source_url, note.
+#
+# How to read it
+# - Shell and permit-filing entities are their own rows with parent set, so they roll up to the owner.
+# - cadence_tie is set only where a public source supports it. dsx_ecosystem means the organization sits in
+#   NVIDIA's Omniverse DSX blueprint next to Cadence; it is not a bilateral Cadence relationship.
+# - source_url is the best public page for the row. Where it is the organization's own website, the address was
+#   only tested with an automated request on 2026-12-08 (most answered; about 40 refuse automated requests) and
+#   was not read for detail; hq_state and aliases in those rows are general knowledge, not page-verified.
+# - Aliases that would match unrelated companies (for example Vitesse LLC, Scout Development LLC, Stargate) are
+#   left out on purpose and described in the parent's note.
+#
+# Ranking sources for design firms and contractors
+# - BD+C Giants 400, 2025 data center lists: architecture https://www.bdcnetwork.com/giants-400/news/55321774/top-30-data-center-architecture-firms-for-2025
+#   engineering https://www.bdcnetwork.com/giants-400/news/55321775/top-data-center-engineering-firms-for-2025
+#   construction https://www.bdcnetwork.com/giants-400/news/55321777/top-data-center-construction-firms-for-2025
+# - ENR 2026 Top 500 Design Firms https://www.enr.com/toplists/2026-Top-500-Design-Firms-1
+# - ENR 2026 Top 400 Contractors (all sectors) via https://www.constructiondive.com/news/top-commercial-contractors-revenue-2026-enr/820930/
+# - ENR's data center sector tables are paywalled and were not read.
+- id: "aws"
+  name: "Amazon Web Services"
+  type: "hyperscaler"
+  aliases:
+    - "AWS"
+    - "Amazon"
+    - "Amazon Web Services, Inc."
+    - "Amazon.com Services LLC"
+    - "Amazon.com, Inc."
+  parent: null
+  hq_state: "WA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://aws.amazon.com/about-aws/global-infrastructure/"
+  note: "Largest US data center owner-operator. Virginia air permits are issued to Amazon Data Services, Inc. (formerly Vadata, Inc.); both are listed as child rows."
+- id: "amazon-data-services"
+  name: "Amazon Data Services, Inc."
+  type: "hyperscaler"
+  aliases: []
+  parent: "aws"
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://deq.virginia.gov/permits/air/issued-air-permits-for-data-centers"
+  note: "AWS entity that holds data center land, air permits and tax agreements (Virginia DEQ data center air permit list)."
+- id: "vadata"
+  name: "Vadata, Inc."
+  type: "hyperscaler"
+  aliases: []
+  parent: "aws"
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://deq.virginia.gov/permits/air/issued-air-permits-for-data-centers"
+  note: "Earlier name of Amazon Data Services, Inc.; still appears on older permits and deeds."
+- id: "microsoft"
+  name: "Microsoft"
+  type: "hyperscaler"
+  aliases:
+    - "Microsoft Corporation"
+    - "Microsoft Corp"
+  parent: null
+  hq_state: "WA"
+  cadence_tie: "technology_partner"
+  cadence_tie_source: "https://community.cadence.com/cadence_blogs_8/b/data-center/posts/cadence-and-microsoft-present-new-insights-on-data-center-cfd-modeling-at-itherm"
+  source_url: "https://news.microsoft.com/source/2026/06/23/microsoft-completes-construction-on-first-datacenter-facility-in-mount-pleasant-wisconsin/"
+  note: "Files under its own name (Microsoft Corporation). Cadence tie is a joint research paper with Cadence at IEEE ITherm 2026 run in the Reality Digital Twin Platform; no commercial customer relationship is stated (medium confidence, Cadence blog seen through search index only)."
+- id: "google"
+  name: "Google"
+  type: "hyperscaler"
+  aliases:
+    - "Google LLC"
+    - "Google Inc."
+    - "Alphabet Inc."
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://datacenters.google/"
+  note: "Often files through project LLCs. Rows exist for Sharka LLC, Magellan Enterprises LLC and Jupiter Star Holdings LLC. Other reported shells without their own rows: Jet Stream LLC, Questa LLC and Gable Corp (https://venturebeat.com/2019/02/15/documents-show-how-google-used-shell-companies-to-keep-datacenter-negotiations-quiet), Fireball Group LLC (suspected, https://www.datacenterdynamics.com/en/news/project-wizard-sarpy-county-may-get-another-major-data-center-evidence-points-google/). 'Jet Stealth LLC' and 'Tannin LLC' could not be verified in public sources."
+- id: "sharka-llc"
+  name: "Sharka LLC"
+  type: "hyperscaler"
+  aliases: []
+  parent: "google"
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.datacenterdynamics.com/en/news/sharka-plans-500m-data-center-in-midlothian-texas/"
+  note: "Google entity used for the Midlothian, Texas data center campus (trade press)."
+- id: "magellan-enterprises-llc"
+  name: "Magellan Enterprises LLC"
+  type: "hyperscaler"
+  aliases: []
+  parent: "google"
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.nbc4i.com/news/investigates/20-jobs-but-54-million-in-tax-breaks-for-google-center-in-columbus/amp/"
+  note: "Google entity used for Columbus, Ohio data center tax agreements (local press). The name is common, so check the state before trusting a match."
+- id: "jupiter-star-holdings-llc"
+  name: "Jupiter Star Holdings LLC"
+  type: "hyperscaler"
+  aliases: []
+  parent: "google"
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://cowboystatedaily.com/2026/07/08/google-revealed-as-owner-of-wyomings-largest-data-center-now-project-tembo/"
+  note: "Google entity revealed in July 2026 as owner of the Cheyenne, Wyoming campus (Project Tembo, formerly Project Jade)."
+- id: "meta"
+  name: "Meta"
+  type: "hyperscaler"
+  aliases:
+    - "Meta Platforms, Inc."
+    - "Meta Platforms"
+    - "Facebook, Inc."
+    - "Facebook"
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.meta.com/legal/meta-for-work/subprocessor-list/"
+  note: "Meta publishes its own list of data center infrastructure entities (dated November 2023, US entities only used here); each has a child row except Vitesse, LLC and Scout Development LLC, which are left out because the names are too generic to match safely."
+- id: "andale-inc"
+  name: "Andale, Inc."
+  type: "hyperscaler"
+  aliases: []
+  parent: "meta"
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.meta.com/legal/meta-for-work/subprocessor-list/"
+  note: "Listed by Meta as a data center infrastructure entity."
+- id: "greater-kudu-llc"
+  name: "Greater Kudu LLC"
+  type: "hyperscaler"
+  aliases: []
+  parent: "meta"
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.meta.com/legal/meta-for-work/subprocessor-list/"
+  note: "Listed by Meta as a data center infrastructure entity."
+- id: "goldframe-llc"
+  name: "Goldframe LLC"
+  type: "hyperscaler"
+  aliases: []
+  parent: "meta"
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.meta.com/legal/meta-for-work/subprocessor-list/"
+  note: "Listed by Meta as a data center infrastructure entity."
+- id: "morning-hornet-llc"
+  name: "Morning Hornet LLC"
+  type: "hyperscaler"
+  aliases: []
+  parent: "meta"
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.meta.com/legal/meta-for-work/subprocessor-list/"
+  note: "Listed by Meta as a data center infrastructure entity. Trade press ties it to Meta's Georgia campus east of Atlanta (https://datacenterdynamics.com/en/news/morning-hornet-llc-takes-over-baymare-llcs-2m-sq-ft-data-center-project-in-atlanta-georgia-both-believed-to-be-facebookmeta)."
+- id: "offprints-llc"
+  name: "Offprints LLC"
+  type: "hyperscaler"
+  aliases: []
+  parent: "meta"
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.meta.com/legal/meta-for-work/subprocessor-list/"
+  note: "Listed by Meta as a data center infrastructure entity."
+- id: "omanyte-llc"
+  name: "Omanyte LLC"
+  type: "hyperscaler"
+  aliases: []
+  parent: "meta"
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.meta.com/legal/meta-for-work/subprocessor-list/"
+  note: "Listed by Meta as a data center infrastructure entity."
+- id: "paile-llc"
+  name: "Paile LLC"
+  type: "hyperscaler"
+  aliases: []
+  parent: "meta"
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.meta.com/legal/meta-for-work/subprocessor-list/"
+  note: "Listed by Meta as a data center infrastructure entity."
+- id: "raven-northbrook-llc"
+  name: "Raven Northbrook LLC"
+  type: "hyperscaler"
+  aliases: []
+  parent: "meta"
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.meta.com/legal/meta-for-work/subprocessor-list/"
+  note: "Listed by Meta as a data center infrastructure entity. Trade press ties it to the Sarpy County, Nebraska campus (https://www.datacenterdynamics.com/en/news/revealed-facebook-is-behind-sarpy-nebraska-data-center/)."
+- id: "siculus-inc"
+  name: "Siculus, Inc."
+  type: "hyperscaler"
+  aliases: []
+  parent: "meta"
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.meta.com/legal/meta-for-work/subprocessor-list/"
+  note: "Listed by Meta as a data center infrastructure entity."
+- id: "sidecat-llc"
+  name: "Sidecat LLC"
+  type: "hyperscaler"
+  aliases: []
+  parent: "meta"
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.meta.com/legal/meta-for-work/subprocessor-list/"
+  note: "Listed by Meta as a data center infrastructure entity. Reported as the buyer of Meta's Ohio campus land (https://www.acres.com/blog/meta-expands-ohio-footprint-679-million-invested-1345-acre-data-center-campus)."
+- id: "stadion-llc"
+  name: "Stadion LLC"
+  type: "hyperscaler"
+  aliases: []
+  parent: "meta"
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.meta.com/legal/meta-for-work/subprocessor-list/"
+  note: "Listed by Meta as a data center infrastructure entity."
+- id: "starbelt-llc"
+  name: "Starbelt LLC"
+  type: "hyperscaler"
+  aliases: []
+  parent: "meta"
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.meta.com/legal/meta-for-work/subprocessor-list/"
+  note: "Listed by Meta as a data center infrastructure entity."
+- id: "winner-llc"
+  name: "Winner LLC"
+  type: "hyperscaler"
+  aliases:
+    - "Winner LLC d/b/a Ernst LLC"
+  parent: "meta"
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.meta.com/legal/meta-for-work/subprocessor-list/"
+  note: "Listed by Meta as 'Winner LLC d/b/a Ernst LLC'. Trade press ties it to the Fort Worth, Texas campus (https://www.datacenterknowledge.com/hyperscalers/reports-1b-facebook-data-center-project-underway-in-texas). The name is common, so check the state before trusting a match."
+- id: "woolhawk-llc"
+  name: "Woolhawk LLC"
+  type: "hyperscaler"
+  aliases: []
+  parent: "meta"
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.meta.com/legal/meta-for-work/subprocessor-list/"
+  note: "Listed by Meta as a data center infrastructure entity."
+- id: "laidley-llc"
+  name: "Laidley LLC"
+  type: "hyperscaler"
+  aliases: []
+  parent: "meta"
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://aiweekly.co/alerts/meta-used-delaware-shell-to-win-33b-louisiana-tax-break"
+  note: "Reported as the Delaware entity Meta used for the Richland Parish, Louisiana campus. Secondary source; medium confidence."
+- id: "oracle"
+  name: "Oracle"
+  type: "hyperscaler"
+  aliases:
+    - "Oracle America, Inc."
+    - "Oracle Corporation"
+    - "Oracle Cloud Infrastructure"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.oracle.com/cloud/public-cloud-regions/"
+  note: "Mostly leases capacity (for example the Crusoe-built Abilene campus) rather than filing as owner."
+- id: "apple"
+  name: "Apple"
+  type: "hyperscaler"
+  aliases:
+    - "Apple Inc."
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.apple.com/newsroom/2025/02/apple-will-spend-more-than-500-billion-usd-in-the-us-over-the-next-four-years/"
+  note: "Owns data centers in several states and is expanding them under its 2025 US investment plan."
+- id: "xai"
+  name: "xAI"
+  type: "hyperscaler"
+  aliases:
+    - "X.AI Corp"
+    - "X.AI LLC"
+    - "SpaceXAI"
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://datacenterdynamics.com/en/news/spacexai-launching-two-additional-data-center-campuses-in-mississippi-to-further-expand-colossus-2"
+  note: "Colossus campuses in Memphis, Tennessee and Southaven, Mississippi; now reported under the SpaceXAI name."
+- id: "mzx-tech-llc"
+  name: "MZX Tech LLC"
+  type: "hyperscaler"
+  aliases: []
+  parent: "xai"
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://measuredai.substack.com/p/xai-colossus-data-center-cluster"
+  note: "Reported xAI affiliate that holds the Southaven, Mississippi site. Secondary source; medium confidence."
+- id: "ctc-property-llc"
+  name: "CTC Property LLC"
+  type: "hyperscaler"
+  aliases: []
+  parent: "xai"
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://measuredai.substack.com/p/xai-colossus-data-center-cluster"
+  note: "Reported xAI affiliate that holds Memphis, Tennessee property. Secondary source; low confidence."
+- id: "openai"
+  name: "OpenAI"
+  type: "hyperscaler"
+  aliases:
+    - "OpenAI OpCo, LLC"
+    - "OpenAI Global, LLC"
+    - "OpenAI Stargate"
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://openai.com/index/five-new-stargate-sites/"
+  note: "Stargate sites are built by partners, so filings usually carry the developer's name: Crusoe and Lancium (Abilene, TX), Vantage (Shackelford County, TX), SB Energy (Milam County, TX), SoftBank (Lordstown, OH), STACK (Dona Ana County, NM), Related Digital (Saline Township, MI)."
+- id: "anthropic"
+  name: "Anthropic"
+  type: "hyperscaler"
+  aliases:
+    - "Anthropic PBC"
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.datacenterdynamics.com/en/news/anthropic-signs-45bn-compute-capacity-agreement-with-nscale-report/"
+  note: "Tenant rather than builder; reported to be taking capacity at Nscale's West Virginia campus."
+- id: "nvidia"
+  name: "NVIDIA"
+  type: "hyperscaler"
+  aliases:
+    - "NVIDIA Corporation"
+    - "Nvidia"
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "technology_partner"
+  cadence_tie_source: "https://blogs.nvidia.com/blog/omniverse-dsx-blueprint/"
+  source_url: "https://blogs.nvidia.com/blog/omniverse-dsx-blueprint/"
+  note: "Not a data center developer; listed so that NVIDIA-named sites resolve. Cadence's Reality Digital Twin Platform is the thermal simulation node of NVIDIA's Omniverse DSX blueprint, and NVIDIA uses it for its own AI factory designs."
+- id: "digital-realty"
+  name: "Digital Realty"
+  type: "colo_developer"
+  aliases:
+    - "Digital Realty Trust, Inc."
+    - "Digital Realty Trust, L.P."
+    - "Digital Realty Trust"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "customer"
+  cadence_tie_source: "https://design-reuse.com/news/52320/cadence-future-facilities-acquisition.html"
+  source_url: "https://www.digitalrealty.com/"
+  note: "Cadence named Digital Realty in 2022 as a Future Facilities (6SigmaDCX) user; no newer statement was found. Also hosts NVIDIA's AI Factory Research Center in Manassas, Virginia."
+- id: "equinix"
+  name: "Equinix"
+  type: "colo_developer"
+  aliases:
+    - "Equinix, Inc."
+    - "Equinix LLC"
+    - "Equinix xScale"
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "customer"
+  cadence_tie_source: "https://design-reuse.com/news/52320/cadence-future-facilities-acquisition.html"
+  source_url: "https://www.equinix.com/"
+  note: "Cadence named Equinix in 2022 as a Future Facilities (6SigmaDCX) user; no newer statement was found. Hyperscale builds run through the xScale joint ventures."
+- id: "qts"
+  name: "QTS Data Centers"
+  type: "colo_developer"
+  aliases:
+    - "QTS"
+    - "Quality Technology Services, LLC"
+    - "QTS Realty Trust"
+    - "Quality Technology Services"
+  parent: null
+  hq_state: "VA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://qtsdatacenters.com/"
+  note: "Blackstone-owned hyperscale developer."
+- id: "vantage"
+  name: "Vantage Data Centers"
+  type: "colo_developer"
+  aliases:
+    - "Vantage Data Centers Management Company, LLC"
+  parent: null
+  hq_state: "CO"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://vantage-dc.com/"
+  note: "Hyperscale developer; building the Stargate site in Shackelford County, Texas."
+- id: "aligned"
+  name: "Aligned Data Centers"
+  type: "colo_developer"
+  aliases:
+    - "Aligned"
+    - "Aligned Data Centers, LLC"
+    - "Aligned Energy"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://aligneddc.com/"
+  note: "Hyperscale and wholesale developer."
+- id: "stack"
+  name: "STACK Infrastructure"
+  type: "colo_developer"
+  aliases:
+    - "STACK"
+    - "STACK Infrastructure, Inc."
+  parent: null
+  hq_state: "CO"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.stackinfra.com/"
+  note: "Hyperscale and wholesale developer."
+- id: "cyrusone"
+  name: "CyrusOne"
+  type: "colo_developer"
+  aliases:
+    - "CyrusOne LLC"
+    - "CyrusOne Inc."
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.cyrusone.com/"
+  note: "Hyperscale and enterprise colocation developer (KKR and GIP)."
+- id: "compass"
+  name: "Compass Datacenters"
+  type: "colo_developer"
+  aliases:
+    - "Compass"
+    - "Compass Datacenters, LLC"
+    - "Compass Data Centers"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.compassdatacenters.com/"
+  note: "Hyperscale campus developer."
+- id: "cloudhq"
+  name: "CloudHQ"
+  type: "colo_developer"
+  aliases:
+    - "CloudHQ, LLC"
+  parent: null
+  hq_state: "DC"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://cloudhq.com/"
+  note: "Hyperscale developer."
+- id: "stream"
+  name: "Stream Data Centers"
+  type: "colo_developer"
+  aliases:
+    - "Stream"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.streamdatacenters.com/"
+  note: "Hyperscale and wholesale developer."
+- id: "edgecore"
+  name: "EdgeCore Digital Infrastructure"
+  type: "colo_developer"
+  aliases:
+    - "EdgeCore"
+    - "EdgeCore Internet Real Estate"
+  parent: null
+  hq_state: "CO"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://edgecore.com/"
+  note: "Hyperscale campus developer."
+- id: "prime"
+  name: "Prime Data Centers"
+  type: "colo_developer"
+  aliases:
+    - "Prime"
+  parent: null
+  hq_state: "CO"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://primedatacenters.com/"
+  note: "Wholesale developer."
+- id: "sabey"
+  name: "Sabey Data Centers"
+  type: "colo_developer"
+  aliases:
+    - "Sabey"
+    - "Sabey Corporation"
+    - "Sabey Data Center Properties"
+  parent: null
+  hq_state: "WA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://sabeydatacenters.com/"
+  note: "Colocation and powered-shell developer."
+- id: "switch"
+  name: "Switch"
+  type: "colo_developer"
+  aliases:
+    - "Switch, Ltd."
+    - "Switch, Inc."
+    - "Switch Business Solutions, LLC"
+    - "SUPERNAP"
+  parent: null
+  hq_state: "NV"
+  cadence_tie: "customer"
+  cadence_tie_source: "https://community.cadence.com/cadence_blogs_8/b/data-center/posts/accelerating-the-ai-factory-switch-and-cadence-redefine-high-density-design"
+  source_url: "https://www.switch.com/"
+  note: "Cadence customer: Switch's EVO Chamber is modeled as a DC Element in the Reality Digital Twin Platform (Cadence blog, March 2026). Switch is also named by NVIDIA as a DSX contributor."
+- id: "ntt-global-data-centers"
+  name: "NTT Global Data Centers"
+  type: "colo_developer"
+  aliases:
+    - "NTT Global Data Centers Americas, Inc."
+    - "NTT DATA"
+    - "NTT Global Data Centers Americas"
+    - "RagingWire Data Centers"
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://markets.financialcontent.com/lightport.lightport1/article/bizwire-2025-5-13-ntt-data-expands-global-data-center-footprint-with-land-acquisitions-across-seven-strategic-markets"
+  note: "NTT DATA's data center arm. No public Cadence tie was found."
+- id: "iron-mountain"
+  name: "Iron Mountain Data Centers"
+  type: "colo_developer"
+  aliases:
+    - "Iron Mountain"
+    - "Iron Mountain Information Management, LLC"
+  parent: null
+  hq_state: "NH"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.ironmountain.com/data-centers"
+  note: "Colocation and hyperscale developer."
+- id: "cologix"
+  name: "Cologix"
+  type: "colo_developer"
+  aliases:
+    - "Cologix, Inc."
+  parent: null
+  hq_state: "CO"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://cologix.com/"
+  note: "Interconnection and hyperscale-edge colocation."
+- id: "databank"
+  name: "DataBank"
+  type: "colo_developer"
+  aliases:
+    - "DataBank Holdings"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.databank.com/"
+  note: "Colocation and hyperscale developer."
+- id: "t5"
+  name: "T5 Data Centers"
+  type: "colo_developer"
+  aliases:
+    - "T5"
+  parent: null
+  hq_state: "GA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://t5datacenters.com/"
+  note: "Developer and facility operator."
+- id: "novva"
+  name: "Novva Data Centers"
+  type: "colo_developer"
+  aliases:
+    - "Novva"
+  parent: null
+  hq_state: "UT"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.novva.com/"
+  note: "Wholesale developer in the Mountain West."
+- id: "tract"
+  name: "Tract"
+  type: "colo_developer"
+  aliases: []
+  parent: null
+  hq_state: "CO"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.tract.com/"
+  note: "Master-planned data center land developer."
+- id: "powerhouse"
+  name: "PowerHouse Data Centers"
+  type: "colo_developer"
+  aliases:
+    - "American Real Estate Partners"
+  parent: null
+  hq_state: "VA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://powerhousedata.com/"
+  note: "Hyperscale developer owned by American Real Estate Partners."
+- id: "edged"
+  name: "Edged Data Centers"
+  type: "colo_developer"
+  aliases:
+    - "Edged"
+    - "Edged Energy"
+  parent: null
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://edged.us/"
+  note: "Waterless-cooling data center developer (Endeavour)."
+- id: "yondr"
+  name: "Yondr Group"
+  type: "colo_developer"
+  aliases:
+    - "Yondr"
+  parent: null
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.yondrgroup.com/"
+  note: "UK-based hyperscale developer active in Northern Virginia and Texas."
+- id: "skybox"
+  name: "Skybox Datacenters"
+  type: "colo_developer"
+  aliases:
+    - "Skybox"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.skyboxdatacenters.com/"
+  note: "Hyperscale and powered-shell developer."
+- id: "corscale"
+  name: "Corscale Data Centers"
+  type: "colo_developer"
+  aliases:
+    - "Corscale"
+  parent: null
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://corscale.com/"
+  note: "Hyperscale campus developer."
+- id: "edgeconnex"
+  name: "EdgeConneX"
+  type: "colo_developer"
+  aliases: []
+  parent: null
+  hq_state: "VA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.edgeconnex.com/"
+  note: "Edge and hyperscale build-to-suit developer (EQT)."
+- id: "serverfarm"
+  name: "Serverfarm"
+  type: "colo_developer"
+  aliases:
+    - "Serverfarm, LLC"
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.serverfarmllc.com/"
+  note: "Colocation developer and operator."
+- id: "flexential"
+  name: "Flexential"
+  type: "colo_developer"
+  aliases: []
+  parent: null
+  hq_state: "NC"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.flexential.com/"
+  note: "Colocation operator."
+- id: "tierpoint"
+  name: "TierPoint"
+  type: "colo_developer"
+  aliases:
+    - "TierPoint, LLC"
+  parent: null
+  hq_state: "MO"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.tierpoint.com/"
+  note: "Colocation operator."
+- id: "centersquare"
+  name: "Centersquare"
+  type: "colo_developer"
+  aliases:
+    - "Centersquare Data Centers"
+    - "Evoque Data Center Solutions"
+    - "Cyxtera"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://centersquaredc.com/"
+  note: "Colocation operator formed from Evoque and Cyxtera."
+- id: "coresite"
+  name: "CoreSite"
+  type: "colo_developer"
+  aliases:
+    - "CoreSite Realty"
+  parent: null
+  hq_state: "CO"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.coresite.com/"
+  note: "Colocation operator owned by American Tower."
+- id: "sb-energy"
+  name: "SB Energy"
+  type: "colo_developer"
+  aliases:
+    - "SB Energy Global"
+  parent: null
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://openai.com/index/five-new-stargate-sites/"
+  note: "SoftBank-backed developer named by OpenAI for the Milam County, Texas Stargate site."
+- id: "lancium"
+  name: "Lancium"
+  type: "colo_developer"
+  aliases:
+    - "Lancium LLC"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.crusoe.ai/resources/newsroom/crusoe-and-lancium-announce-1-gigawatt-ai-data-center-campus-in-childress-texas"
+  note: "Powered-campus developer; partner of Crusoe at Abilene and Childress, Texas."
+- id: "related-digital"
+  name: "Related Digital"
+  type: "colo_developer"
+  aliases: []
+  parent: null
+  hq_state: "NY"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.relateddigital.com/"
+  note: "Data center arm of Related Companies; developer of the Saline Township, Michigan Stargate site."
+- id: "dc-blox"
+  name: "DC BLOX"
+  type: "colo_developer"
+  aliases:
+    - "DC BLOX, Inc."
+  parent: null
+  hq_state: "GA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.dcblox.com/"
+  note: "Southeast colocation and hyperscale developer."
+- id: "h5"
+  name: "H5 Data Centers"
+  type: "colo_developer"
+  aliases: []
+  parent: null
+  hq_state: "CO"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://h5datacenters.com/"
+  note: "Colocation and wholesale operator."
+- id: "prologis"
+  name: "Prologis"
+  type: "colo_developer"
+  aliases:
+    - "Prologis, Inc."
+    - "Prologis, L.P."
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.prologis.com/"
+  note: "Industrial REIT converting land and buildings to data centers."
+- id: "crusoe"
+  name: "Crusoe"
+  type: "neocloud"
+  aliases:
+    - "Crusoe Energy Systems LLC"
+    - "Crusoe Energy Systems"
+    - "Crusoe Energy"
+    - "Crusoe AI"
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.crusoe.ai/resources/newsroom/crusoe-expands-ai-data-center-campus-in-abilene-to-1-2-gigawatts"
+  note: "AI data center developer (Abilene, Childress and Armstrong County, Texas). No public Cadence tie was found; the only link is a Crusoe speaker on a GTC 2026 panel that Cadence promoted (https://community.cadence.com/cadence_blogs_8/b/corporate-news/posts/the-new-engineering-stack-at-nvidia-gtc-2026)."
+- id: "coreweave"
+  name: "CoreWeave"
+  type: "neocloud"
+  aliases:
+    - "CoreWeave, Inc."
+  parent: null
+  hq_state: "NJ"
+  cadence_tie: "dsx_ecosystem"
+  cadence_tie_source: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+  source_url: "https://coreweave.com/news/coreweave-announces-multi-billion-dollar-commitment-to-ai-infrastructure-in-pennsylvania"
+  note: "NVIDIA's DSX release names CoreWeave only as a user of NVIDIA DSX Air (https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support). No Cadence tie was found, so the tie is left as none; cadence_ecosystem.yaml carries it as a dsx_ecosystem row with direct_cadence_tie false."
+- id: "applied-digital"
+  name: "Applied Digital"
+  type: "neocloud"
+  aliases:
+    - "Applied Digital Corporation"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.applieddigital.com/"
+  note: "Builds and leases AI campuses (Polaris Forge, North Dakota)."
+- id: "lambda"
+  name: "Lambda"
+  type: "neocloud"
+  aliases:
+    - "Lambda, Inc."
+    - "Lambda Labs"
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://lambda.ai/"
+  note: "GPU cloud that leases and builds AI capacity."
+- id: "nscale"
+  name: "Nscale"
+  type: "neocloud"
+  aliases:
+    - "Nscale Global Holdings"
+    - "American Intelligence & Power Corporation"
+  parent: null
+  hq_state: null
+  cadence_tie: "dsx_ecosystem"
+  cadence_tie_source: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+  source_url: "https://www.hpcwire.com/off-the-wire/nscale-targets-1-35gw-ai-deployment-with-microsoft-at-monarch-ai-campus/"
+  note: "UK-based AI infrastructure company building the Monarch Compute Campus in Mason County, West Virginia, which NVIDIA names as a DSX Vera Rubin reference-design site. No direct Cadence statement."
+- id: "core-scientific"
+  name: "Core Scientific"
+  type: "neocloud"
+  aliases:
+    - "Core Scientific, Inc."
+    - "Core Scientific Operating Company"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://corescientific.com/"
+  note: "Bitcoin miner converting sites to AI hosting for CoreWeave. Operates from Austin, Texas; its SEC filings list a Dover, Delaware office address."
+- id: "galaxy"
+  name: "Galaxy Digital"
+  type: "neocloud"
+  aliases:
+    - "Galaxy"
+    - "Galaxy Digital Holdings"
+  parent: null
+  hq_state: "NY"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.galaxy.com/"
+  note: "Converting its West Texas mining campus to AI hosting."
+- id: "terawulf"
+  name: "TeraWulf"
+  type: "neocloud"
+  aliases:
+    - "TeraWulf Inc."
+  parent: null
+  hq_state: "MD"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.terawulf.com/"
+  note: "Bitcoin miner building AI hosting capacity."
+- id: "iren"
+  name: "IREN"
+  type: "neocloud"
+  aliases:
+    - "IREN Limited"
+    - "Iris Energy"
+  parent: null
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://iren.com/"
+  note: "Australia-founded miner building AI campuses in Texas."
+- id: "cipher"
+  name: "Cipher Mining"
+  type: "neocloud"
+  aliases:
+    - "Cipher"
+    - "Cipher Mining Inc."
+  parent: null
+  hq_state: "NY"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.ciphermining.com/"
+  note: "Bitcoin miner building AI hosting campuses in Texas."
+- id: "hut8"
+  name: "Hut 8"
+  type: "neocloud"
+  aliases:
+    - "Hut 8 Corp."
+  parent: null
+  hq_state: "FL"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.hut8.com/"
+  note: "Energy and digital infrastructure developer building AI campuses."
+- id: "fermi-america"
+  name: "Fermi America"
+  type: "neocloud"
+  aliases: []
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://fermiamerica.com/"
+  note: "Developer of a behind-the-meter AI campus near Amarillo, Texas."
+- id: "nebius"
+  name: "Nebius"
+  type: "neocloud"
+  aliases:
+    - "Nebius Group"
+  parent: null
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://nebius.com/"
+  note: "Netherlands-based AI cloud with US sites."
+- id: "vultr"
+  name: "Vultr"
+  type: "neocloud"
+  aliases: []
+  parent: null
+  hq_state: "FL"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.vultr.com/"
+  note: "Independent cloud and GPU provider."
+- id: "fluidstack"
+  name: "Fluidstack"
+  type: "neocloud"
+  aliases: []
+  parent: null
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.fluidstack.io/"
+  note: "UK-based AI cloud that contracts large US builds."
+- id: "riot"
+  name: "Riot Platforms"
+  type: "neocloud"
+  aliases:
+    - "Riot Platforms, Inc."
+  parent: null
+  hq_state: "CO"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.riotplatforms.com/"
+  note: "Bitcoin miner evaluating AI use of its Texas sites."
+- id: "mara"
+  name: "MARA Holdings"
+  type: "neocloud"
+  aliases:
+    - "MARA"
+    - "Marathon Digital Holdings"
+  parent: null
+  hq_state: "FL"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.mara.com/"
+  note: "Bitcoin miner with AI and edge inference plans."
+- id: "cleanspark"
+  name: "CleanSpark"
+  type: "neocloud"
+  aliases:
+    - "CleanSpark, Inc."
+  parent: null
+  hq_state: "NV"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.cleanspark.com/"
+  note: "Bitcoin miner adding AI data center capacity."
+- id: "cerebras"
+  name: "Cerebras Systems"
+  type: "neocloud"
+  aliases:
+    - "Cerebras"
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.cerebras.ai/"
+  note: "AI chip maker that operates its own inference data centers."
+- id: "bitfarms"
+  name: "Bitfarms"
+  type: "neocloud"
+  aliases:
+    - "Bitfarms Ltd."
+  parent: null
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://bitfarms.com/"
+  note: "Miner converting US sites to AI and HPC."
+- id: "tensorwave"
+  name: "TensorWave"
+  type: "neocloud"
+  aliases: []
+  parent: null
+  hq_state: "NV"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://tensorwave.com/"
+  note: "AMD-based GPU cloud."
+- id: "whitefiber"
+  name: "WhiteFiber"
+  type: "neocloud"
+  aliases:
+    - "WhiteFiber, Inc."
+  parent: null
+  hq_state: "NY"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.whitefiber.com/"
+  note: "AI cloud and data center developer spun out of Bit Digital."
+- id: "corgan"
+  name: "Corgan"
+  type: "architect"
+  aliases:
+    - "Corgan Associates, Inc."
+    - "Corgan Associates"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321774/top-30-data-center-architecture-firms-for-2025"
+  note: "BD+C 2025 Giants 400: position 1 in the published list of top data center architecture firms."
+- id: "hdr"
+  name: "HDR"
+  type: "architect"
+  aliases:
+    - "HDR, Inc."
+    - "HDR Engineering, Inc."
+    - "HDR Architecture, Inc."
+    - "HDR Engineering"
+    - "HDR Architecture"
+  parent: null
+  hq_state: "NE"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321774/top-30-data-center-architecture-firms-for-2025"
+  note: "BD+C 2025 Giants 400: position 2 in the published list of top data center architecture firms. Architecture and engineering firm."
+- id: "gensler"
+  name: "Gensler"
+  type: "architect"
+  aliases:
+    - "M. Arthur Gensler Jr. & Associates, Inc."
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321774/top-30-data-center-architecture-firms-for-2025"
+  note: "BD+C 2025 Giants 400: position 3 in the published list of top data center architecture firms."
+- id: "stantec"
+  name: "Stantec"
+  type: "architect"
+  aliases:
+    - "Stantec Consulting Services Inc."
+    - "Stantec Architecture Inc."
+    - "Stantec Consulting Services"
+    - "Stantec Architecture"
+  parent: null
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321774/top-30-data-center-architecture-firms-for-2025"
+  note: "BD+C 2025 Giants 400: position 4 in the published list of top data center architecture firms. Canadian parent of Page, ESD and Morrison Hershfield; does architecture and engineering."
+- id: "aecom"
+  name: "AECOM"
+  type: "architect"
+  aliases:
+    - "AECOM Technical Services, Inc."
+    - "AECOM Technical Services"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321774/top-30-data-center-architecture-firms-for-2025"
+  note: "BD+C 2025 Giants 400: position 5 in the published list of top data center architecture firms. ENR 2026 Top 500 Design Firms: number 2 overall (https://www.enr.com/toplists/2026-Top-500-Design-Firms-1)."
+- id: "hks"
+  name: "HKS"
+  type: "architect"
+  aliases:
+    - "HKS, Inc."
+    - "HKS Architects"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321774/top-30-data-center-architecture-firms-for-2025"
+  note: "BD+C 2025 Giants 400: position 6 in the published list of top data center architecture firms."
+- id: "page"
+  name: "Page"
+  type: "architect"
+  aliases:
+    - "Page Southerland Page, Inc."
+    - "Page Southerland Page"
+    - "Page/"
+  parent: "stantec"
+  hq_state: "DC"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321774/top-30-data-center-architecture-firms-for-2025"
+  note: "BD+C 2025 Giants 400: position 7 in the published list of top data center architecture firms. Now part of Stantec."
+- id: "hed"
+  name: "HED"
+  type: "architect"
+  aliases:
+    - "Harley Ellis Devereaux"
+    - "Harley Ellis Devereaux Corporation"
+  parent: null
+  hq_state: "MI"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321774/top-30-data-center-architecture-firms-for-2025"
+  note: "BD+C 2025 Giants 400: position 8 in the published list of top data center architecture firms."
+- id: "arcadis"
+  name: "Arcadis"
+  type: "architect"
+  aliases:
+    - "Arcadis North America"
+    - "Arcadis U.S., Inc."
+    - "CallisonRTKL"
+  parent: null
+  hq_state: "CO"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321774/top-30-data-center-architecture-firms-for-2025"
+  note: "BD+C 2025 Giants 400: position 9 in the published list of top data center architecture firms. Listed as Arcadis North America."
+- id: "dga"
+  name: "DGA"
+  type: "architect"
+  aliases:
+    - "DGA planning architecture interiors"
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321774/top-30-data-center-architecture-firms-for-2025"
+  note: "BD+C 2025 Giants 400: position 10 in the published list of top data center architecture firms."
+- id: "sheehan-nagle-hartray"
+  name: "Sheehan Nagle Hartray Architects"
+  type: "architect"
+  aliases:
+    - "Sheehan Nagle Hartray"
+  parent: null
+  hq_state: "IL"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.snh-a.com/"
+  note: "Data center specialist architect."
+- id: "highland-associates"
+  name: "Highland Associates"
+  type: "architect"
+  aliases: []
+  parent: null
+  hq_state: "PA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.highlandassociates.com/"
+  note: "Architecture and engineering firm with a mission-critical practice."
+- id: "ware-malcomb"
+  name: "Ware Malcomb"
+  type: "architect"
+  aliases: []
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://waremalcomb.com/"
+  note: "Architecture and civil firm active in data center shells."
+- id: "gresham-smith"
+  name: "Gresham Smith"
+  type: "architect"
+  aliases:
+    - "Gresham, Smith and Partners"
+  parent: null
+  hq_state: "TN"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.greshamsmith.com/"
+  note: "Architecture and engineering firm."
+- id: "leo-a-daly"
+  name: "LEO A DALY"
+  type: "architect"
+  aliases:
+    - "Leo A. Daly Company"
+  parent: null
+  hq_state: "NE"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://leoadaly.com/"
+  note: "Architecture and engineering firm with a mission-critical practice."
+- id: "jacobs"
+  name: "Jacobs"
+  type: "mep_engineer"
+  aliases:
+    - "Jacobs Engineering Group Inc."
+    - "Jacobs Engineering Group"
+    - "Jacobs Solutions"
+    - "Jacobs Engineering"
+    - "Jacobs Project Management Co."
+    - "Jacobs Project Management"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "dsx_ecosystem"
+  cadence_tie_source: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321775/top-data-center-engineering-firms-for-2025"
+  note: "Named among BD+C's 2025 top data center engineering firms; ENR 2026 Top 500 Design Firms number 1 (https://www.enr.com/toplists/2026-Top-500-Design-Firms-1). DSX member: built its own Data Center Digital Twin on the Omniverse DSX Blueprint (https://www.jacobs.com/data-center-digital-twin). No direct Cadence statement."
+- id: "burns-mcdonnell"
+  name: "Burns & McDonnell"
+  type: "mep_engineer"
+  aliases:
+    - "Burns & McDonnell Engineering Company, Inc."
+    - "Burns and McDonnell"
+  parent: null
+  hq_state: "MO"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321775/top-data-center-engineering-firms-for-2025"
+  note: "Named among BD+C's 2025 top data center engineering firms; ENR 2026 Top 500 Design Firms number 7 (https://www.enr.com/toplists/2026-Top-500-Design-Firms-1). Also works design-build."
+- id: "wsp"
+  name: "WSP"
+  type: "mep_engineer"
+  aliases:
+    - "WSP USA Inc."
+    - "WSP USA"
+    - "WSP USA Buildings Inc."
+  parent: null
+  hq_state: "NY"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321775/top-data-center-engineering-firms-for-2025"
+  note: "Named among BD+C's 2025 top data center engineering firms. Parent of kW Mission Critical Engineering."
+- id: "kw-mission-critical"
+  name: "kW Mission Critical Engineering"
+  type: "mep_engineer"
+  aliases:
+    - "kW MCE"
+    - "kW Mission Critical Engineering, D.P.C."
+  parent: "wsp"
+  hq_state: "NY"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.kwmce.com/"
+  note: "Data center MEP specialist owned by WSP."
+- id: "hpe"
+  name: "Hewlett Packard Enterprise"
+  type: "mep_engineer"
+  aliases:
+    - "HPE"
+    - "Hewlett Packard Enterprise Company"
+    - "Hewlett-Packard"
+    - "Hewlett Packard"
+    - "HPE Sustainable Data Center Modernization"
+    - "HPE Data Center Services"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "channel"
+  cadence_tie_source: "https://iconnect007.com/article/150444/cadence-accelerates-digital-twindriven-data-center-ai-modernization-with-hpe/150441/ein"
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321775/top-data-center-engineering-firms-for-2025"
+  note: "Listed by BD+C (2025) among data center engineering firms as HPE Sustainable Data Center Modernization. Cadence channel: HPE Data Center Services standardizes the Reality Digital Twin Platform in its AI Mod POD and delivers digital-twin modernization to its customers (June 2026). Primarily an IT vendor; typed as mep_engineer because that is the role tied to Cadence."
+- id: "woolpert"
+  name: "Woolpert"
+  type: "mep_engineer"
+  aliases:
+    - "Woolpert, Inc."
+  parent: null
+  hq_state: "OH"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321775/top-data-center-engineering-firms-for-2025"
+  note: "Named among BD+C's 2025 top data center engineering firms."
+- id: "exp"
+  name: "EXP"
+  type: "mep_engineer"
+  aliases:
+    - "EXP U.S. Services Inc."
+    - "exp US Services"
+  parent: null
+  hq_state: "IL"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321775/top-data-center-engineering-firms-for-2025"
+  note: "Named among BD+C's 2025 top data center engineering firms."
+- id: "black-veatch"
+  name: "Black & Veatch"
+  type: "mep_engineer"
+  aliases:
+    - "Black & Veatch Corporation"
+    - "Black and Veatch"
+  parent: null
+  hq_state: "KS"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bv.com/"
+  note: "Engineering and construction firm with a data center practice."
+- id: "syska-hennessy"
+  name: "Syska Hennessy Group"
+  type: "mep_engineer"
+  aliases:
+    - "Syska Hennessy"
+    - "Syska Hennessy Group, Inc."
+  parent: null
+  hq_state: "NY"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.syska.com/"
+  note: "MEP firm with a large critical-facilities practice."
+- id: "esd"
+  name: "ESD"
+  type: "mep_engineer"
+  aliases:
+    - "Environmental Systems Design, Inc."
+    - "Environmental Systems Design"
+  parent: "stantec"
+  hq_state: "IL"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.esdglobal.com/"
+  note: "Chicago data center MEP firm, now part of Stantec."
+- id: "salas-obrien"
+  name: "Salas O'Brien"
+  type: "mep_engineer"
+  aliases:
+    - "Salas O'Brien Engineers"
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://salasobrien.com/"
+  note: "Engineering firm with a mission-critical practice."
+- id: "morrison-hershfield"
+  name: "Morrison Hershfield"
+  type: "mep_engineer"
+  aliases:
+    - "Morrison Hershfield Corporation"
+  parent: "stantec"
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://morrisonhershfield.com/"
+  note: "Critical-facilities engineering firm, now part of Stantec."
+- id: "arup"
+  name: "Arup"
+  type: "mep_engineer"
+  aliases:
+    - "Arup US, Inc."
+    - "Ove Arup & Partners"
+  parent: null
+  hq_state: "NY"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.arup.com/"
+  note: "Engineering firm with a data center practice; US headquarters in New York."
+- id: "ramboll"
+  name: "Ramboll"
+  type: "mep_engineer"
+  aliases:
+    - "Ramboll Americas"
+    - "EYP Mission Critical Facilities"
+  parent: null
+  hq_state: "VA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.ramboll.com/en-us"
+  note: "Engineering firm; absorbed EYP Mission Critical Facilities."
+- id: "nv5"
+  name: "NV5"
+  type: "mep_engineer"
+  aliases:
+    - "NV5 Global, Inc."
+    - "NV5 Global"
+    - "NV5, Inc."
+  parent: null
+  hq_state: "FL"
+  cadence_tie: "design_firm_user"
+  cadence_tie_source: "https://community.cadence.com/cadence_blogs_8/b/corporate-news/posts/nv5-is-optimizing-data-center-efficiency-performance-and-reliability"
+  source_url: "https://community.cadence.com/cadence_blogs_8/b/corporate-news/posts/nv5-is-optimizing-data-center-efficiency-performance-and-reliability"
+  note: "Mission-critical engineering firm that Cadence says relies on Reality DC Design with NVIDIA Omniverse. Subsidiary of Acuren since August 2025 (https://www.businesswire.com/news/home/20250804569053/en/Acuren-Corporation-Completes-Merger-with-NV5-Global-Inc.-to-Create-a-Market-Leading-North-American-Provider-of-TICC-Services)."
+- id: "alfatech"
+  name: "AlfaTech"
+  type: "mep_engineer"
+  aliases:
+    - "AlfaTech Consulting Engineers"
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.atce.com/"
+  note: "MEP firm with a data center practice."
+- id: "vanderweil"
+  name: "Vanderweil Engineers"
+  type: "mep_engineer"
+  aliases:
+    - "R.G. Vanderweil Engineers, LLP"
+    - "RG Vanderweil Engineers"
+  parent: null
+  hq_state: "MA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.vanderweil.com/"
+  note: "MEP firm with a mission-critical practice."
+- id: "cosentini"
+  name: "Cosentini Associates"
+  type: "mep_engineer"
+  aliases:
+    - "Cosentini"
+  parent: null
+  hq_state: "NY"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.cosentini.com/"
+  note: "MEP firm (Tetra Tech)."
+- id: "aei"
+  name: "Affiliated Engineers"
+  type: "mep_engineer"
+  aliases:
+    - "AEI"
+    - "Affiliated Engineers, Inc."
+  parent: null
+  hq_state: "WI"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.aeieng.com/"
+  note: "MEP firm with a mission-critical practice."
+- id: "henderson"
+  name: "Henderson Engineers"
+  type: "mep_engineer"
+  aliases:
+    - "Henderson Engineers, Inc."
+  parent: null
+  hq_state: "KS"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.hendersonengineers.com/"
+  note: "MEP firm with a mission-critical practice."
+- id: "imeg"
+  name: "IMEG"
+  type: "mep_engineer"
+  aliases:
+    - "IMEG Corp."
+    - "IMEG Consultants Corp."
+  parent: null
+  hq_state: "IL"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://imegcorp.com/"
+  note: "MEP and structural engineering firm."
+- id: "kimley-horn"
+  name: "Kimley-Horn"
+  type: "civil_engineer"
+  aliases:
+    - "Kimley-Horn and Associates, Inc."
+    - "Kimley-Horn and Associates"
+  parent: null
+  hq_state: "NC"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321775/top-data-center-engineering-firms-for-2025"
+  note: "Named among BD+C's 2025 top data center engineering firms; ENR 2026 Top 500 Design Firms number 8 (https://www.enr.com/toplists/2026-Top-500-Design-Firms-1). Civil and site engineering."
+- id: "olsson"
+  name: "Olsson"
+  type: "civil_engineer"
+  aliases:
+    - "Olsson, Inc."
+    - "Olsson Associates"
+  parent: null
+  hq_state: "NE"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321775/top-data-center-engineering-firms-for-2025"
+  note: "Named among BD+C's 2025 top data center engineering firms. Civil and site engineering."
+- id: "bohler"
+  name: "Bohler"
+  type: "civil_engineer"
+  aliases:
+    - "Bohler Engineering"
+    - "Bohler Engineering VA, LLC"
+  parent: null
+  hq_state: "NJ"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://bohlerengineering.com/"
+  note: "Land development civil engineer."
+- id: "dewberry"
+  name: "Dewberry"
+  type: "civil_engineer"
+  aliases:
+    - "Dewberry Engineers Inc."
+    - "Dewberry Engineers"
+  parent: null
+  hq_state: "VA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.dewberry.com/"
+  note: "Civil and site engineer, strong in Northern Virginia."
+- id: "timmons-group"
+  name: "Timmons Group"
+  type: "civil_engineer"
+  aliases: []
+  parent: null
+  hq_state: "VA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.timmons.com/"
+  note: "Civil and site engineer in Virginia and the Carolinas."
+- id: "langan"
+  name: "Langan"
+  type: "civil_engineer"
+  aliases:
+    - "Langan Engineering and Environmental Services"
+    - "Langan Engineering & Environmental Services, Inc."
+  parent: null
+  hq_state: "NJ"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.langan.com/"
+  note: "Site, civil and geotechnical engineer."
+- id: "gordon"
+  name: "Gordon"
+  type: "civil_engineer"
+  aliases:
+    - "William H. Gordon Associates, Inc."
+    - "William H. Gordon Associates"
+  parent: null
+  hq_state: "VA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.gordon.us.com/"
+  note: "Northern Virginia civil engineer."
+- id: "urban-ltd"
+  name: "Urban, Ltd."
+  type: "civil_engineer"
+  aliases: []
+  parent: null
+  hq_state: "VA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.urban-ltd.com/"
+  note: "Northern Virginia civil engineer."
+- id: "bowman"
+  name: "Bowman Consulting"
+  type: "civil_engineer"
+  aliases:
+    - "Bowman Consulting Group"
+    - "Bowman Consulting Group Ltd."
+  parent: null
+  hq_state: "VA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://bowman.com/"
+  note: "Civil engineer and surveyor."
+- id: "westwood"
+  name: "Westwood Professional Services"
+  type: "civil_engineer"
+  aliases:
+    - "Westwood Professional Services, Inc."
+  parent: null
+  hq_state: "MN"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://westwoodps.com/"
+  note: "Civil and land engineer."
+- id: "terracon"
+  name: "Terracon"
+  type: "civil_engineer"
+  aliases:
+    - "Terracon Consultants, Inc."
+    - "Terracon Consultants"
+  parent: null
+  hq_state: "KS"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.terracon.com/"
+  note: "Geotechnical and materials engineer."
+- id: "ecs"
+  name: "ECS"
+  type: "civil_engineer"
+  aliases:
+    - "ECS Mid-Atlantic, LLC"
+    - "ECS Limited"
+    - "ECS Southeast"
+    - "ECS Southwest"
+    - "Engineering Consulting Services"
+  parent: null
+  hq_state: "VA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.ecslimited.com/"
+  note: "Geotechnical and materials engineer."
+- id: "emht"
+  name: "EMH&T"
+  type: "civil_engineer"
+  aliases:
+    - "Evans, Mechwart, Hambleton & Tilton, Inc."
+    - "EMHT"
+  parent: null
+  hq_state: "OH"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.emht.com/"
+  note: "Central Ohio civil engineer."
+- id: "atwell"
+  name: "Atwell"
+  type: "civil_engineer"
+  aliases:
+    - "Atwell, LLC"
+  parent: null
+  hq_state: "MI"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.atwell.com/"
+  note: "Civil and land development consultant."
+- id: "thornton-tomasetti"
+  name: "Thornton Tomasetti"
+  type: "civil_engineer"
+  aliases:
+    - "Thornton Tomasetti, Inc."
+  parent: null
+  hq_state: "NY"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.thorntontomasetti.com/"
+  note: "Structural engineer (typed as civil for display)."
+- id: "walter-p-moore"
+  name: "Walter P Moore"
+  type: "civil_engineer"
+  aliases:
+    - "Walter P. Moore and Associates, Inc."
+    - "Walter P. Moore and Associates"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.walterpmoore.com/"
+  note: "Structural and civil engineer (typed as civil for display)."
+- id: "hitt"
+  name: "HITT Contracting"
+  type: "general_contractor"
+  aliases:
+    - "HITT"
+    - "HITT Contracting, Inc."
+  parent: null
+  hq_state: "VA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321777/top-data-center-construction-firms-for-2025"
+  note: "BD+C 2025 Giants 400: position 1 in the published list of top data center construction firms. ENR 2026 Top 400 Contractors top ten by 2025 revenue ($13B, all sectors; https://www.constructiondive.com/news/top-commercial-contractors-revenue-2026-enr/820930/)."
+- id: "holder"
+  name: "Holder Construction"
+  type: "general_contractor"
+  aliases:
+    - "Holder"
+    - "Holder Construction Company"
+    - "Holder Construction Group, LLC"
+  parent: null
+  hq_state: "GA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321777/top-data-center-construction-firms-for-2025"
+  note: "BD+C 2025 Giants 400: position 2 in the published list of top data center construction firms."
+- id: "dpr"
+  name: "DPR Construction"
+  type: "general_contractor"
+  aliases:
+    - "DPR"
+    - "DPR Construction, A General Partnership"
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321777/top-data-center-construction-firms-for-2025"
+  note: "BD+C 2025 Giants 400: position 3 in the published list of top data center construction firms. ENR 2026 Top 400 Contractors top ten by 2025 revenue ($14B, all sectors; https://www.constructiondive.com/news/top-commercial-contractors-revenue-2026-enr/820930/)."
+- id: "clayco"
+  name: "Clayco"
+  type: "general_contractor"
+  aliases:
+    - "Clayco, Inc."
+  parent: null
+  hq_state: "IL"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321777/top-data-center-construction-firms-for-2025"
+  note: "BD+C 2025 Giants 400: position 4 in the published list of top data center construction firms."
+- id: "turner"
+  name: "Turner Construction"
+  type: "general_contractor"
+  aliases:
+    - "Turner"
+    - "Turner Construction Company"
+  parent: null
+  hq_state: "NY"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321777/top-data-center-construction-firms-for-2025"
+  note: "BD+C 2025 Giants 400: position 5 in the published list of top data center construction firms. ENR 2026 Top 400 Contractors top ten by 2025 revenue ($28.3B, all sectors; https://www.constructiondive.com/news/top-commercial-contractors-revenue-2026-enr/820930/). With Wohlsen, builder of CoreWeave's Lancaster, Pennsylvania data center per ENR."
+- id: "whiting-turner"
+  name: "Whiting-Turner"
+  type: "general_contractor"
+  aliases:
+    - "The Whiting-Turner Contracting Company"
+    - "Whiting-Turner Contracting"
+  parent: null
+  hq_state: "MD"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321777/top-data-center-construction-firms-for-2025"
+  note: "BD+C 2025 Giants 400: position 6 in the published list of top data center construction firms. ENR 2026 Top 400 Contractors top ten by 2025 revenue ($14.7B, all sectors; https://www.constructiondive.com/news/top-commercial-contractors-revenue-2026-enr/820930/)."
+- id: "fortis"
+  name: "Fortis Construction"
+  type: "general_contractor"
+  aliases:
+    - "Fortis Construction, Inc."
+  parent: null
+  hq_state: "OR"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321777/top-data-center-construction-firms-for-2025"
+  note: "BD+C 2025 Giants 400: position 7 in the published list of top data center construction firms."
+- id: "je-dunn"
+  name: "JE Dunn Construction"
+  type: "general_contractor"
+  aliases:
+    - "JE Dunn"
+    - "J.E. Dunn Construction Company"
+    - "J.E. Dunn Construction"
+  parent: null
+  hq_state: "MO"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321777/top-data-center-construction-firms-for-2025"
+  note: "BD+C 2025 Giants 400: position 8 in the published list of top data center construction firms."
+- id: "mortenson"
+  name: "Mortenson"
+  type: "general_contractor"
+  aliases:
+    - "M. A. Mortenson Company"
+    - "M.A. Mortenson Company"
+    - "Mortenson Construction"
+  parent: null
+  hq_state: "MN"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bdcnetwork.com/giants-400/news/55321777/top-data-center-construction-firms-for-2025"
+  note: "BD+C 2025 Giants 400: position 9 in the published list of top data center construction firms. ENR 2026 Top 400 Contractors top ten by 2025 revenue ($10.8B, all sectors; https://www.constructiondive.com/news/top-commercial-contractors-revenue-2026-enr/820930/)."
+- id: "bechtel"
+  name: "Bechtel"
+  type: "general_contractor"
+  aliases:
+    - "Bechtel Corporation"
+    - "Bechtel Global Corporation"
+    - "Bechtel Infrastructure and Power"
+  parent: null
+  hq_state: "VA"
+  cadence_tie: "dsx_ecosystem"
+  cadence_tie_source: "https://blogs.nvidia.com/blog/omniverse-dsx-blueprint/"
+  source_url: "https://www.constructiondive.com/news/top-commercial-contractors-revenue-2026-enr/820930/"
+  note: "ENR 2026 Top 400 Contractors top ten by 2025 revenue ($19.5B, all sectors). DSX member: named with Vertiv as delivering prefabricated modules in the Omniverse DSX workflow. No direct Cadence statement."
+- id: "sto-building-group"
+  name: "STO Building Group"
+  type: "general_contractor"
+  aliases:
+    - "Structure Tone"
+    - "Structure Tone, LLC"
+    - "Structure Tone Southwest"
+  parent: null
+  hq_state: "NY"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.constructiondive.com/news/top-commercial-contractors-revenue-2026-enr/820930/"
+  note: "ENR 2026 Top 400 Contractors top ten by 2025 revenue ($15.6B, all sectors). Parent of Structure Tone and Layton Construction."
+- id: "kiewit"
+  name: "Kiewit"
+  type: "general_contractor"
+  aliases:
+    - "Kiewit Corporation"
+    - "Kiewit Building Group Inc."
+    - "Kiewit Building Group"
+    - "Kiewit Power Constructors"
+  parent: null
+  hq_state: "NE"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.constructiondive.com/news/top-commercial-contractors-revenue-2026-enr/820930/"
+  note: "ENR 2026 Top 400 Contractors top ten by 2025 revenue ($15.3B, all sectors)."
+- id: "fluor"
+  name: "Fluor"
+  type: "general_contractor"
+  aliases:
+    - "Fluor Corporation"
+    - "Fluor Enterprises, Inc."
+    - "Fluor Enterprises"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.constructiondive.com/news/top-commercial-contractors-revenue-2026-enr/820930/"
+  note: "ENR 2026 Top 400 Contractors top ten by 2025 revenue ($10.9B, all sectors)."
+- id: "hensel-phelps"
+  name: "Hensel Phelps"
+  type: "general_contractor"
+  aliases:
+    - "Hensel Phelps Construction Co."
+  parent: null
+  hq_state: "CO"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.henselphelps.com/"
+  note: "General contractor with a mission-critical group."
+- id: "skanska"
+  name: "Skanska USA"
+  type: "general_contractor"
+  aliases:
+    - "Skanska"
+    - "Skanska USA Building Inc."
+    - "Skanska USA Building"
+  parent: null
+  hq_state: "NY"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.usa.skanska.com/"
+  note: "General contractor with a mission-critical group."
+- id: "gilbane"
+  name: "Gilbane Building Company"
+  type: "general_contractor"
+  aliases:
+    - "Gilbane"
+  parent: null
+  hq_state: "RI"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.gilbaneco.com/"
+  note: "General contractor with a mission-critical group."
+- id: "mccarthy"
+  name: "McCarthy Building Companies"
+  type: "general_contractor"
+  aliases:
+    - "McCarthy Building Companies, Inc."
+    - "McCarthy Building"
+  parent: null
+  hq_state: "MO"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.mccarthy.com/"
+  note: "General contractor with a mission-critical group."
+- id: "brasfield-gorrie"
+  name: "Brasfield & Gorrie"
+  type: "general_contractor"
+  aliases:
+    - "Brasfield & Gorrie, LLC"
+    - "Brasfield and Gorrie"
+  parent: null
+  hq_state: "AL"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.brasfieldgorrie.com/"
+  note: "Southeast general contractor active in data centers."
+- id: "balfour-beatty"
+  name: "Balfour Beatty US"
+  type: "general_contractor"
+  aliases:
+    - "Balfour Beatty"
+    - "Balfour Beatty Construction, LLC"
+    - "Balfour Beatty Construction"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.balfourbeattyus.com/"
+  note: "General contractor with a mission-critical group."
+- id: "yates"
+  name: "Yates Construction"
+  type: "general_contractor"
+  aliases:
+    - "Yates"
+    - "W.G. Yates & Sons Construction Company"
+    - "W. G. Yates & Sons Construction Company"
+  parent: null
+  hq_state: "MS"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.wgyates.com/"
+  note: "General contractor active on Southeast data centers."
+- id: "zachry"
+  name: "Zachry Construction"
+  type: "general_contractor"
+  aliases:
+    - "Zachry"
+    - "Zachry Group"
+    - "Zachry Industrial"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.zachrygroup.com/"
+  note: "Texas contractor active on large campus builds."
+- id: "primoris"
+  name: "Primoris Services"
+  type: "general_contractor"
+  aliases:
+    - "Primoris"
+    - "Primoris Services Corporation"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.prim.com/"
+  note: "Infrastructure contractor with data center site and power work."
+- id: "sundt"
+  name: "Sundt Construction"
+  type: "general_contractor"
+  aliases:
+    - "Sundt"
+    - "Sundt Construction, Inc."
+  parent: null
+  hq_state: "AZ"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.sundt.com/"
+  note: "Southwest general contractor."
+- id: "layton"
+  name: "Layton Construction"
+  type: "general_contractor"
+  aliases:
+    - "Layton Construction Company, LLC"
+  parent: null
+  hq_state: "UT"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.laytonconstruction.com/"
+  note: "Mountain West general contractor; part of STO Building Group."
+- id: "ryan"
+  name: "Ryan Companies"
+  type: "general_contractor"
+  aliases:
+    - "Ryan Companies US, Inc."
+  parent: null
+  hq_state: "MN"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.ryancompanies.com/"
+  note: "Developer-builder active on data center shells."
+- id: "suffolk"
+  name: "Suffolk Construction"
+  type: "general_contractor"
+  aliases:
+    - "Suffolk Construction Company, Inc."
+  parent: null
+  hq_state: "MA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.suffolk.com/"
+  note: "General contractor with a mission-critical group."
+- id: "barton-malow"
+  name: "Barton Malow"
+  type: "general_contractor"
+  aliases:
+    - "Barton Malow Company"
+    - "Barton Malow Builders"
+  parent: null
+  hq_state: "MI"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bartonmalow.com/"
+  note: "Midwest general contractor."
+- id: "austin-commercial"
+  name: "Austin Commercial"
+  type: "general_contractor"
+  aliases:
+    - "Austin Commercial, LP"
+    - "Austin Industries"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.austin-ind.com/"
+  note: "Texas general contractor (Austin Industries)."
+- id: "hoffman"
+  name: "Hoffman Construction"
+  type: "general_contractor"
+  aliases:
+    - "Hoffman Construction Company"
+  parent: null
+  hq_state: "OR"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.hoffmancorp.com/"
+  note: "Pacific Northwest general contractor."
+- id: "weitz"
+  name: "The Weitz Company"
+  type: "general_contractor"
+  aliases:
+    - "Weitz"
+  parent: null
+  hq_state: "IA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.weitz.com/"
+  note: "Midwest general contractor."
+- id: "gray"
+  name: "Gray"
+  type: "general_contractor"
+  aliases:
+    - "Gray Construction"
+    - "Gray Construction, Inc."
+  parent: null
+  hq_state: "KY"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.gray.com/"
+  note: "Design-build contractor with a data center group."
+- id: "pcl"
+  name: "PCL Construction"
+  type: "general_contractor"
+  aliases:
+    - "PCL Construction Services, Inc."
+    - "PCL Construction Services"
+  parent: null
+  hq_state: "CO"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.pcl.com/"
+  note: "General contractor; US headquarters in Denver."
+- id: "swinerton"
+  name: "Swinerton"
+  type: "general_contractor"
+  aliases:
+    - "Swinerton Builders"
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://swinerton.com/"
+  note: "West Coast general contractor."
+- id: "rogers-obrien"
+  name: "Rogers-O'Brien Construction"
+  type: "general_contractor"
+  aliases:
+    - "Rogers-O'Brien"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.r-o.com/"
+  note: "Texas general contractor."
+- id: "wohlsen"
+  name: "Wohlsen Construction"
+  type: "general_contractor"
+  aliases:
+    - "Wohlsen Construction Company"
+  parent: null
+  hq_state: "PA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.enr.com/articles/61102-turner-wohlsen-jv-will-build-6b-pennsylvania-data-center-for-startup-coreweave"
+  note: "Joint-venture builder with Turner of CoreWeave's Lancaster, Pennsylvania data center per ENR."
+- id: "rosendin"
+  name: "Rosendin"
+  type: "subcontractor"
+  aliases:
+    - "Rosendin Electric"
+    - "Rosendin Electric, Inc."
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.rosendin.com/"
+  note: "Electrical contractor."
+- id: "cupertino-electric"
+  name: "Cupertino Electric"
+  type: "subcontractor"
+  aliases:
+    - "Cupertino Electric, Inc."
+    - "CEI"
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.cei.com/"
+  note: "Electrical contractor (Quanta Services)."
+- id: "bergelectric"
+  name: "Bergelectric"
+  type: "subcontractor"
+  aliases:
+    - "Bergelectric Corp."
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bergelectric.com/"
+  note: "Electrical contractor."
+- id: "faith-technologies"
+  name: "Faith Technologies"
+  type: "subcontractor"
+  aliases:
+    - "Faith Technologies Incorporated"
+    - "FTI"
+  parent: null
+  hq_state: "WI"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.faithtechinc.com/"
+  note: "Electrical contractor."
+- id: "mc-dean"
+  name: "M.C. Dean"
+  type: "subcontractor"
+  aliases:
+    - "M.C. Dean, Inc."
+    - "MC Dean"
+    - "M. C. Dean"
+  parent: null
+  hq_state: "VA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.mcdean.com/"
+  note: "Electrical design-build contractor."
+- id: "ies-holdings"
+  name: "IES Holdings"
+  type: "subcontractor"
+  aliases:
+    - "IES Commercial, Inc."
+    - "IES Commercial"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.ies-co.com/"
+  note: "Electrical and infrastructure contractor."
+- id: "myr-group"
+  name: "MYR Group"
+  type: "subcontractor"
+  aliases:
+    - "Sturgeon Electric Company, Inc."
+    - "Sturgeon Electric"
+  parent: null
+  hq_state: "CO"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.myrgroup.com/"
+  note: "Electrical contractor; data center work through Sturgeon Electric."
+- id: "helix-electric"
+  name: "Helix Electric"
+  type: "subcontractor"
+  aliases:
+    - "Helix Electric, Inc."
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.helixelectric.com/"
+  note: "Electrical contractor."
+- id: "morrow-meadows"
+  name: "Morrow-Meadows"
+  type: "subcontractor"
+  aliases:
+    - "Morrow-Meadows Corporation"
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.morrow-meadows.com/"
+  note: "Electrical contractor."
+- id: "interstates"
+  name: "Interstates"
+  type: "subcontractor"
+  aliases:
+    - "Interstates, Inc."
+    - "Interstates Electric & Engineering"
+  parent: null
+  hq_state: "IA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.interstates.com/"
+  note: "Electrical contractor."
+- id: "walker-engineering"
+  name: "Walker Engineering"
+  type: "subcontractor"
+  aliases:
+    - "Walker Engineering, Inc."
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.walkertx.com/"
+  note: "Texas electrical contractor."
+- id: "southland"
+  name: "Southland Industries"
+  type: "subcontractor"
+  aliases:
+    - "Southland Industries, Inc."
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.constructionowners.com/news/southland-industries-ranks-no-9-on-enrs-2026-top-600-specialty-contractors-list"
+  note: "Mechanical contractor. ENR 2026 Top 600 Specialty Contractors: number 9 overall and number 3 mechanical."
+- id: "mckinstry"
+  name: "McKinstry"
+  type: "subcontractor"
+  aliases:
+    - "McKinstry Co., LLC"
+  parent: null
+  hq_state: "WA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.mckinstry.com/"
+  note: "Mechanical contractor."
+- id: "acco"
+  name: "ACCO Engineered Systems"
+  type: "subcontractor"
+  aliases:
+    - "ACCO Engineered Systems, Inc."
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.accoes.com/"
+  note: "Mechanical contractor."
+- id: "harris"
+  name: "Harris"
+  type: "subcontractor"
+  aliases:
+    - "Harris Companies"
+    - "Harris Mechanical"
+  parent: null
+  hq_state: "MN"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.harriscompany.com/"
+  note: "Mechanical contractor."
+- id: "murphy"
+  name: "Murphy Company"
+  type: "subcontractor"
+  aliases:
+    - "Murphy Company Mechanical Contractors and Engineers"
+  parent: null
+  hq_state: "MO"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.murphynet.com/"
+  note: "Mechanical contractor."
+- id: "us-engineering"
+  name: "U.S. Engineering"
+  type: "subcontractor"
+  aliases:
+    - "US Engineering"
+    - "U.S. Engineering Company"
+  parent: null
+  hq_state: "MO"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.usengineering.com/"
+  note: "Mechanical contractor."
+- id: "comfort-systems-usa"
+  name: "Comfort Systems USA"
+  type: "subcontractor"
+  aliases:
+    - "Comfort Systems USA, Inc."
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://comfortsystemsusa.com/"
+  note: "Mechanical and electrical contractor group."
+- id: "emcor"
+  name: "EMCOR Group"
+  type: "subcontractor"
+  aliases:
+    - "EMCOR"
+    - "EMCOR Group, Inc."
+    - "Dynalectric Company"
+    - "Dynalectric"
+  parent: null
+  hq_state: "CT"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://emcorgroup.com/"
+  note: "Mechanical and electrical contractor group."
+- id: "limbach"
+  name: "Limbach"
+  type: "subcontractor"
+  aliases:
+    - "Limbach Company LLC"
+    - "Limbach Holdings"
+  parent: null
+  hq_state: "PA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.limbachinc.com/"
+  note: "Mechanical contractor."
+- id: "tdindustries"
+  name: "TDIndustries"
+  type: "subcontractor"
+  aliases:
+    - "TDIndustries, Inc."
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.tdindustries.com/"
+  note: "Texas mechanical contractor."
+- id: "quanta"
+  name: "Quanta Services"
+  type: "subcontractor"
+  aliases:
+    - "Quanta Services, Inc."
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.quantaservices.com/"
+  note: "Utility and electrical contractor group; parent of Cupertino Electric."
+- id: "mastec"
+  name: "MasTec"
+  type: "subcontractor"
+  aliases:
+    - "MasTec, Inc."
+  parent: null
+  hq_state: "FL"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.constructiondive.com/news/top-commercial-contractors-revenue-2026-enr/820930/"
+  note: "Infrastructure contractor. ENR 2026 Top 400 Contractors top ten by 2025 revenue ($14.3B, all sectors)."
+- id: "mmr-group"
+  name: "MMR Group"
+  type: "subcontractor"
+  aliases:
+    - "MMR Constructors, Inc."
+    - "MMR Constructors"
+  parent: null
+  hq_state: "LA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.constructionowners.com/ca/news/mmr-group-ranks-no-21-among-enrs-top-specialty-contractors"
+  note: "Electrical and instrumentation contractor. ENR 2026 Top 600 Specialty Contractors: number 21 overall and number 8 electrical."
+- id: "state-group"
+  name: "The State Group Industrial"
+  type: "subcontractor"
+  aliases:
+    - "The State Group Industrial (USA) Limited"
+  parent: null
+  hq_state: "IN"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.constructionowners.com/ca/news/state-group-ranks-no-45-on-enrs-2026-top-600-specialty-contractors-list"
+  note: "Electrical and mechanical contractor known as The State Group. ENR 2026 Top 600 Specialty Contractors: number 45 overall and number 24 electrical. The row name carries 'Industrial' so that unrelated '... State Group' companies do not match."
+- id: "vertiv"
+  name: "Vertiv"
+  type: "cooling_oem"
+  aliases:
+    - "Vertiv Corporation"
+    - "Vertiv Group Corporation"
+    - "Vertiv Group"
+    - "Vertiv Holdings Co"
+    - "Liebert Corporation"
+    - "Liebert"
+  parent: null
+  hq_state: "OH"
+  cadence_tie: "equipment_partner"
+  cadence_tie_source: "https://www.cadence.com/en_US/home/resources/videos/designed-with-cadence/vertiv-engineers-the-future-of-ai-infrastructure-with-the.html"
+  source_url: "https://investors.vertiv.com/news/news-details/2026/Vertiv-Announces-Expansion-of-Manufacturing-Capacity-Spanning-Infrastructure-Solutions-Power-and-Rack-Systems-to-Meet-Rising-Demand/default.aspx"
+  note: "Cooling and power equipment. Cadence equipment partner: Vertiv designed and validated its MegaMod HDX modular data center in the Reality Digital Twin Platform (October 2026). Vertiv also works with Synopsys/Ansys on a separate digital twin (https://www.engineering.com/synopsys-and-nvidia-expand-ai-engineering-at-gtc-d-c/)."
+- id: "schneider-electric"
+  name: "Schneider Electric"
+  type: "power_oem"
+  aliases:
+    - "Schneider Electric USA, Inc."
+    - "Schneider Electric IT Corporation"
+    - "APC by Schneider Electric"
+    - "American Power Conversion"
+    - "Square D"
+  parent: null
+  hq_state: "MA"
+  cadence_tie: "equipment_partner"
+  cadence_tie_source: "https://blogs.nvidia.com/blog/omniverse-blueprint-ai-factory"
+  source_url: "https://www.se.com/us/en/about-us/newsroom/news/press-releases/Schneider-Electric-Plans-to-Invest-Over-700-million-in-the-U-S-Supporting-Energy-AI-Sectors-and-Job-Growth-67bdeb3ee4475a5955011b6a"
+  note: "Power and cooling equipment. Cadence's platform simulated Schneider liquid cooling in NVIDIA's AI factory digital twin and Cadence's technical brief names Schneider as a partner; no bilateral agreement was found. Also a competitor through ETAP, EcoStruxure IT and AVEVA."
+- id: "motivair"
+  name: "Motivair"
+  type: "cooling_oem"
+  aliases:
+    - "Motivair Corporation"
+    - "Motivair by Schneider Electric"
+  parent: null
+  hq_state: "NY"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.motivaircorp.com/"
+  note: "Liquid cooling maker controlled by Schneider Electric; kept as its own row so the brand shows."
+- id: "eaton"
+  name: "Eaton"
+  type: "power_oem"
+  aliases:
+    - "Eaton Corporation"
+    - "Eaton Corporation plc"
+  parent: null
+  hq_state: "OH"
+  cadence_tie: "dsx_ecosystem"
+  cadence_tie_source: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+  source_url: "https://www.eaton.com/us/en-us.html"
+  note: "Power distribution, UPS and switchgear; owns Fibrebond and is buying Boyd Thermal. DSX member; no direct Cadence statement."
+- id: "fibrebond"
+  name: "Fibrebond"
+  type: "power_oem"
+  aliases:
+    - "Fibrebond Corporation"
+  parent: null
+  hq_state: "LA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://itbrief.news/story/eaton-to-build-usd-242m-arkansas-plant-add-1-200-jobs"
+  note: "Modular electrical enclosures; owned by Eaton, kept as its own row so the brand shows."
+- id: "boyd-thermal"
+  name: "Boyd Thermal"
+  type: "cooling_oem"
+  aliases:
+    - "Boyd Corporation"
+  parent: null
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.boydcorp.com/"
+  note: "Liquid cooling components; Eaton announced its acquisition in November 2025."
+- id: "trane-technologies"
+  name: "Trane Technologies"
+  type: "cooling_oem"
+  aliases:
+    - "Trane"
+    - "Trane U.S. Inc."
+    - "Trane Commercial"
+  parent: null
+  hq_state: "NC"
+  cadence_tie: "dsx_ecosystem"
+  cadence_tie_source: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+  source_url: "https://www.tranetechnologies.com/"
+  note: "Chillers and thermal systems. DSX member; no direct Cadence statement."
+- id: "carrier"
+  name: "Carrier"
+  type: "cooling_oem"
+  aliases:
+    - "Carrier Global Corporation"
+    - "Carrier Global"
+    - "Carrier Corporation"
+  parent: null
+  hq_state: "FL"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.carrier.com/"
+  note: "Chillers and cooling; owner of Nlyte DCIM software."
+- id: "johnson-controls"
+  name: "Johnson Controls"
+  type: "cooling_oem"
+  aliases:
+    - "Johnson Controls, Inc."
+    - "Johnson Controls International"
+    - "Silent-Aire"
+  parent: null
+  hq_state: "WI"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.johnsoncontrols.com/"
+  note: "Chillers and air handling (YORK, Silent-Aire)."
+- id: "munters"
+  name: "Munters"
+  type: "cooling_oem"
+  aliases:
+    - "Munters Corporation"
+  parent: null
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.munters.com/"
+  note: "Data center air handling and evaporative cooling; Swedish parent."
+- id: "stulz"
+  name: "STULZ"
+  type: "cooling_oem"
+  aliases:
+    - "STULZ Air Technology Systems, Inc."
+    - "STULZ Air Technology Systems"
+    - "STULZ USA"
+  parent: null
+  hq_state: "MD"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.stulz.com/en-us/"
+  note: "Precision cooling."
+- id: "nortek-air-solutions"
+  name: "Nortek Air Solutions"
+  type: "cooling_oem"
+  aliases:
+    - "Nortek Air Solutions, LLC"
+  parent: null
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.nortekair.com/"
+  note: "Custom air handlers and data center cooling."
+- id: "liquidstack"
+  name: "LiquidStack"
+  type: "cooling_oem"
+  aliases: []
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://liquidstack.com/"
+  note: "Liquid and immersion cooling."
+- id: "coolit"
+  name: "CoolIT Systems"
+  type: "cooling_oem"
+  aliases:
+    - "CoolIT"
+  parent: null
+  hq_state: null
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.coolitsystems.com/"
+  note: "Direct liquid cooling; Canadian."
+- id: "accelsius"
+  name: "Accelsius"
+  type: "cooling_oem"
+  aliases: []
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://accelsius.com/"
+  note: "Two-phase direct-to-chip cooling."
+- id: "daikin-applied"
+  name: "Daikin Applied"
+  type: "cooling_oem"
+  aliases:
+    - "Daikin Applied Americas Inc."
+    - "Daikin Applied Americas"
+  parent: null
+  hq_state: "MN"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.daikinapplied.com/"
+  note: "Chillers and air handling."
+- id: "modine"
+  name: "Modine"
+  type: "cooling_oem"
+  aliases:
+    - "Modine Manufacturing Company"
+    - "Airedale by Modine"
+  parent: null
+  hq_state: "WI"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.modine.com/"
+  note: "Data center cooling under the Airedale brand."
+- id: "baltimore-aircoil"
+  name: "Baltimore Aircoil Company"
+  type: "cooling_oem"
+  aliases:
+    - "BAC"
+  parent: null
+  hq_state: "MD"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://baltimoreaircoil.com/"
+  note: "Cooling towers and heat rejection."
+- id: "evapco"
+  name: "EVAPCO"
+  type: "cooling_oem"
+  aliases:
+    - "EVAPCO, Inc."
+  parent: null
+  hq_state: "MD"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.evapco.com/"
+  note: "Cooling towers and heat rejection."
+- id: "rittal"
+  name: "Rittal"
+  type: "cooling_oem"
+  aliases:
+    - "Rittal North America LLC"
+    - "Rittal North America"
+  parent: null
+  hq_state: "IL"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.rittal.com/us-en_US/"
+  note: "Racks, enclosures and rack-level cooling."
+- id: "nvent"
+  name: "nVent"
+  type: "cooling_oem"
+  aliases:
+    - "nVent Electric"
+    - "nVent Thermal"
+  parent: null
+  hq_state: "MN"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.nvent.com/"
+  note: "Liquid cooling and power distribution for racks."
+- id: "caterpillar"
+  name: "Caterpillar"
+  type: "power_oem"
+  aliases:
+    - "Caterpillar Inc."
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.power-eng.com/onsite-power/caterpillar-engines-to-support-2-gw-of-onsite-power-at-west-virginia-data-center-campus-tied-to-microsoft-nvidia/"
+  note: "Generators and gas engines. Named as Nscale's on-site power partner at the West Virginia DSX reference site (https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support). The tie is left as none because Caterpillar generators appear on most sites and no Cadence statement exists."
+- id: "cummins"
+  name: "Cummins"
+  type: "power_oem"
+  aliases:
+    - "Cummins Inc."
+    - "Cummins Power Generation"
+  parent: null
+  hq_state: "IN"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.cummins.com/"
+  note: "Standby generators."
+- id: "rolls-royce-mtu"
+  name: "Rolls-Royce Solutions America (mtu)"
+  type: "power_oem"
+  aliases:
+    - "Rolls-Royce Solutions America Inc."
+    - "Rolls-Royce Solutions America"
+    - "MTU America"
+    - "MTU Onsite Energy"
+  parent: null
+  hq_state: "MI"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.mtu-solutions.com/"
+  note: "mtu standby generators."
+- id: "rehlko"
+  name: "Rehlko"
+  type: "power_oem"
+  aliases:
+    - "Kohler Energy"
+    - "Kohler Power Systems"
+  parent: null
+  hq_state: "WI"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.rehlko.com/"
+  note: "Standby generators; formerly Kohler Energy."
+- id: "generac"
+  name: "Generac"
+  type: "power_oem"
+  aliases:
+    - "Generac Power Systems, Inc."
+    - "Generac Power Systems"
+  parent: null
+  hq_state: "WI"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.generac.com/"
+  note: "Generators."
+- id: "bloom-energy"
+  name: "Bloom Energy"
+  type: "power_oem"
+  aliases:
+    - "Bloom Energy Corporation"
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.bloomenergy.com/"
+  note: "Fuel cells for on-site power."
+- id: "ge-vernova"
+  name: "GE Vernova"
+  type: "power_oem"
+  aliases:
+    - "GE Vernova Inc."
+    - "GE Vernova Operations LLC"
+  parent: null
+  hq_state: "MA"
+  cadence_tie: "dsx_ecosystem"
+  cadence_tie_source: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+  source_url: "https://www.gevernova.com/"
+  note: "Gas turbines and grid equipment. DSX member; no direct Cadence statement."
+- id: "siemens-energy"
+  name: "Siemens Energy"
+  type: "power_oem"
+  aliases:
+    - "Siemens Energy, Inc."
+  parent: null
+  hq_state: "FL"
+  cadence_tie: "dsx_ecosystem"
+  cadence_tie_source: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+  source_url: "https://www.siemens-energy.com/"
+  note: "Gas turbines and grid equipment. DSX member; no direct Cadence statement."
+- id: "siemens"
+  name: "Siemens"
+  type: "power_oem"
+  aliases:
+    - "Siemens Industry, Inc."
+    - "Siemens Corporation"
+    - "Siemens AG"
+    - "Siemens Smart Infrastructure"
+  parent: null
+  hq_state: "DC"
+  cadence_tie: "dsx_ecosystem"
+  cadence_tie_source: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+  source_url: "https://www.hpcwire.com/aiwire/2026/08/07/siemens-invests-200m-in-us-manufacturing-to-power-ai-data-centers"
+  note: "Switchgear, power distribution and building systems. DSX member; no direct Cadence statement. Its Simcenter software competes with Cadence (separate row siemens-simcenter)."
+- id: "abb"
+  name: "ABB"
+  type: "power_oem"
+  aliases:
+    - "ABB Inc."
+    - "ABB Installation Products"
+  parent: null
+  hq_state: "NC"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://new.abb.com/us"
+  note: "Switchgear, UPS and power distribution."
+- id: "delta-electronics"
+  name: "Delta Electronics"
+  type: "power_oem"
+  aliases:
+    - "Delta Electronics (Americas) Ltd."
+    - "Delta Electronics Americas"
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "dsx_ecosystem"
+  cadence_tie_source: "https://blogs.nvidia.com/blog/omniverse-blueprint-ai-factories-expands"
+  source_url: "https://www.delta-americas.com/"
+  note: "Power shelves, UPS and cooling. Adding equipment models to NVIDIA's AI factory blueprint; no direct Cadence statement."
+- id: "hitachi-energy"
+  name: "Hitachi Energy"
+  type: "power_oem"
+  aliases:
+    - "Hitachi Energy USA Inc."
+    - "Hitachi Energy USA"
+  parent: null
+  hq_state: "NC"
+  cadence_tie: "dsx_ecosystem"
+  cadence_tie_source: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+  source_url: "https://www.hitachienergy.com/"
+  note: "Transformers and grid equipment. Hitachi is named in the DSX release; no direct Cadence statement."
+- id: "legrand"
+  name: "Legrand"
+  type: "power_oem"
+  aliases:
+    - "Legrand North America"
+    - "Legrand North America, LLC"
+  parent: null
+  hq_state: "CT"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.legrand.us/"
+  note: "Busway, PDUs and racks."
+- id: "mitsubishi-electric-power-products"
+  name: "Mitsubishi Electric Power Products"
+  type: "power_oem"
+  aliases:
+    - "Mitsubishi Electric Power Products, Inc."
+    - "MEPPI"
+  parent: null
+  hq_state: "PA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.meppi.com/"
+  note: "UPS and switchgear."
+- id: "powell"
+  name: "Powell Industries"
+  type: "power_oem"
+  aliases:
+    - "Powell Electrical Systems, Inc."
+    - "Powell Electrical Systems"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.powellind.com/"
+  note: "Switchgear and power control rooms."
+- id: "virginia-transformer"
+  name: "Virginia Transformer"
+  type: "power_oem"
+  aliases:
+    - "Virginia Transformer Corp"
+  parent: null
+  hq_state: "VA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.vatransformer.com/"
+  note: "Power transformers."
+- id: "ansys"
+  name: "Ansys"
+  type: "competitor_tool"
+  aliases:
+    - "Ansys, Inc."
+    - "Ansys Fluent"
+    - "Ansys Icepak"
+    - "Ansys Twin Builder"
+  parent: null
+  hq_state: "PA"
+  cadence_tie: "competitor"
+  cadence_tie_source: "https://www.engineering.com/synopsys-and-nvidia-expand-ai-engineering-at-gtc-d-c/"
+  source_url: "https://www.ansys.com/applications/data-centers"
+  note: "Fluent and Icepak CFD plus Twin Builder; part of Synopsys since July 2025. Closest head-to-head rival for data center thermal simulation, and partnered with Vertiv and NVIDIA."
+- id: "synopsys"
+  name: "Synopsys"
+  type: "competitor_tool"
+  aliases:
+    - "Synopsys, Inc."
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "competitor"
+  cadence_tie_source: "https://www.engineering.com/synopsys-and-nvidia-expand-ai-engineering-at-gtc-d-c/"
+  source_url: "https://www.engineering.com/synopsys-and-nvidia-expand-ai-engineering-at-gtc-d-c/"
+  note: "Cadence's main EDA rival; owns Ansys and is extending it to AI factory digital twins with NVIDIA and Vertiv."
+- id: "siemens-simcenter"
+  name: "Siemens Simcenter"
+  type: "competitor_tool"
+  aliases:
+    - "Siemens Digital Industries Software"
+    - "Simcenter FLOEFD"
+    - "Simcenter Flotherm"
+    - "Simcenter STAR-CCM+"
+    - "Siemens Industry Software Inc."
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "competitor"
+  cadence_tie_source: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+  source_url: "https://plm.sw.siemens.com/en-US/simcenter/"
+  note: "Simcenter FLOEFD, Flotherm and STAR-CCM+ for electronics and data center cooling. Siemens is also a DSX co-member."
+- id: "dassault-systemes"
+  name: "Dassault Systèmes"
+  type: "competitor_tool"
+  aliases:
+    - "Dassault Systemes"
+    - "Dassault Systemes Americas Corp."
+    - "SIMULIA"
+    - "3DEXPERIENCE"
+  parent: null
+  hq_state: "MA"
+  cadence_tie: "competitor"
+  cadence_tie_source: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+  source_url: "https://www.3ds.com/products/simulia"
+  note: "SIMULIA CFD and 3DEXPERIENCE twins. Also a DSX co-member integrating the blueprint into its systems engineering platform."
+- id: "autodesk-cfd"
+  name: "Autodesk CFD"
+  type: "competitor_tool"
+  aliases:
+    - "Autodesk"
+    - "Autodesk, Inc."
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "competitor"
+  cadence_tie_source: null
+  source_url: "https://www.autodesk.com/products/cfd/overview"
+  note: "General-purpose CFD used by some MEP firms for data hall airflow."
+- id: "ecostruxure-it"
+  name: "EcoStruxure IT"
+  type: "competitor_tool"
+  aliases:
+    - "EcoStruxure IT Advisor"
+    - "IT Advisor CFD"
+  parent: null
+  hq_state: null
+  cadence_tie: "competitor"
+  cadence_tie_source: null
+  source_url: "https://ecostruxureit.com/"
+  note: "Schneider Electric's DCIM suite with IT Advisor CFD for data hall airflow."
+- id: "etap"
+  name: "ETAP"
+  type: "competitor_tool"
+  aliases:
+    - "Operation Technology, Inc."
+    - "ETAP Digital Twin"
+  parent: null
+  hq_state: "CA"
+  cadence_tie: "dsx_ecosystem"
+  cadence_tie_source: "https://blogs.nvidia.com/blog/omniverse-blueprint-ai-factories-expands"
+  source_url: "https://etap.com/"
+  note: "Electrical digital twin owned by Schneider Electric. Sits beside Cadence as the power simulation node of NVIDIA's blueprint, so it is complementary on electrical and a rival for the 'data center twin' budget."
+- id: "aveva"
+  name: "AVEVA"
+  type: "competitor_tool"
+  aliases:
+    - "AVEVA Group"
+  parent: null
+  hq_state: null
+  cadence_tie: "dsx_ecosystem"
+  cadence_tie_source: "https://www.nvidia.com/en-us/use-cases/ai-factory-digital-twins/"
+  source_url: "https://www.aveva.com/"
+  note: "Industrial software owned by Schneider Electric; piloting an 'Immersive Twin' on the DSX blueprint with Schneider and Nscale."
+- id: "simscale"
+  name: "SimScale"
+  type: "competitor_tool"
+  aliases: []
+  parent: null
+  hq_state: null
+  cadence_tie: "competitor"
+  cadence_tie_source: null
+  source_url: "https://www.simscale.com/"
+  note: "Cloud CFD used for data center airflow studies."
+- id: "akila"
+  name: "Akila"
+  type: "competitor_tool"
+  aliases: []
+  parent: null
+  hq_state: null
+  cadence_tie: "competitor"
+  cadence_tie_source: null
+  source_url: "https://www.nvidia.com/en-us/customer-stories/akila/"
+  note: "Building and real-estate digital twin on NVIDIA Omniverse; no data center announcement was found."
+- id: "bentley"
+  name: "Bentley Systems"
+  type: "competitor_tool"
+  aliases:
+    - "Bentley Systems, Incorporated"
+    - "Bentley iTwin"
+  parent: null
+  hq_state: "PA"
+  cadence_tie: "competitor"
+  cadence_tie_source: null
+  source_url: "https://www.bentley.com/"
+  note: "Infrastructure digital twins (iTwin); adjacent rather than head-to-head."
+- id: "ekkosense"
+  name: "EkkoSense"
+  type: "competitor_tool"
+  aliases: []
+  parent: null
+  hq_state: null
+  cadence_tie: "competitor"
+  cadence_tie_source: null
+  source_url: "https://www.ekkosense.com/"
+  note: "Operations-side thermal optimization and digital twin software."
+- id: "phaidra"
+  name: "Phaidra"
+  type: "competitor_tool"
+  aliases: []
+  parent: null
+  hq_state: "WA"
+  cadence_tie: "dsx_ecosystem"
+  cadence_tie_source: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+  source_url: "https://www.phaidra.ai/"
+  note: "AI control agents for cooling plants; DSX co-member and adjacent rather than a simulation rival."
+- id: "tileflow"
+  name: "TileFlow"
+  type: "competitor_tool"
+  aliases:
+    - "Innovative Research, LLC"
+  parent: null
+  hq_state: "MN"
+  cadence_tie: "competitor"
+  cadence_tie_source: null
+  source_url: "https://tileflow.com/"
+  note: "Data hall airflow CFD from Innovative Research."
+- id: "coolsim"
+  name: "CoolSim"
+  type: "competitor_tool"
+  aliases:
+    - "Applied Math Modeling Inc."
+    - "Applied Math Modeling"
+  parent: null
+  hq_state: "NH"
+  cadence_tie: "competitor"
+  cadence_tie_source: null
+  source_url: "https://www.coolsimsoftware.com/"
+  note: "Cloud data center CFD from Applied Math Modeling."
+- id: "nlyte"
+  name: "Nlyte Software"
+  type: "competitor_tool"
+  aliases:
+    - "Nlyte"
+  parent: null
+  hq_state: "NJ"
+  cadence_tie: "competitor"
+  cadence_tie_source: null
+  source_url: "https://www.nlyte.com/"
+  note: "DCIM software owned by Carrier; competes on the operations side."
+- id: "sunbird"
+  name: "Sunbird Software"
+  type: "competitor_tool"
+  aliases:
+    - "Sunbird DCIM"
+  parent: null
+  hq_state: "NJ"
+  cadence_tie: "competitor"
+  cadence_tie_source: null
+  source_url: "https://www.sunbirddcim.com/"
+  note: "DCIM software; competes on the operations side."
+- id: "dominion-energy"
+  name: "Dominion Energy"
+  type: "utility"
+  aliases:
+    - "Virginia Electric and Power Company"
+    - "Dominion Energy Virginia"
+    - "Dominion Energy South Carolina"
+  parent: null
+  hq_state: "VA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.dominionenergy.com/"
+  note: "Serves Northern Virginia's data center market."
+- id: "georgia-power"
+  name: "Georgia Power"
+  type: "utility"
+  aliases:
+    - "Georgia Power Company"
+  parent: null
+  hq_state: "GA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.georgiapower.com/"
+  note: "Southern Company utility serving most Georgia campuses."
+- id: "duke-energy"
+  name: "Duke Energy"
+  type: "utility"
+  aliases:
+    - "Duke Energy Carolinas, LLC"
+    - "Duke Energy Progress, LLC"
+    - "Duke Energy Carolinas"
+    - "Duke Energy Progress"
+  parent: null
+  hq_state: "NC"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.duke-energy.com/"
+  note: "Serves the Carolinas."
+- id: "aep"
+  name: "American Electric Power"
+  type: "utility"
+  aliases:
+    - "AEP"
+    - "AEP Ohio"
+    - "Ohio Power Company"
+    - "Appalachian Power Company"
+    - "AEP Texas"
+  parent: null
+  hq_state: "OH"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.aep.com/"
+  note: "Serves central Ohio, West Virginia and parts of Texas."
+- id: "oncor"
+  name: "Oncor"
+  type: "utility"
+  aliases:
+    - "Oncor Electric Delivery Company LLC"
+    - "Oncor Electric Delivery"
+  parent: null
+  hq_state: "TX"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.oncor.com/"
+  note: "Transmission and distribution utility for Dallas-Fort Worth and West Texas."
+- id: "nv-energy"
+  name: "NV Energy"
+  type: "utility"
+  aliases:
+    - "Nevada Power Company"
+    - "Sierra Pacific Power Company"
+  parent: null
+  hq_state: "NV"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.nvenergy.com/"
+  note: "Serves Nevada."
+- id: "aps"
+  name: "Arizona Public Service"
+  type: "utility"
+  aliases:
+    - "APS"
+    - "Arizona Public Service Company"
+  parent: null
+  hq_state: "AZ"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.aps.com/"
+  note: "Serves much of the Phoenix market."
+- id: "srp"
+  name: "Salt River Project"
+  type: "utility"
+  aliases:
+    - "SRP"
+    - "Salt River Project Agricultural Improvement and Power District"
+  parent: null
+  hq_state: "AZ"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.srpnet.com/"
+  note: "Serves much of the Phoenix market."
+- id: "entergy"
+  name: "Entergy"
+  type: "utility"
+  aliases:
+    - "Entergy Louisiana, LLC"
+    - "Entergy Mississippi, LLC"
+    - "Entergy Arkansas, LLC"
+    - "Entergy Texas, Inc."
+  parent: null
+  hq_state: "LA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.entergy.com/"
+  note: "Serves Louisiana, Mississippi, Arkansas and East Texas."
+- id: "tva"
+  name: "Tennessee Valley Authority"
+  type: "utility"
+  aliases:
+    - "TVA"
+  parent: null
+  hq_state: "TN"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.tva.com/"
+  note: "Federal power provider for Tennessee and neighboring states."
+- id: "ppl-electric"
+  name: "PPL Electric Utilities"
+  type: "utility"
+  aliases:
+    - "PPL Electric Utilities Corporation"
+  parent: null
+  hq_state: "PA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.pplelectric.com/"
+  note: "Serves eastern and central Pennsylvania."
+- id: "firstenergy"
+  name: "FirstEnergy"
+  type: "utility"
+  aliases:
+    - "FirstEnergy Corp."
+    - "Mon Power"
+    - "Ohio Edison Company"
+  parent: null
+  hq_state: "OH"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.firstenergycorp.com/"
+  note: "Serves parts of Ohio, Pennsylvania and West Virginia."
+- id: "we-energies"
+  name: "We Energies"
+  type: "utility"
+  aliases:
+    - "Wisconsin Electric Power Company"
+  parent: null
+  hq_state: "WI"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.we-energies.com/"
+  note: "Serves southeastern Wisconsin."
+- id: "comed"
+  name: "ComEd"
+  type: "utility"
+  aliases:
+    - "Commonwealth Edison Company"
+    - "Commonwealth Edison"
+  parent: null
+  hq_state: "IL"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.comed.com/"
+  note: "Serves the Chicago market."
+- id: "portland-general-electric"
+  name: "Portland General Electric"
+  type: "utility"
+  aliases:
+    - "Portland General Electric Company"
+  parent: null
+  hq_state: "OR"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://investors.portlandgeneral.com/"
+  note: "Serves Hillsboro, Oregon."
+- id: "novec"
+  name: "NOVEC"
+  type: "utility"
+  aliases:
+    - "Northern Virginia Electric Cooperative"
+  parent: null
+  hq_state: "VA"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.novec.com/"
+  note: "Cooperative serving parts of Loudoun and Prince William counties."
+- id: "santee-cooper"
+  name: "Santee Cooper"
+  type: "utility"
+  aliases:
+    - "South Carolina Public Service Authority"
+  parent: null
+  hq_state: "SC"
+  cadence_tie: "none"
+  cadence_tie_source: null
+  source_url: "https://www.santeecooper.com/"
+  note: "South Carolina's state-owned utility."
+
+# ---- Cadence ecosystem organisations added from cadence_ecosystem.yaml so the Cadence filter covers every listed company ----
+- id: "wistron"
+  name: "Wistron"
+  type: "unknown"
+  aliases: []
+  parent: null
+  hq_state: null
+  cadence_tie: "customer"
+  cadence_tie_source: "https://www.nvidia.com/en-us/case-studies/wistron/"
+  source_url: "https://www.nvidia.com/en-us/case-studies/wistron/"
+- id: "foxconn"
+  name: "Foxconn"
+  type: "unknown"
+  aliases:
+    - "Hon Hai Precision Industry"
+    - "Hon Hai Technology Group"
+    - "Foxconn Technology Group"
+  parent: null
+  hq_state: null
+  cadence_tie: "customer"
+  cadence_tie_source: "https://www.nvidia.com/en-in/case-studies/foxconn-develops-physical-ai-enabled-smart-factories-with-digital-twins"
+  source_url: "https://www.nvidia.com/en-in/case-studies/foxconn-develops-physical-ai-enabled-smart-factories-with-digital-twins"
+- id: "kao-data"
+  name: "Kao Data"
+  type: "colo_developer"
+  aliases: []
+  parent: null
+  hq_state: null
+  cadence_tie: "customer"
+  cadence_tie_source: "https://www.datacenterdynamics.com/en/product-news/cadence-reality-digital-twin-platform-to-transform-data-center-design-for-the-ai-era"
+  source_url: "https://www.datacenterdynamics.com/en/product-news/cadence-reality-digital-twin-platform-to-transform-data-center-design-for-the-ai-era"
+- id: "thesee-datacenter"
+  name: "Thésée DataCenter"
+  type: "colo_developer"
+  aliases:
+    - "Thesee DataCenter"
+  parent: null
+  hq_state: null
+  cadence_tie: "customer"
+  cadence_tie_source: "https://semiengineering.com/innovation-in-data-center-design-and-operations/"
+  source_url: "https://semiengineering.com/innovation-in-data-center-design-and-operations/"
+- id: "nation-data-center"
+  name: "Nation Data Center"
+  type: "colo_developer"
+  aliases: []
+  parent: null
+  hq_state: null
+  cadence_tie: "customer"
+  cadence_tie_source: "https://www.cadence.com/en_US/home/company/newsroom/press-releases/pr/2026/cadence-unveils-europes-first-sovereign-ai-platform-for.html"
+  source_url: "https://www.cadence.com/en_US/home/company/newsroom/press-releases/pr/2026/cadence-unveils-europes-first-sovereign-ai-platform-for.html"
+- id: "jca-engineering"
+  name: "JCA Engineering"
+  type: "mep_engineer"
+  aliases: []
+  parent: null
+  hq_state: null
+  cadence_tie: "design_firm_user"
+  cadence_tie_source: "https://www.cadence.com/en_US/home/resources/success-stories/kao-data-and-cadence-ss.html"
+  source_url: "https://www.cadence.com/en_US/home/resources/success-stories/kao-data-and-cadence-ss.html"
+- id: "larsen-toubro"
+  name: "Larsen & Toubro"
+  type: "general_contractor"
+  aliases:
+    - "Larsen and Toubro"
+    - "L&T Construction"
+  parent: null
+  hq_state: null
+  cadence_tie: "design_firm_user"
+  cadence_tie_source: "https://community.cadence.com/cadence_blogs_8/b/data-center/posts/validating-data-center-performance-using-cadence-datacenter-design-software"
+  source_url: "https://community.cadence.com/cadence_blogs_8/b/data-center/posts/validating-data-center-performance-using-cadence-datacenter-design-software"
+- id: "watt-design"
+  name: "Watt Design"
+  type: "unknown"
+  aliases: []
+  parent: null
+  hq_state: null
+  cadence_tie: "channel"
+  cadence_tie_source: "https://www.issuu.com/businessrevieweme/docs/bro-future-facilities-june2021"
+  source_url: "https://www.issuu.com/businessrevieweme/docs/bro-future-facilities-june2021"
+- id: "procore"
+  name: "Procore"
+  type: "unknown"
+  aliases:
+    - "Procore Technologies"
+  parent: null
+  hq_state: null
+  cadence_tie: "dsx_ecosystem"
+  cadence_tie_source: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+  source_url: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+- id: "emerald-ai"
+  name: "Emerald AI"
+  type: "unknown"
+  aliases: []
+  parent: null
+  hq_state: null
+  cadence_tie: "dsx_ecosystem"
+  cadence_tie_source: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+  source_url: "https://nvidianews.nvidia.com/news/nvidia-releases-vera-rubin-dsx-ai-factory-reference-design-and-omniverse-dsx-digital-twin-blueprint-with-broad-industry-support"
+- id: "vertech"
+  name: "Vertech"
+  type: "unknown"
+  aliases: []
+  parent: null
+  hq_state: null
+  cadence_tie: "dsx_ecosystem"
+  cadence_tie_source: "https://blogs.nvidia.com/blog/omniverse-blueprint-ai-factory"
+  source_url: "https://blogs.nvidia.com/blog/omniverse-blueprint-ai-factory"

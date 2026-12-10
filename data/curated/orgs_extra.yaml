@@ -1,0 +1,8 @@
+# Organisations added by hand after reading a public document in a refresh session.
+# Same keys as orgs.yaml. Every row names the document that supports it.
+#
+# Deliberately empty. A row tying "Homebound Group LLC" to Google was tried on 2026-12-08 (the Haskell
+# County, Texas tax-abatement agreements make the link). It made the matcher fold Google's two separate
+# Haskell County campuses into one site, because records without coordinates are matched by owner and
+# county. The row was removed; the link is stated in the site summary instead. See EVALS.md.
+[]

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 220" role="img" aria-label="Signal: see data center projects before they are announced">
+  <rect width="1200" height="220" fill="#27455c"/>
+  <rect width="1200" height="6" fill="#e31936"/>
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.10">
+    <path d="M760 40h400M760 90h400M760 140h400M760 190h400M800 20v190M900 20v190M1000 20v190M1100 20v190"/>
+  </g>
+  <g>
+    <circle cx="840" cy="150" r="9" fill="none" stroke="#ffffff" stroke-width="2"/>
+    <circle cx="905" cy="82" r="15" fill="#0c72c7"/>
+    <circle cx="968" cy="128" r="7" fill="#ffffff" fill-opacity="0.75"/>
+    <circle cx="1040" cy="66" r="24" fill="#e31936"/>
+    <circle cx="1096" cy="152" r="11" fill="none" stroke="#ffffff" stroke-width="2"/>
+    <circle cx="1132" cy="98" r="6" fill="#0c72c7"/>
+  </g>
+  <text x="56" y="98" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="56" font-weight="700" fill="#ffffff">Signal</text>
+  <text x="56" y="138" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#ffffff" fill-opacity="0.92">See data center projects while they are still being designed.</text>
+  <text x="56" y="172" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" fill="#ffffff" fill-opacity="0.65">US build-out tracker from free public records · independent project</text>
+</svg>

@@ -1,0 +1,6 @@
+node_modules/
+app/dist/
+data/cache/
+data/raw/
+.DS_Store
+*.log

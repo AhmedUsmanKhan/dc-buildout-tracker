@@ -1,0 +1,1391 @@
+# Power and grid source registry for the US data-center build-out tracker
+# Generated 2026-12-08. One entry per source.
+# verified: true means the endpoint was fetched on 2026-12-08 and real data was seen (see verified_note).
+# Network caveat: the research machine's network appears to be blocked by region or IP at several US sites. ERCOT, PUCT Interchange,
+# Virginia SCC, Virginia DEQ, Ohio PUCO DIS, Arizona ACC, Indiana IURC, SPP OpsPortal, Dominion, Duke and Entergy
+# all refused or dropped connections (403, WAF rejection, or TCP refusal). Those entries are verified: false and
+# must be re-tested from a US host before they are wired.
+# cors: yes means an Access-Control-Allow-Origin header that permits https://example.com was observed.
+- id: nyiso_interconnection_queue_load_projects
+  name: NYISO Interconnection Queue workbook (includes a Load Projects sheet)
+  publisher: New York ISO
+  category: power_grid
+  url: https://www.nyiso.com/interconnections
+  endpoint: https://www.nyiso.com/documents/20142/1407078/NYISO-Interconnection-Queue.xlsx
+  access: xlsx
+  auth: none
+  cors: 'yes'
+  format_notes: 'Sheets: Interconnection Queue, Cluster Projects, Load Projects. Load Projects columns: Queue Number, Developer Name, Project Name, IR Submission Date, Peak MW load, End-Use (DAT, DAT-AI, DAT-CM, RD, M-*), County, State, NYISO Zone, Points of Interconnection, CTO/Utility, Project Status #, Last Updated Date, Proposed Initial Backfeed Date.'
+  geography: New York (plus a few PA sites interconnecting to NYSEG)
+  refresh_cadence: monthly (rows carry Last Updated Date)
+  lead_time_signal: Named developer, county, POI substation and MW for data-center load requests, flagged by End-Use code, years before energization.
+  license_terms: NYISO public website terms; no explicit open license. Attribute NYISO.
+  verified: true
+  verified_note: 'HTTP 200, 483,664 bytes, xlsx. Load Projects sheet: 96 rows below the header (footnotes included), 40 with End-Use starting DAT totalling 11,887.9 MW. CORS header echoes the Origin. robots.txt does not disallow /documents/.'
+  sample:
+    Queue Number: '1762'
+    Developer Name: Highwall Energy, LLC
+    Project Name: Highwall Data Center
+    IR Submission Date: '2026-05-12'
+    Peak MW load: 400
+    End-Use: DAT
+    County: Clearfield
+    State: PA
+    NYISO Zone: C
+    CTO/Utility: NYSEG
+    'Project Status #': 4
+    Proposed Initial Backfeed Date: 03-2029
+  tier: P0
+  trust: iso_rto
+  saved_sample: data/raw/power_grid/nyiso_interconnection_queue/NYISO-Interconnection-Queue_2026-12-08.xlsx
+- id: bpa_interconnection_queue_line_and_load
+  name: BPA Interconnection Request Queue (generation plus Line and Load requests)
+  publisher: Bonneville Power Administration (US DOE)
+  category: power_grid
+  url: https://www.bpa.gov/energy-and-services/transmission/interconnection
+  endpoint: https://www.bpa.gov/-/media/Aep/transmission-media-documents/InterconnectionQueueOutput.xlsx
+  access: xlsx
+  auth: none
+  cors: 'no'
+  format_notes: 'One sheet, header on row 6. Columns: Request Number (L#### = line/load, G#### = generation), Request Date, Project Name, Requestor, Connection Type (GI or LL), State, County, Comments, Status, Original Requested In-Service Date, Max Summer/Winter Interconnection Service MW, generator type/fuel/nameplate, Point of Interconnection, Cluster.'
+  geography: Pacific Northwest (WA, OR, ID, MT, NV parts)
+  refresh_cadence: daily (file header timestamp 2026-12-08 11:01, Last-Modified 2026-12-08)
+  lead_time_signal: Load interconnection requests by county, POI and MW, usually filed by the local PUD or co-op on behalf of a data center, the day after they are received.
+  license_terms: US federal government work; public domain.
+  verified: true
+  verified_note: 'HTTP 200, 231,252 bytes. 1,475 requests: 1,010 GI and 465 LL. 203 LL requests not withdrawn or energized, totalling 47,756.8 MW. Newest LL request dated 2026-11-25.'
+  sample:
+    Request Number: L0716
+    Request Date: 2026-11-25 08:59
+    Project Name: CEC 1400 MW
+    Requestor: Central Electric Cooperative, Inc.
+    County: Deschutes
+    Status: RECEIVED
+    Original Requested In-Service Date: '2027-12-31'
+    Max Summer Interconnection Service MW: 1400
+    Point of Interconnection: Ponderosa Substation
+  tier: P0
+  trust: primary_gov
+  saved_sample: data/raw/power_grid/bpa_interconnection_queue/InterconnectionQueueOutput.xlsx
+- id: pjm_m3_needs_status
+  name: PJM M-3 Process Needs Status workbook (supplemental transmission needs from all PJM transmission owners)
+  publisher: PJM Interconnection (TEAC / Sub-Regional RTEP committees)
+  category: power_grid
+  url: https://www.pjm.com/committees-and-groups/committees/teac
+  endpoint: https://www.pjm.com/-/media/DotCom/committees-groups/committees/teac/2026/20261201/20261201-informational-only---m-3-process-needs-status.xlsx
+  access: xlsx
+  auth: none
+  cors: 'no'
+  format_notes: 'Sheet ''Tracking Sheet'', one row per need: Need Number, Transmission Owner, PJM Sub-Region, Need Meeting Date, Solution Meeting Date, Local Plan Posting Date, PJM Upgrade ID, Status Notes, Project Name, Problem Statement (free text naming the new substation, county, MW and requested in-service date), Driver, Solution Description, Total Expected Load (MW).'
+  geography: PJM footprint (13 states plus DC); 2026 customer-service needs are led by PPL (25), AEP (21) and Dominion (11)
+  refresh_cadence: monthly; a new dated copy is posted with each TEAC and sub-regional RTEP meeting (the URL contains the meeting date, so scrape the committee page for the newest link)
+  lead_time_signal: 'A utility ''Customer Service'' need for a new delivery-point substation is the first public trace of a data center campus: county, substation name, MW and in-service date, typically 2 to 4 years ahead.'
+  license_terms: PJM website terms of use; public stakeholder meeting material, no open license.
+  verified: true
+  verified_note: HTTP 200, 3,610,082 bytes, Last-Modified 2026-11-25. 3,057 needs; 158 name a data center in the text (146 Dominion); 638 rows carry a load MW value summing to 94,241 MW; 203 needs opened in 2026, 73 of them driver 'Customer Service'.
+  sample:
+    Need Number: DOM-2026-0025
+    Transmission Owner: DOM
+    Need Meeting Date: '2026-06-02'
+    Driver: Customer Service
+    Project Name: Customer Load Request
+    Total Expected Load (MW): 300
+    Problem Statement: NOVEC has submitted a DP Request for a new substation (Mudel) for split-use service of residential, commercial, and a new data center complex in Prince William County, VA with a total expected capacity of 300 MW.
+  tier: P0
+  trust: iso_rto
+  saved_sample: data/raw/power_grid/pjm_teac_m3_needs/20261201-informational-only---m-3-process-needs-status.xlsx
+- id: pjm_teac_supplemental_project_decks
+  name: PJM TEAC and Sub-Regional RTEP supplemental project presentations (per transmission owner)
+  publisher: PJM Interconnection and member transmission owners
+  category: power_grid
+  url: https://www.pjm.com/committees-and-groups/committees/srrtep-s
+  endpoint: https://www.pjm.com/-/media/DotCom/committees-groups/committees/teac/2026/20261201/20261201-item-07---dom-supplemental-projects---presentation.pdf
+  access: pdf
+  auth: none
+  cors: 'no'
+  format_notes: 'Slide per need or solution: Need Number, Process Stage, Project Driver, Problem Statement, proposed solution, cost, projected in-service date, plus a map image. Text layer extracts cleanly with pypdf. Committee pages list every PDF as a static link.'
+  geography: PJM footprint; the Dominion sub-regional page is /committees/srrtep-s (the west and mid-Atlantic page slugs were not checked)
+  refresh_cadence: monthly per committee
+  lead_time_signal: 'Slides add what the M-3 workbook lacks: maps, line routings, cost, and the solution (new substation, line loop) for each data-center delivery point.'
+  license_terms: PJM website terms of use.
+  verified: true
+  verified_note: HTTP 200, 3,604,622 bytes, 11 pages, Last-Modified 2026-12-02. Committee index pages return 200 HTML with direct PDF and XLSX links (TEAC page 473,762 bytes).
+  sample:
+    Need Number: DOM-2026-0039
+    Process Stage: Need Meeting 12/01/2026
+    Project Driver: Equipment Material Condition, Performance and Risk
+    Problem Statement: 'replace the approximately 2.9 mile-long 230 kV Line #210 (Hayfield - Van Dorn)'
+  tier: P1
+  trust: iso_rto
+  saved_sample: data/raw/power_grid/pjm_teac_supplemental_dom/20261201-item-07---dom-supplemental-projects---presentation.pdf
+- id: pjm_load_forecast_large_load_adjustments
+  name: 'PJM Load Forecast Report: large load (data center) adjustments by zone'
+  publisher: PJM Interconnection
+  category: power_grid
+  url: https://www.pjm.com/planning/resource-adequacy-planning/load-forecast-dev-process
+  endpoint: https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/2026-load-adjustment-breakdown-for-capacity-obligations.xlsx
+  access: xlsx
+  auth: none
+  cors: 'no'
+  format_notes: 'Table B-9: adjustments above embedded to summer peak (MW) by ZONENAME and AREANAME (for example DOM split into DOM, NVEC, ODEC, REC; AEP split into AEPOHIO and IM) for each year 2026 to 2046. Companion files on the same page: 2026-load-report-tables.xlsx (Tables A1 to F3), total-load-adjustments-breakdown.xlsx, total-monthly-load-adjustments.xlsx.'
+  geography: PJM zones and sub-zones
+  refresh_cadence: annual (January, this copy corrected 2026-02-06) plus a mid-year informational update
+  lead_time_signal: Zone and sub-zone MW of new large load the utilities have asked PJM to plan for; shows where the committed pipeline is concentrated.
+  license_terms: PJM website terms of use.
+  verified: true
+  verified_note: HTTP 200, 19,177 bytes, Last-Modified 2026-02-06. RTO total 6,413 MW in 2026 rising to 63,805 MW in 2035 and 67,379 MW in 2036. Tables workbook also fetched (371,564 bytes).
+  sample:
+    ZONENAME: DOM
+    AREANAME: NVEC
+    '2026': 1095.9
+    '2027': 2076.2
+    '2028': 2806.6
+    '2029': 3332.9
+    '2030': 3937.8
+    '2031': 4722
+    '2035': 7775.6
+    '2036': 8515.1
+  tier: P0
+  trust: iso_rto
+  saved_sample: data/raw/power_grid/pjm_load_forecast/2026-load-adjustment-breakdown-for-capacity-obligations.xlsx
+- id: pjm_to_large_load_adjustment_documentation
+  name: Transmission-owner large load adjustment documentation filed with PJM (Dominion, NOVEC, AEP, Exelon, PPL, PSEG, FirstEnergy, others)
+  publisher: PJM Interconnection (documents authored by each utility)
+  category: power_grid
+  url: https://www.pjm.com/planning/resource-adequacy-planning/load-forecast-dev-process
+  endpoint: https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/dominion-documentation.pdf
+  access: pdf
+  auth: none
+  cors: 'no'
+  format_notes: 'Short letter per utility: requested coincident-peak data center adjustment by year, method, and contract pipeline by stage. Dominion describes its three contracts (Engineering LOA with $250,000 deposit, Construction LOA, Electric Service Agreement). Same folder: novec-, odec-, rec-, aep-, dayton-, dlco-, exelon-, fe-, ppl-, pseg-, smeco-documentation.pdf.'
+  geography: PJM utilities
+  refresh_cadence: annual (January)
+  lead_time_signal: Utility-stated contracted data center capacity by contract stage, the best public proxy for how firm each utility's pipeline is.
+  license_terms: PJM website terms of use.
+  verified: true
+  verified_note: HTTP 200, 865,205 bytes, 3 pages, Last-Modified 2026-02-02. Letter dated 2026-01-06 states a 2025 data center coincident peak of 4 GW.
+  sample:
+    utility: Dominion Energy
+    letter_date: '2026-01-06'
+    statement: 2025 coincident peak of 4 GW
+    contract_stages:
+      - ELOA
+      - CLOA
+      - ESA
+  tier: P1
+  trust: utility
+  saved_sample: data/raw/power_grid/pjm_load_forecast/dominion-documentation.pdf
+- id: georgia_power_large_load_report
+  name: Georgia Power Quarterly Large Load Economic Development Report (public disclosure version)
+  publisher: Georgia Power Company, filed at the Georgia Public Service Commission
+  category: power_grid
+  url: https://psc.ga.gov/search/facts-docket/?docketId=55378
+  endpoint: https://services.psc.ga.gov/api/v1/External/Public/Get/Document/DownloadFile/229481/110424
+  access: xlsx
+  auth: none
+  cors: 'no'
+  format_notes: 'Download is a ZIP holding a PDF, DOCX and XLSX. XLSX sheet ''Main'', one row per project: Project Name, City, County, GPS Coordinates (all four REDACTED in the public version), Facility Type, Segment, Territory (Inside or Outside), Project Stage, Announced Load, Initial In Service Date, yearly load ramp 2025 to 2037. Other sheets: Load Change, Ramp Change, Stage Change, Removed Projects, Initial Service Change.'
+  geography: Georgia
+  refresh_cadence: quarterly (Q3 2026 filed 2026-11-16); also filed in docket 56002
+  lead_time_signal: Project-level pipeline with stage, MW and in-service date; movement between quarters shows which projects advance or drop. Location is redacted, so join to other sources by MW and date.
+  license_terms: Public record of the Georgia PSC; trade-secret fields redacted by the filer.
+  verified: true
+  verified_note: 'HTTP 200, application/zip, 867,023 bytes. Main sheet: 126 projects, 84,762.5 MW; 115 are Data Center/Crypto (82,931.5 MW); stages: Technical Review 94, Contract for Electric Service 23, Request for Service 9.'
+  sample:
+    Project Name: REDACTED
+    County: REDACTED
+    Facility Type: Commercial
+    Segment: Data Center/Crypto
+    Territory: Inside
+    Project Stage: Technical Review
+    Announced Load: 3500
+    Initial In Service Date: '2031-06-01'
+  tier: P0
+  trust: utility
+  saved_sample: data/raw/power_grid/ga_psc_georgia_power_large_load_report/dkt_55378_lg_load_econ_dev_report_q3_2026_pd.zip
+- id: ercot_large_load_batch_zero_updates
+  name: 'ERCOT Large Load Interconnection reporting: Batch Zero and Interconnection and Grid Analysis updates to the Board, TAC and LLWG'
+  publisher: ERCOT
+  category: power_grid
+  url: https://www.ercot.com/services/rq/large-load-integration
+  endpoint: https://www.ercot.com/files/docs/2026/11/30/11-Interconnection-and-Grid-Analysis-Update.pdf
+  access: pdf
+  auth: none
+  cors: 'no'
+  format_notes: 'Slide decks with aggregates only: project counts and GW by eligibility class (base load, studied load, excluded), MW by weather zone (North, North Central, East, Far West, West, South Central, Coast, South), top counties by MW, energization-year ramp, co-located generation mix. No project names. Related: /committees/tac/llwg meeting pages, market notices M-B062326-04 and M-A111726-01, PGRR145.'
+  geography: ERCOT region (Texas)
+  refresh_cadence: roughly every Board cycle (Feb, Apr, Jun, Sep, Dec) plus monthly LLWG and TAC decks
+  lead_time_signal: County and weather-zone MW of large loads in the Batch Zero study; the only public ERCOT view of where data center load is queued.
+  license_terms: ERCOT public meeting material; ERCOT website terms of use.
+  verified: false
+  verified_note: 'Live host returned HTTP 403 (Incapsula) to curl, to WebFetch and to a real browser from this network, so the block is by IP or region, not by user agent. Content read today from Internet Archive snapshots (20261205222055 and 20261204074443). The legacy LLIS study process closed on 2026-07-10 (deck calendar) and Batch Zero (PGRR145) replaced it; neither the Large Load Integration page nor the LLWG page links a monthly status report any more. September deck: 204 projects (66.4 GW) conditional base load, 158 projects (127.9 GW) studied load, 373 projects (302.2 GW) excluded. A Batch Zero Eligibility Verification Report is due at the PUCT by 2026-12-10.'
+  sample:
+    deck: 'Item 14: Batch Zero Update, Board 2026-09-14'
+    base_load: 204 projects, 66.4 GW
+    studied_load: 158 projects, 127.9 GW
+    top_base_load_counties: Dallas 5,713 MW; Harris 5,672 MW; Haskell 2,689 MW; Brazoria 2,357 MW; Ellis 2,330 MW
+  tier: P0
+  trust: iso_rto
+  saved_sample: data/raw/power_grid/ercot_large_load_board_updates/2026-09-11_14-Batch-Zero-Update_wayback.pdf
+- id: ercot_large_load_portal_and_llwg
+  name: ERCOT Large Load Integration page, Large Load Working Group materials and the new Large Load Portal
+  publisher: ERCOT
+  category: power_grid
+  url: https://www.ercot.com/committees/tac/llwg
+  endpoint: null
+  access: html
+  auth: none
+  cors: 'no'
+  format_notes: Large Load Integration page lists Batch Zero verification guides, RFI question references, attestation forms and the Load Information Form (XLSX). LLWG page lists meeting links (/calendar/MMDDYYYY-LLWG-Meeting) whose pages hold the decks. The Large Load Portal had its initial release in November 2026 (market notice M-A111726-01); whether it exposes public data is unconfirmed.
+  geography: ERCOT region (Texas)
+  refresh_cadence: monthly LLWG meetings
+  lead_time_signal: Process and schedule for Batch Zero and Batch 1 intake; deck-level updates on counts and MW.
+  license_terms: ERCOT website terms of use.
+  verified: false
+  verified_note: Live host HTTP 403 from this network. Page structure and document links read from Internet Archive snapshots dated 2026-12-07 and 2026-12-05 (19,549 and 17,070 bytes). No monthly status-report link is present on either page.
+  sample:
+    link_text: Batch Zero Load Information Form (LIF)
+    href: https://www.ercot.com/files/docs/2026/06/18/Batch-Zero-Load-Information-Form-06172026.xlsx
+  tier: P1
+  trust: iso_rto
+- id: spp_large_load_hill
+  name: SPP Large Load and High Impact Large Load (HILL) integration pages
+  publisher: Southwest Power Pool
+  category: power_grid
+  url: https://www.spp.org/engineering/large-load/
+  endpoint: https://www.spp.org/engineering/large-load/
+  access: html
+  auth: none
+  cors: 'no'
+  format_notes: 'Process documents only (DOCX, PPTX, PDF, one XLSX checklist): HILL and Conditional HILL study process, Delivery Point Assessment (Attachment AQ), Provisional Load Process (Attachment AX), HILL Generator Assessment. No public queue of load requests was found.'
+  geography: SPP footprint (14 states)
+  refresh_cadence: ad hoc
+  lead_time_signal: Process timelines only; tells you how long an SPP large load takes, not who or where.
+  license_terms: SPP website terms of use.
+  verified: true
+  verified_note: HTTP 200, 85,113 bytes; 25 document links parsed. www.spp.org has no robots.txt (404).
+  sample:
+    link_text: Detailed Study Process
+    href: /documents/78088/BA High Impact Large Load Detailed 202609.pptx
+  tier: P2
+  trust: iso_rto
+- id: utility_large_load_disclosures_sec_edgar
+  name: Utility large-load pipeline disclosures in SEC filings (EDGAR full-text search)
+  publisher: US Securities and Exchange Commission
+  category: power_grid
+  url: https://efts.sec.gov/LATEST/search-index?q=%22data%20center%22&forms=8-K,10-Q
+  endpoint: https://efts.sec.gov/LATEST/search-index?q=%22large%20load%22%20%22data%20center%22%20interconnection&ciks=0001193311&dateRange=custom&startdt=2026-06-01&enddt=2026-12-08
+  access: api_json
+  auth: none
+  cors: 'no'
+  format_notes: 'Elasticsearch-style JSON: hits.total.value, hits.hits[]._id (accession:filename), _source.display_names, ciks, root_forms, file_date, period_ending, biz_states. Parameters: q (quoted phrases), forms, ciks, dateRange=custom, startdt, enddt, from. Document URL = https://www.sec.gov/Archives/edgar/data/<cik>/<accession without dashes>/<filename>.'
+  geography: 'United States (all SEC registrants: Oncor, CenterPoint, Dominion, AEP, Entergy, Southern, Duke, PPL, Vistra, and others)'
+  refresh_cadence: real time as filings are accepted
+  lead_time_signal: Quarterly 10-Q and 8-K investor decks are where Oncor, CenterPoint, Dominion, AEP and Entergy state GW of data center requests by stage; substitutes for utility web pages that block scripted access.
+  license_terms: Public domain. SEC fair-access policy caps clients at 10 requests per second and asks automated clients to declare a User-Agent; efts.sec.gov/robots.txt returned 403.
+  verified: true
+  verified_note: HTTP 200. Query for Oncor (CIK 0001193311) returned 2 hits (10-Q filed 2026-11-05 and 2026-08-06). A broader 8-K/10-Q query for 'data center' plus 'contracted capacity' since 2026-10-01 returned 56 hits.
+  sample:
+    _id: 0001193311-26-000026:c311-20260930x10q.htm
+    display_names:
+      - ONCOR ELECTRIC DELIVERY CO LLC (CIK 0001193311)
+    root_forms:
+      - 10-Q
+    file_date: '2026-11-05'
+  tier: P1
+  trust: primary_gov
+  saved_sample: data/raw/power_grid/sec_edgar_fts/oncor_large_load_sample.json
+- id: nyiso_gold_book
+  name: NYISO Load and Capacity Data report (Gold Book)
+  publisher: New York ISO
+  category: power_grid
+  url: https://www.nyiso.com/library
+  endpoint: https://www.nyiso.com/documents/20142/2226333/2026-Gold-Book-Public.pdf
+  access: pdf
+  auth: none
+  cors: 'yes'
+  format_notes: 166-page PDF. Table I-14 gives expected large-load growth by zone and year from projects in the interconnection queue, with lower and higher scenarios.
+  geography: New York zones A to K
+  refresh_cadence: annual (April)
+  lead_time_signal: Zone-level MW that NYISO actually counts from queued large loads; a haircut view of the Load Projects sheet.
+  license_terms: NYISO public website terms.
+  verified: true
+  verified_note: HTTP 200, application/pdf, 2,666,002 bytes, Last-Modified 2026-04-29, 166 pages; 23 of the first 80 pages mention Large Load.
+  sample:
+    page: 19
+    text: 'Large Loads (Table I-14): Expected load growth from certain large load projects in the NYISO IQ, along with impacts from projects not in the queue'
+  tier: P2
+  trust: iso_rto
+  saved_sample: data/raw/power_grid/nyiso_gold_book/2026-Gold-Book-Public.pdf
+- id: miso_gi_queue_api
+  name: MISO Generator Interconnection Queue public JSON API
+  publisher: Midcontinent ISO
+  category: power_grid
+  url: https://www.misoenergy.org/planning/resource-utilization/GI_Queue/gi-interactive-queue/
+  endpoint: https://www.misoenergy.org/api/giqueue/getprojects
+  access: api_json
+  auth: none
+  cors: 'no'
+  format_notes: 'JSON array, one object per request: projectNumber, queueDate, inService, withdrawnDate, transmissionOwner, county, state, studyCycle (includes ERAS expedited cycles), studyGroup, studyPhase, svcType, poiName, summerNetMW, winterNetMW, fuelType, facilityType, applicationStatus, postGIAStatus.'
+  geography: MISO footprint (15 states)
+  refresh_cadence: live (newest queueDate 2026-11-03)
+  lead_time_signal: New gas and hybrid requests by county and POI, including ERAS expedited-cycle projects that are mostly paired with large loads.
+  license_terms: MISO website terms of use; no open license.
+  verified: true
+  verified_note: HTTP 200, 2,398,674 bytes, 4,122 projects (1,152 Active, 2,327 Withdrawn, 549 Done). No CORS header. robots.txt does not disallow /api/.
+  sample:
+    projectNumber: J3464
+    queueDate: '2024-04-16T04:00:00+00:00'
+    inService: '2028-06-30T04:00:00+00:00'
+    transmissionOwner: ITC MIDWEST
+    county: Story
+    state: IA
+    studyCycle: DPP-2023
+    poiName: Fernald
+    summerNetMW: 200.0
+    fuelType: Solar
+    applicationStatus: Active
+  tier: P0
+  trust: iso_rto
+  saved_sample: data/raw/power_grid/miso_gi_queue_api/getprojects_2026-12-08.json
+- id: caiso_public_queue_report
+  name: CAISO Public Queue Report
+  publisher: California ISO
+  category: power_grid
+  url: https://www.caiso.com/library/public-queue-report
+  endpoint: http://www.caiso.com/PublishedDocuments/PublicQueueReport.xlsx
+  access: xlsx
+  auth: none
+  cors: 'no'
+  format_notes: 'Sheets: Grid GenerationQueue, Completed Generation Projects, Withdrawn. Header on row 4: Project Name, Queue Position, Interconnection Request Receive Date, Queue Date, Application Status, Study Process, Type-1..3, Fuel-1..3, MW-1..3, Net MWs to Grid, County, State, Utility, PTO Study Region, Station or Transmission Line, Proposed and Current On-line Date, study status columns.'
+  geography: California ISO balancing area
+  refresh_cadence: daily (Report Run Date 12/08/2026 in the file)
+  lead_time_signal: Generation and storage by county and POI; context for grid headroom near Silicon Valley and other California data center clusters. No load queue.
+  license_terms: CAISO website terms of use.
+  verified: true
+  verified_note: HTTP 200 after redirect to https://www.caiso.com/documents/publicqueuereport.xlsx, 384,689 bytes; active sheet 270 rows.
+  sample:
+    Project Name: TULE WIND
+    Queue Position: '32'
+    Queue Date: '2004-05-24'
+    Application Status: ACTIVE
+    County: SAN DIEGO
+    State: CA
+    Utility: SDGE
+    Station or Transmission Line: Boulevard East Substation 138 kV
+  tier: P1
+  trust: iso_rto
+  saved_sample: data/raw/power_grid/caiso_public_queue_report/PublicQueueReport_2026-12-08.xlsx
+- id: isone_irtt_queue
+  name: ISO-NE Interconnection Request Tracking Tool (IRTT) public report
+  publisher: ISO New England
+  category: power_grid
+  url: https://irtt.iso-ne.com/reports/external
+  endpoint: https://irtt.iso-ne.com/reports/external
+  access: html
+  auth: none
+  cors: 'no'
+  format_notes: 'Single HTML table. Columns: Cluster, QP, Updated, Type, Requested, Alternative Name, Unit, Fuel Type, Net MW, Summer MW, Winter MW, County, ST, Op Date, Sync Date, W/D Date, POI, Serv, SIS, I39, TO Report, Dev, Zone, FS, OS, FAC, IA, Project Status, Status, Jurisdiction.'
+  geography: New England (6 states)
+  refresh_cadence: live
+  lead_time_signal: Generation and transmission-service requests by county and POI. No load queue.
+  license_terms: ISO-NE website terms of use.
+  verified: true
+  verified_note: 'HTTP 200, 3,670,860 bytes, 1,752 table rows. Needs a cookie jar: without cookies the server loops on a 302 to ?AspxAutoDetectCookieSupport=1.'
+  sample:
+    QP: 1
+    Alternative Name: Millennium+K117
+    County: Worcester
+    ST: MA
+    Fuel Type: DFO NG
+    Status: Completed
+  tier: P2
+  trust: iso_rto
+  saved_sample: data/raw/power_grid/isone_irtt_queue/irtt_reports_external_2026-12-08.html
+- id: pjm_planning_queues_xml
+  name: PJM legacy Planning Queues XML (serial queue, keyless)
+  publisher: PJM Interconnection
+  category: power_grid
+  url: https://www.pjm.com/planning/service-requests/services-request-status
+  endpoint: https://www.pjm.com/pub/planning/downloads/xml/PlanningQueues.xml
+  access: csv
+  auth: none
+  cors: 'no'
+  format_notes: 'XML (access listed as csv for lack of an xml option): <Project> elements with ProjectNumber, Name, CommercialName, State, County, Status, TransmissionOwner, MaximumFacilityOutput, MWEnergy, MWCapacity, ProjectType, Fuel, study and agreement status fields, SubmittedDate, ProjectedInServiceDate, WithdrawalDate.'
+  geography: PJM footprint
+  refresh_cadence: unclear; newest SubmittedDate is 2023-07-08, so it covers the pre-reform serial queue and transition cycles only, not Cycle 1
+  lead_time_signal: Gas and storage projects by county and POI in PJM's legacy queue; names often reveal the substation.
+  license_terms: PJM website terms of use.
+  verified: true
+  verified_note: HTTP 200 after redirect to /pjmfiles/pub/..., text/xml, 22,701,747 bytes, 9,200 projects (2,362 Active, 4,768 Withdrawn, 1,180 In Service); 32 active natural gas projects. Saved sample is a 3,037-row JSON of projects that are neither withdrawn nor in service.
+  sample:
+    ProjectNumber: AJ1-023
+    Name: Trumbull 345 kV
+    State: OH
+    County: Trumbull
+    Status: Active
+    TransmissionOwner: ATSI
+    MaximumFacilityOutput: '1010'
+    Fuel: Natural Gas
+    SubmittedDate: 6/30/2023
+  tier: P1
+  trust: iso_rto
+  saved_sample: data/raw/power_grid/pjm_planning_queues_xml/PlanningQueues_not_withdrawn_or_in_service_2026-12-08.json
+- id: pjm_planning_api_queue_export
+  name: PJM Planning API queue export (the endpoint behind PJM's own queue web app and gridstatus)
+  publisher: PJM Interconnection
+  category: power_grid
+  url: https://www.pjm.com/planning/service-requests/services-request-status
+  endpoint: https://services.pjm.com/PJMPlanningApi/api/Queue/ExportToXls
+  access: xlsx
+  auth: free_key
+  cors: unknown
+  format_notes: POST returning an XLSX of the current queue including cycle projects. Requires an api-subscription-key header; gridstatus ships one copied from PJM's public web app rather than a key issued to the user.
+  geography: PJM footprint
+  refresh_cadence: live
+  lead_time_signal: Current-cycle PJM generation requests, the part missing from the legacy XML.
+  license_terms: PJM website terms of use; reusing the web app's embedded key is not a documented public API arrangement.
+  verified: false
+  verified_note: Not fetched. The session's permission system refused a request that sent a subscription key not issued to this user, and I did not route around that by calling gridstatus's PJM function. Decide whether you are comfortable using that key, or register for PJM Data Miner 2 instead.
+  sample: null
+  tier: P2
+  trust: iso_rto
+- id: pjm_data_miner_2_api
+  name: PJM Data Miner 2 API
+  publisher: PJM Interconnection
+  category: power_grid
+  url: https://dataminer2.pjm.com/list
+  endpoint: https://api.pjm.com/api/v1/
+  access: api_json
+  auth: free_key
+  cors: 'yes'
+  format_notes: REST feeds (load forecasts, metered load by zone, generation by fuel, LMPs) with an Ocp-Apim-Subscription-Key header from a free PJM account. No queue or project feed.
+  geography: PJM zones
+  refresh_cadence: hourly to daily depending on feed
+  lead_time_signal: Zonal hourly load growth (Dominion, AEP) as confirmation that queued data center load is energizing.
+  license_terms: PJM Data Miner terms; non-member accounts are rate limited.
+  verified: false
+  verified_note: 'HTTP 401 without a key; response carried Access-Control-Allow-Origin: *.'
+  sample: null
+  tier: P2
+  trust: iso_rto
+- id: spp_gi_queue
+  name: SPP Generator Interconnection active queue
+  publisher: Southwest Power Pool
+  category: power_grid
+  url: https://opsportal.spp.org/Studies/GIActive
+  endpoint: https://opsportal.spp.org/Studies/GenerateActiveCSV
+  access: csv
+  auth: none
+  cors: unknown
+  format_notes: CSV of active GI requests (request number, status, county, state, POI, capacity, fuel, in-service date) per SPP's GI page and gridstatus source.
+  geography: SPP footprint
+  refresh_cadence: live
+  lead_time_signal: Gas and storage requests by county in the SPP region.
+  license_terms: SPP website terms of use.
+  verified: false
+  verified_note: opsportal.spp.org did not accept a TCP connection from this network in two attempts (curl error 28 after 75 seconds). The link is still published on https://www.spp.org/engineering/generator-interconnection/ (HTTP 200).
+  sample: null
+  tier: P1
+  trust: iso_rto
+- id: ercot_gis_report
+  name: ERCOT Generator Interconnection Status (GIS) report
+  publisher: ERCOT
+  category: power_grid
+  url: https://www.ercot.com/mp/data-products/data-product-details?id=PG7-200-ER
+  endpoint: https://www.ercot.com/misapp/servlets/IceDocListJsonWS?reportTypeId=15933
+  access: xlsx
+  auth: none
+  cors: 'no'
+  format_notes: Document-list JSON for report type 15933, then XLSX download via /misdownload/servlets/mirDownload?doclookupId=<id>. Workbook lists INR, project name, interconnecting entity, POI, county, fuel, technology, capacity MW, projected COD, study and agreement milestones.
+  geography: ERCOT region (Texas)
+  refresh_cadence: monthly
+  lead_time_signal: Large gas projects at unusual POIs, including co-located 'bring your own generation' plants for data centers.
+  license_terms: ERCOT website terms of use.
+  verified: false
+  verified_note: 'HTTP 403 (Incapsula) from this network. The 403 response set access-control-allow-origin: https://mis.ercot.com, so browsers on other origins are not allowed.'
+  sample: null
+  tier: P1
+  trust: iso_rto
+- id: gridstatus_python_lib
+  name: gridstatus open-source Python library (interconnection queue helpers)
+  publisher: Grid Status (open source, BSD-3)
+  category: power_grid
+  url: https://github.com/gridstatus/gridstatus
+  endpoint: null
+  access: python_lib
+  auth: none
+  cors: 'no'
+  format_notes: 'ISO().get_interconnection_queue() returns a normalized DataFrame: Queue ID, Project Name, Interconnecting Entity, County, State, Interconnection Location, Transmission Owner, Generation Type, Capacity (MW), Queue Date, Status, Proposed Completion Date.'
+  geography: MISO, CAISO, NYISO, ISO-NE, PJM, SPP, ERCOT
+  refresh_cadence: follows each upstream source
+  lead_time_signal: One schema across ISOs for generation queues. It does not expose NYISO's Load Projects sheet or any load queue.
+  license_terms: BSD-3-Clause; upstream data under each ISO's terms.
+  verified: true
+  verified_note: 'pip resolved gridstatus 0.29.1 on Python 3.15. Without any key: MISO OK (4,122 rows, 1.0 s) and ISONE OK (1,751 rows, 12.8 s). CAISO and NYISO downloaded their files, then the process segfaulted inside pandas datetime conversion (pandas 2.3.3 built for Python 3.15), a local build fault; both source files parse fine with openpyxl. PJM not run because it sends an embedded subscription key. SPP and ERCOT not run because their hosts are unreachable from this network. The package needs Python 3.10 or newer (fails on 3.9).'
+  sample:
+    iso: MISO
+    Queue ID: R5062
+    County: Jasper
+    State: IN
+    Capacity (MW): 732.73
+    Generation Type: Hybrid
+    Status: Withdrawn
+  tier: P1
+  trust: open_community
+- id: lbnl_queued_up
+  name: 'LBNL Queued Up: interconnection queue data file (through end of 2025)'
+  publisher: Lawrence Berkeley National Laboratory
+  category: power_grid
+  url: https://eta-publications.lbl.gov/publications/queued-2026-edition-characteristics
+  endpoint: https://eta-publications.lbl.gov/sites/default/files/2026-05/lbnl_ix_queue_data_file_thru2025.xlsx
+  access: xlsx
+  auth: none
+  cors: 'no'
+  format_notes: '43 sheets. ''03. Complete Queue Data'' (header on row 2): q_id, q_status, q_date, prop_date, on_date, wd_date, ia_date, IA_phase_clean, county, state, fips_code, poi_name, region, project_name, utility, entity, developer, cluster, service, project_type, type_clean, mw_1..3, q_year, prop_year. Codebook in sheet 04.'
+  geography: 'United States: 7 ISOs plus 50 non-ISO utilities'
+  refresh_cadence: annual (data file dated 2026-05-07)
+  lead_time_signal: The only free national table with county FIPS for non-ISO utilities (Southeast, West), useful for finding gas and storage clustering where there is no ISO queue.
+  license_terms: Reported as CC BY 4.0 with attribution to LBNL; confirm on the publication page before redistribution.
+  verified: true
+  verified_note: HTTP 200, 15,571,236 bytes, Last-Modified 2026-05-07; 38,203 rows in the complete queue sheet. emp.lbl.gov returns HTTP 403 (Cloudflare) to scripts, so use the eta-publications.lbl.gov host.
+  sample:
+    q_status: withdrawn
+    q_date: '2019-02-15'
+    county: Coconino
+    state: AZ
+    fips_code: '4005'
+    poi_name: Twin Arrows 69kV Subst
+    region: West
+    utility: Arizona Public Service
+    type_clean: Solar
+    mw_1: 20
+  tier: P1
+  trust: national_lab
+  saved_sample: data/raw/power_grid/lbnl_queued_up/lbnl_ix_queue_data_file_thru2025.xlsx
+- id: eia_860m
+  name: EIA-860M Preliminary Monthly Electric Generator Inventory
+  publisher: US Energy Information Administration
+  category: power_grid
+  url: https://www.eia.gov/electricity/data/eia860m/
+  endpoint: https://www.eia.gov/electricity/data/eia860m/xls/october_generator2026.xlsx
+  access: xlsx
+  auth: none
+  cors: 'no'
+  format_notes: 'Sheets: Operating, Planned, Retired, Canceled or Postponed (plus _PR). Header on row 3. Planned columns: Entity ID, Entity Name, Plant ID, Plant Name, Plant State, County, Balancing Authority Code, Sector, Generator ID, Nameplate Capacity (MW), Technology, Energy Source Code, Prime Mover Code, Planned Operation Month, Planned Operation Year, Status, Latitude, Longitude.'
+  geography: United States
+  refresh_cadence: monthly, about 24 days after month end; file name is <month>_generator<year>.xlsx and prior months move under /archive/
+  lead_time_signal: Planned gas turbines and reciprocating engines with coordinates, including IPP and commercial-sector units built behind the meter for data centers.
+  license_terms: Public domain. www.eia.gov/robots.txt disallows paths containing /archive/, so only the current-month file is crawlable.
+  verified: true
+  verified_note: 'HTTP 200, 14,033,583 bytes, Last-Modified 2026-11-24. Planned sheet: 2,325 generators, 493 natural gas units totalling 69,802.3 MW. The page also links december_generator2026.xlsx, which returns 301 because it is not yet published.'
+  sample:
+    Entity Name: White Cloud Generating, LLC
+    Plant Name: White Cloud Generating
+    Plant State: MO
+    County: Nodaway
+    Technology: Natural Gas Fired Combustion Turbine
+    Nameplate Capacity (MW): 50.2
+    Planned Operation Year: 2028
+    Status: (P) Planned for installation, but regulatory approvals not initiated
+    Sector: IPP Non-CHP
+  tier: P0
+  trust: primary_gov
+  saved_sample: data/raw/power_grid/eia_860m/october_generator2026.xlsx
+- id: eia_api_v2
+  name: EIA Open Data API v2
+  publisher: US Energy Information Administration
+  category: power_grid
+  url: https://www.eia.gov/opendata/
+  endpoint: https://api.eia.gov/v2/electricity/operating-generator-capacity/data/?api_key=DEMO_KEY&frequency=monthly&data[0]=nameplate-capacity-mw&data[1]=county&data[2]=latitude&data[3]=longitude&facets[stateid][]=VA&facets[energy_source_code][]=NG&start=2026-09&end=2026-09&length=3
+  access: api_json
+  auth: free_key
+  cors: 'yes'
+  format_notes: 'JSON: response.total, response.data[]. operating-generator-capacity fields: period, stateid, entityid, entityName, plantid, plantName, generatorid, technology, energy_source_code, prime_mover_code, balancing_authority_code, status, nameplate-capacity-mw, county, latitude, longitude, operating-year-month. Operating units only (statuses OP, OS, SB, OA); planned units are only in the 860M workbook. 5,000 rows per call.'
+  geography: United States
+  refresh_cadence: monthly for generator capacity (latest period 2026-09)
+  lead_time_signal: Browser-callable generator inventory by county and coordinates; also retail sales by state and sector for load growth checks.
+  license_terms: 'Public domain. Register for a free key; api_key=DEMO_KEY also returned data with x-ratelimit-limit: 10.'
+  verified: true
+  verified_note: 'HTTP 200 with api_key=DEMO_KEY, Access-Control-Allow-Origin: *. Virginia natural gas query returned total 103. Without a key the API returns 403 API_KEY_MISSING. Use curl -g because of the bracketed parameters.'
+  sample:
+    period: 2026-09
+    stateid: VA
+    entityName: Virginia Electric & Power Co
+    plantName: Greensville County Power Station
+    generatorid: ST01
+    technology: Natural Gas Fired Combined Cycle
+    balancing_authority_code: PJM
+    nameplate-capacity-mw: '663.9'
+    county: Greensville
+    latitude: '36.718236'
+    longitude: '-77.649559'
+  tier: P1
+  trust: primary_gov
+  saved_sample: data/raw/power_grid/eia_api_v2/operating_generator_capacity_VA_NG_sample.json
+- id: eia_930_rto_demand
+  name: EIA-930 hourly and daily demand by balancing authority (via API v2)
+  publisher: US Energy Information Administration
+  category: power_grid
+  url: https://www.eia.gov/electricity/gridmonitor/
+  endpoint: https://api.eia.gov/v2/electricity/rto/daily-region-data/data/?api_key=DEMO_KEY&frequency=daily&data[0]=value&facets[respondent][]=ERCO&facets[type][]=D&sort[0][column]=period&sort[0][direction]=desc&length=2
+  access: api_json
+  auth: free_key
+  cors: 'yes'
+  format_notes: 'response.data[]: period, respondent (BA code such as ERCO, PJM, MISO), respondent-name, type (D demand, DF forecast, NG net generation), value, value-units. Hourly route: /electricity/rto/region-data/.'
+  geography: US balancing authorities
+  refresh_cadence: daily (latest period 2026-12-07), hourly route lags about a day
+  lead_time_signal: Not an early signal; a lagging check that queued load is turning into demand growth in a balancing area.
+  license_terms: Public domain; free key.
+  verified: true
+  verified_note: HTTP 200, total 14,486 rows for ERCO demand.
+  sample:
+    period: '2026-12-07'
+    respondent: ERCO
+    type-name: Demand
+    value: '1220027'
+    value-units: megawatthours
+  tier: P2
+  trust: primary_gov
+  saved_sample: data/raw/power_grid/eia_api_v2/eia930_daily_demand_ERCO_sample.json
+- id: eia_861
+  name: EIA-861 Annual Electric Power Industry Report (utility to county service territory)
+  publisher: US Energy Information Administration
+  category: power_grid
+  url: https://www.eia.gov/electricity/data/eia861/
+  endpoint: https://www.eia.gov/electricity/data/eia861/zip/f8612025.zip
+  access: xlsx
+  auth: none
+  cors: 'no'
+  format_notes: 'ZIP of XLSX files. Service_Territory_2025.xlsx (sheet Counties_States): Data Year, Utility Number, Utility Name, Short Form, State, County. Also Sales_Ult_Cust, Utility_Data, Balancing_Authority, Delivery_Companies.'
+  geography: United States
+  refresh_cadence: annual (2025 data year posted; prior years under /archive/zip/)
+  lead_time_signal: 'Lookup only: which utility serves a county, to attribute a parcel or permit to a utility''s large-load process.'
+  license_terms: Public domain.
+  verified: true
+  verified_note: HTTP 200, 4,756,816 bytes; Service_Territory_2025.xlsx has 11,804 rows.
+  sample:
+    Data Year: 2025
+    Utility Number: 13640
+    Utility Name: Northern Virginia Elec Coop
+    State: VA
+    County: Loudoun
+  tier: P1
+  trust: primary_gov
+  saved_sample: data/raw/power_grid/eia_861/Service_Territory_2025.xlsx
+- id: eia_atlas_arcgis
+  name: EIA U.S. Energy Atlas ArcGIS services (transmission lines, power plants, balancing authorities, service territories)
+  publisher: US Energy Information Administration
+  category: power_grid
+  url: https://atlas.eia.gov/
+  endpoint: https://services7.arcgis.com/FGr1D95XCGALKXqM/arcgis/rest/services/Power_Plants_Testing/FeatureServer/0/query?where=1%3D1&returnCountOnly=true&f=json
+  access: arcgis_rest
+  auth: login
+  cors: 'yes'
+  format_notes: As of today the EIA ArcGIS organisation (FGr1D95XCGALKXqM) lists only petroleum, gas-storage, shale-play and census layers publicly. Electricity layers are no longer in the service directory, the Hub search API or the DCAT feed.
+  geography: United States
+  refresh_cadence: n/a
+  lead_time_signal: None while the electricity layers stay gated; use the HIFLD archive entries instead.
+  license_terms: Public domain where available.
+  verified: false
+  verified_note: Power_Plants_Testing and Balancing_Authorities both answer {"error":{"code":499,"message":"Token Required"}}. Hub search for 'balancing' and 'territor' returned 0 items; 'transmission lines' returned 0. DCAT feed (https://atlas.eia.gov/api/feed/dcat-us/1.1.json, HTTP 200, 100 datasets) contains no electricity infrastructure layer. https://www.eia.gov/maps/layer_info-m.php now redirects to atlas.eia.gov/search.
+  sample:
+    error:
+      code: 499
+      message: Token Required
+      messageCode: GWM_0003
+  tier: P2
+  trust: primary_gov
+- id: hifld_transmission_lines_esri_archive
+  name: U.S. Electric Power Transmission Lines (HIFLD archive hosted by Esri Federal User Community)
+  publisher: DHS HIFLD / ORNL data, archived by Esri
+  category: power_grid
+  url: https://www.arcgis.com/home/search.html?q=U.S.%20Electric%20Power%20Transmission%20Lines%20(Archive)
+  endpoint: https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/US_Electric_Power_Transmission_Lines/FeatureServer/0/query?where=VOLTAGE%3E%3D230&geometry=-77.75,38.85,-77.30,39.15&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&outSR=4326&f=geojson
+  access: arcgis_rest
+  auth: none
+  cors: 'yes'
+  format_notes: 'Polyline layer. Fields: ID, TYPE, STATUS, NAICS_CODE, SOURCE, SOURCEDATE, VAL_METHOD, VAL_DATE, OWNER, VOLTAGE, VOLT_CLASS, INFERRED, SUB_1, SUB_2 (endpoint substation names). maxRecordCount 2000; supports bbox, where and f=geojson.'
+  geography: United States
+  refresh_cadence: frozen archive (item modified 2026-06-01; line vintages 2014 to 2023)
+  lead_time_signal: 'Base layer: distance from a parcel to 230 kV and above lines, plus substation names from SUB_1 and SUB_2. Not a change signal.'
+  license_terms: HIFLD Open data was public domain; this copy is labelled an archive by Esri.
+  verified: true
+  verified_note: 'HTTP 200, Access-Control-Allow-Origin: *. Layer count 94,619. Loudoun County VA bbox at 230 kV and above: 72 features. Dallas-Fort Worth TX bbox at 345 kV and above: 83 features.'
+  sample:
+    ID: '141771'
+    TYPE: AC; OVERHEAD
+    STATUS: IN SERVICE
+    OWNER: VIRGINIA ELECTRIC & POWER CO
+    VOLTAGE: 230
+    VOLT_CLASS: 220-287
+    SUB_1: TAP139209
+    SUB_2: BULL RUN
+  tier: P0
+  trust: primary_gov
+  saved_sample: data/raw/power_grid/hifld_transmission_lines_esri_archive/lines_ge230kv_loudoun_va_bbox.geojson
+- id: hifld_org_transmission_lines_legacy
+  name: Electric_Power_Transmission_Lines FeatureServer still live in the former HIFLD ArcGIS organisation
+  publisher: DHS HIFLD (legacy organisation Hp6G80Pky0om7QvQ)
+  category: power_grid
+  url: https://services1.arcgis.com/Hp6G80Pky0om7QvQ/arcgis/rest/services/Electric_Power_Transmission_Lines/FeatureServer
+  endpoint: https://services1.arcgis.com/Hp6G80Pky0om7QvQ/arcgis/rest/services/Electric_Power_Transmission_Lines/FeatureServer/0/query?where=VOLTAGE%3E%3D230&geometry=-77.75,38.85,-77.30,39.15&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&f=json
+  access: arcgis_rest
+  auth: none
+  cors: 'yes'
+  format_notes: Same schema as the Esri archive plus GlobalID. Only 52,244 of the roughly 94,600 lines, so treat it as a partial fallback. Same organisation also exposes Planned_transmission_line_ (2023).
+  geography: United States (partial)
+  refresh_cadence: frozen (item modified 2023-09-05)
+  lead_time_signal: Fallback base layer only.
+  license_terms: Public domain.
+  verified: true
+  verified_note: 'HTTP 200, Access-Control-Allow-Origin: *, count 52,244; Virginia bbox query returned features. Retail_Service_Territories in the same organisation now answers ''Invalid URL''.'
+  sample:
+    ID: '141556'
+    OWNER: VIRGINIA ELECTRIC & POWER CO
+    VOLTAGE: 230
+    SUB_1: BRAMBLETON
+    SUB_2: MOSBY
+    STATUS: IN SERVICE
+  tier: P2
+  trust: primary_gov
+- id: hifld_next_ogc_features
+  name: 'HIFLD Next: OGC API Features and STAC catalog over the rescued HIFLD Open layers'
+  publisher: Public Environmental Data Partners and Fulton Ring
+  category: power_grid
+  url: https://hifld.publicenvirodata.org
+  endpoint: https://hifld.publicenvirodata.org/features/collections/hifld~electric-retail-service-territories~electric-retail-service-territories/items?bbox=-77.56,39.02,-77.54,39.04&limit=5&f=json
+  access: api_json
+  auth: none
+  cors: 'no'
+  format_notes: 'OGC API Features (GeoJSON) with bbox and limit. Collections include hifld~electric-retail-service-territories, hifld~independent-systems-operators, hifld~control-areas, hifld~electric-planning-areas, hifld~transmission-lines-1 (1,039 collections in total). Territory fields: NAME, STATE, TYPE, CNTRL_AREA, PLAN_AREA, HOLDING_CO, CUSTOMERS, SOURCEDATE, VAL_DATE. Catalog search: /api/collections/hifld/datasets?search=<term>. GeoParquet and Shapefile download links sit in each dataset''s metadata.'
+  geography: United States
+  refresh_cadence: frozen archive of the August 2025 HIFLD Open snapshot
+  lead_time_signal: Utility territory and ISO polygons for point-in-polygon tagging of a site (which utility, which balancing area).
+  license_terms: Underlying HIFLD data public domain; portal is a community project.
+  verified: true
+  verified_note: 'HTTP 200, 2,458,128 bytes, numberMatched 2 for a point in Loudoun County. /api responses send Access-Control-Allow-Origin: *, /features responses sent none. Two follow-up /features requests one second apart returned HTTP 503, so pace requests.'
+  sample:
+    NAME: NORTHERN VIRGINIA ELEC COOP
+    STATE: VA
+    TYPE: COOPERATIVE
+    CNTRL_AREA: PJM
+    HOLDING_CO: NORTHERN VIRGINIA ELEC COOP
+    CUSTOMERS: 178903
+    SOURCEDATE: '2023-08-01'
+  tier: P1
+  trust: open_community
+  saved_sample: data/raw/power_grid/hifld_next_ogc_features/retail_service_territories_loudoun_point.geojson
+- id: source_coop_hifld_archive
+  name: HIFLD Open archive as Parquet on Source Cooperative (SeerAI)
+  publisher: SeerAI on Source Cooperative (AWS Open Data)
+  category: power_grid
+  url: https://source.coop/seerai/hifld
+  endpoint: https://data.source.coop/seerai/hifld/hifld-dataset-inventory.csv
+  access: csv
+  auth: none
+  cors: 'yes'
+  format_notes: 'Inventory CSV: dataset_name, description, tilejson_url, parent_folder, parquet_url. Layer folders include transmission-lines (single 43,924,569-byte zstd Parquet), electric-retail-service-territories, control-areas, electric-planning-areas, electric-holding-company-areas, independent-systems-operators, nerc-regions, power-plants. S3-style listing: https://data.source.coop/seerai/?list-type=2&prefix=hifld/<folder>/.'
+  geography: United States
+  refresh_cadence: frozen archive (product created 2025-11-17)
+  lead_time_signal: Bulk territory, ISO and line geometry for offline joins with DuckDB or GeoPandas.
+  license_terms: CC BY 4.0 per the product page; underlying HIFLD data public domain.
+  verified: true
+  verified_note: 'HTTP 200, text/csv, 358,668 bytes, Access-Control-Allow-Origin: *. Bucket listing returned 302 top-level layer folders. No electric substations layer exists in the archive (HIFLD moved substations to its secure tier before the shutdown).'
+  sample:
+    dataset_name: Electric Retail Service Territories - Retail_Service_Territories
+    parent_folder: electric-retail-service-territories
+  tier: P1
+  trust: open_community
+  saved_sample: data/raw/power_grid/source_coop_hifld_archive/hifld-dataset-inventory.csv
+- id: datarescue_datalumos_hifld
+  name: HIFLD Open snapshot at Data Rescue Project and DataLumos (ICPSR)
+  publisher: Data Rescue Project; ICPSR DataLumos
+  category: power_grid
+  url: https://portal.datarescueproject.org/datasets/hifld-open-bulk-datasets/
+  endpoint: null
+  access: html
+  auth: login
+  cors: unknown
+  format_notes: Per-layer Shapefile and GeoJSON downloads on DataLumos (free ICPSR account for files), plus a bulk torrent and a Globus endpoint for the full set (about 170 GB).
+  geography: United States
+  refresh_cadence: frozen archive (archived 2025-08-26)
+  lead_time_signal: Provenance copy of record for the rescued layers; not convenient for a pipeline.
+  license_terms: Underlying HIFLD data public domain.
+  verified: false
+  verified_note: Data Rescue Project portal page returned HTTP 200 (8,903 bytes) and names the archive date; datalumos.org returned HTTP 403 with a Cloudflare 'Just a moment' challenge to curl.
+  sample: null
+  tier: P2
+  trust: open_community
+- id: osm_overpass_power
+  name: OpenStreetMap power infrastructure via Overpass API (substations, lines, construction tags)
+  publisher: OpenStreetMap contributors (Overpass API run by FOSSGIS)
+  category: power_grid
+  url: https://wiki.openstreetmap.org/wiki/Overpass_API
+  endpoint: https://overpass-api.de/api/interpreter?data=[out:json][timeout:60];(nwr["power"="substation"](38.85,-77.75,39.15,-77.30););out center tags;
+  access: api_json
+  auth: none
+  cors: 'yes'
+  format_notes: 'elements[]: type, id, center{lat,lon}, tags{name, operator, voltage, substation (transmission or distribution), ref, start_date}. Bbox order is south,west,north,east. Also query power=line and power=cable, and keys construction:power, proposed:power or landuse=construction on power=substation for new builds.'
+  geography: Global; tested for Virginia and Texas
+  refresh_cadence: minutely (timestamp_osm_base 2026-12-08T22:27:51Z)
+  lead_time_signal: The only live national substation layer since HIFLD substations went secure. Newly mapped substations and construction-tagged sites next to data center parcels are a visible build signal.
+  license_terms: ODbL 1.0; attribution and share-alike. Overpass usage policy asks for under 10,000 queries a day; robots.txt disallows /api/ for crawlers, which is aimed at search bots, not API clients.
+  verified: true
+  verified_note: 'HTTP 200, Access-Control-Allow-Origin: *. Loudoun County VA bbox: 114 substations (87 named; 26 tagged operator Dominion Energy). South Dallas-Fort Worth TX bbox: 488 substations, 1 tagged landuse=construction. A request with a browser User-Agent but no Accept or Origin header got HTTP 406; adding ''Accept: */*'' fixed it.'
+  sample:
+    type: way
+    id: 45842781
+    center:
+      lat: 38.9639315
+      lon: -77.5490405
+    tags:
+      name: Brambleton Substation
+      operator: Dominion Energy
+      substation: transmission
+      voltage: 500000;230000;34500;13200
+  tier: P0
+  trust: open_community
+  saved_sample: data/raw/power_grid/osm_overpass_power/substations_loudoun_va_bbox.json
+- id: ca_cec_gis_substations_lines
+  name: 'California Energy Commission GIS: substations and transmission lines'
+  publisher: California Energy Commission
+  category: power_grid
+  url: https://cecgis-caenergy.opendata.arcgis.com/
+  endpoint: https://services3.arcgis.com/bWPjFyq029ChCGur/arcgis/rest/services/Substation/FeatureServer/0/query?where=1%3D1&returnCountOnly=true&f=json
+  access: arcgis_rest
+  auth: login
+  cors: 'yes'
+  format_notes: State-maintained substation points and transmission polylines.
+  geography: California
+  refresh_cadence: unknown
+  lead_time_signal: None until a public endpoint is confirmed.
+  license_terms: State of California open data terms where public.
+  verified: false
+  verified_note: Substation layer answers 'Token Required' (code 499). The Transmission_Line service name found in ArcGIS Online search answers 'Invalid URL', so the current public service name needs to be looked up on the CEC hub.
+  sample:
+    error:
+      code: 499
+      message: Token Required
+  tier: P2
+  trust: primary_gov
+- id: pec_data_center_transmission_proposals
+  name: 'Piedmont Environmental Council map layers: transmission proposals to serve data center load growth'
+  publisher: Piedmont Environmental Council (advocacy NGO)
+  category: power_grid
+  url: https://www.pecva.org/
+  endpoint: https://services3.arcgis.com/mTaShYKffyWc5uRb/arcgis/rest/services/Initial_Transmission_Line_Proposals_to_Serve_Data_Center_Load_Growth_2_WFL1/FeatureServer/0/query?where=1%3D1&outFields=*&f=json
+  access: arcgis_rest
+  auth: none
+  cors: 'yes'
+  format_notes: 'Layers: 0 Proposed New and Upgraded Substations, 1 Proposed New and Upgraded Transmission Lines, 2 Electric Transmission Lines, 3 Substations. Layer 0 fields: NAME, CITY, STATE, ZIP, TYPE, LATITUDE, LONGITUDE, NAICS_DESC, LINES, MAX_VOLT, MIN_VOLT, Proposal (PJM proposal ID).'
+  geography: Virginia, Maryland, West Virginia, Pennsylvania
+  refresh_cadence: static (item modified 2024-03-04; appears to be built from PJM's 2022 Window 3 proposals, not confirmed)
+  lead_time_signal: Geocoded version of the PJM proposals that were justified by Northern Virginia data center load; historical context, not current.
+  license_terms: No license stated; advocacy source, so treat as secondary.
+  verified: true
+  verified_note: 'HTTP 200, Access-Control-Allow-Origin: *; 5 layers listed; layer 0 returned features.'
+  sample:
+    NAME: CARROL
+    CITY: UNION BRIDGE
+    STATE: MD
+    TYPE: SUBSTATION
+    LATITUDE: 39.5656
+    LONGITUDE: -77.1823
+    NAICS_DESC: Upgrade 230 kV
+    MAX_VOLT: 230
+    Proposal: FE 837
+  tier: P2
+  trust: open_community
+  saved_sample: data/raw/power_grid/pec_dc_transmission_proposals/proposed_substations_sample.json
+- id: ga_psc_docket_api
+  name: Georgia PSC docket filings JSON service
+  publisher: Georgia Public Service Commission
+  category: power_grid
+  url: https://psc.ga.gov/search/facts-docket/?docketId=55378
+  endpoint: https://psc.ga.gov/search/service-facts-docket/?docketId=55378&sortDirection=desc&sortColumn=documentId&searchText=&pageSize=5&pageNumber=1
+  access: api_json
+  auth: none
+  cors: 'no'
+  format_notes: 'JSON: resultsCount, resultsItems[] with documentId, description, filedDate, receivedDate, companyDetailsVm[].companyName, hasAttachment. Document page: /search/facts-document/?documentId=<id>, which links the file at services.psc.ga.gov/api/v1/External/Public/Get/Document/DownloadFile/<documentId>/<fileId>. searchText filters within a docket.'
+  geography: Georgia
+  refresh_cadence: daily
+  lead_time_signal: Georgia Power IRP, large-load reports, certification of new gas units and special contracts, all keyed to data center load.
+  license_terms: Georgia public records.
+  verified: true
+  verified_note: 'HTTP 200 with headers ''X-Requested-With: XMLHttpRequest'' and ''Accept: application/json'' (a bare request returned an empty body). Docket 55378: resultsCount 242. No CORS header; psc.ga.gov has no robots.txt (404).'
+  sample:
+    documentId: 229481
+    description: DKT 55378 Large Load Economic Development Report for Q3 2026
+    filedDate: '2026-11-16T00:00:00'
+    companyName: Georgia Power Company
+    hasAttachment: true
+  tier: P0
+  trust: primary_gov
+  saved_sample: data/raw/power_grid/ga_psc_docket_api/docket_55378_filings_page1.json
+- id: ferc_elibrary_search_api
+  name: FERC eLibrary search backend (keyless JSON)
+  publisher: Federal Energy Regulatory Commission
+  category: power_grid
+  url: https://elibrary.ferc.gov/eLibrary/search
+  endpoint: https://elibrary.ferc.gov/eLibraryWebAPI/api/Search/AdvancedSearch
+  access: api_json
+  auth: none
+  cors: 'yes'
+  format_notes: 'POST JSON body: searchText, searchFullText, searchDescription, dateSearches[{dateType: filed_date, startDate, endDate}], docketSearches[{docketNumber, subDocketNumbers}], resultsPerPage, curPage, allDates, plus empty arrays for affiliations, categories, libraries, classTypes. Response: totalHits, searchHits[] with acesssionNumber (sic), description, category, filedDate, docketNumbers, classTypes, affiliations, transmittals[] (fileId, fileName, fileType).'
+  geography: United States (FERC-jurisdictional utilities and RTOs)
+  refresh_cadence: daily
+  lead_time_signal: Co-location and large-load tariff filings, interconnection agreements naming a load customer, and comments in the large load interconnection rulemaking (RM26-4).
+  license_terms: Public domain. Undocumented backend of the public search page, so the contract can change; elibrary.ferc.gov has no robots.txt (404).
+  verified: true
+  verified_note: 'HTTP 200. Docket RM26-4 filed since 2026-09-01: totalHits 9, newest 12/02/2026. Full-text query for ''data center'' and ''co-located load'' since 2026-11-01 returned 12,951 bytes of hits. The response echoes the request Origin in Access-Control-Allow-Origin; the CORS preflight for a JSON POST was not tested.'
+  sample:
+    acesssionNumber: 20261202-5031
+    filedDate: 12/02/2026
+    category: Submittal
+    docketNumbers:
+      - RM26-4-000
+    description: Comments of Persistence Analytics Group LLC on the behind-the-meter generation, capital exposure, infrastructu...
+  tier: P0
+  trust: primary_gov
+  saved_sample: data/raw/power_grid/ferc_elibrary_search_api/docket_RM26-4_sample.json
+- id: federal_register_api
+  name: Federal Register API (FERC and DOE notices)
+  publisher: Office of the Federal Register / GPO
+  category: power_grid
+  url: https://www.federalregister.gov/developers/documentation/api/v1
+  endpoint: https://www.federalregister.gov/api/v1/documents.json?conditions[term]=%22large+load%22+interconnection&conditions[agencies][]=federal-energy-regulatory-commission&order=newest&per_page=3
+  access: api_json
+  auth: none
+  cors: 'yes'
+  format_notes: 'JSON: count, results[] with document_number, publication_date, type, title, abstract, html_url, pdf_url, agencies. Filters: conditions[term], conditions[agencies][], conditions[type][], publication date ranges.'
+  geography: United States
+  refresh_cadence: daily (business days)
+  lead_time_signal: FERC Combined Notices of Filings list new interconnection and service agreements by docket; DOE and FERC rulemakings on large loads.
+  license_terms: Public domain; no key.
+  verified: true
+  verified_note: 'HTTP 200, Access-Control-Allow-Origin: *, count 15 for the query; newest 2026-11-23.'
+  sample:
+    document_number: 2026-23765
+    publication_date: '2026-11-23'
+    type: Notice
+    title: 'Combined Notice of Filings #1'
+  tier: P1
+  trust: primary_gov
+  saved_sample: data/raw/power_grid/federal_register_api/ferc_large_load_sample.json
+- id: puct_interchange
+  name: Texas PUCT Interchange filing search
+  publisher: Public Utility Commission of Texas
+  category: power_grid
+  url: https://interchange.puc.texas.gov/
+  endpoint: https://interchange.puc.texas.gov/search/filings/?UtilityType=A&ControlNumber=58481&ItemMatch=Equal&DocumentType=ALL&SortOrder=Ascending
+  access: html
+  auth: none
+  cors: 'no'
+  format_notes: 'Server-rendered HTML table per control number: Item, File Stamp, Party, Item Type, Filing Description; document links /search/documents/?controlNumber=<n>&itemNumber=<i>. Search is by control number, date, party or utility, not free-text keyword across dockets.'
+  geography: Texas
+  refresh_cadence: daily
+  lead_time_signal: SB 6 large load rulemakings (58481 interconnection standards), CCN applications for new 345 kV lines and substations, and ERCOT's Batch Zero reports to the Commission.
+  license_terms: Texas public records.
+  verified: false
+  verified_note: 'Live host returned HTTP 403 (Cloudflare ''Attention Required'') to curl and WebFetch from this network, including for robots.txt. Structure confirmed from an Internet Archive snapshot dated 2026-04-19: case style ''RULEMAKING TO IMPLEMENT LARGE LOAD INTERCONNECTION STANDARDS UNDER PURA 37.0561'', 202 filings at that date.'
+  sample:
+    Item: '2'
+    File Stamp: 9/12/2025
+    Party: PUC RULES & PROJECTS
+    Item Type: PRJ
+    Filing Description: Staff Memo and Questions for Comment w/Oct. 10 Comment Deadline
+  tier: P1
+  trust: primary_gov
+- id: va_scc_docket_search
+  name: Virginia State Corporation Commission docket search
+  publisher: Virginia SCC
+  category: power_grid
+  url: https://www.scc.virginia.gov/docketsearch
+  endpoint: null
+  access: html
+  auth: none
+  cors: unknown
+  format_notes: Case search by case number (PUR-YYYY-NNNNN), company or keyword; case pages list filed documents as PDFs. Holds Dominion CPCN applications for new 230 kV and 500 kV lines and substations, the Dominion IRP and the GS-5 large-load rate class case.
+  geography: Virginia
+  refresh_cadence: daily
+  lead_time_signal: A CPCN application for a line or substation 'to serve a data center customer' names the site area and in-service date 2 to 3 years ahead.
+  license_terms: Virginia public records.
+  verified: false
+  verified_note: HTTP 403 to curl and WebFetch from this network. Not verified; test from a US host before wiring.
+  sample: null
+  tier: P1
+  trust: primary_gov
+- id: oh_puco_dis_opsb
+  name: Ohio PUCO Docketing Information System and Ohio Power Siting Board cases
+  publisher: Public Utilities Commission of Ohio / Ohio Power Siting Board
+  category: power_grid
+  url: https://opsb.ohio.gov/cases
+  endpoint: https://dis.puc.state.oh.us/CaseRecord.aspx?CaseNo=24-0508-EL-ATA
+  access: html
+  auth: none
+  cors: unknown
+  format_notes: DIS case record pages by case number, and lists by industry and purpose code (for example CasesByIndustryPurposeStatus.aspx?indcode=EL&purpcode=BTA for electric transmission amendments). OPSB letters of notification and certificates cover new substations and 138 kV and 345 kV lines.
+  geography: Ohio
+  refresh_cadence: daily
+  lead_time_signal: OPSB letters of notification for substations serving central Ohio data center campuses; AEP Ohio data center tariff case 24-0508-EL-ATA.
+  license_terms: Ohio public records.
+  verified: false
+  verified_note: opsb.ohio.gov/cases returned HTTP 200 (699,328 bytes) and links to 56 electric transmission amendment cases on DIS, but dis.puc.state.oh.us answered every request with a 'Request Rejected' WAF page from this network.
+  sample:
+    link_text: Electric transmission amendments
+    href: https://dis.puc.state.oh.us/CasesByIndustryPurposeStatus.aspx?indcode=EL&purpcode=BTA&count=(56 cases)
+  tier: P1
+  trust: primary_gov
+- id: az_acc_edocket
+  name: Arizona Corporation Commission eDocket
+  publisher: Arizona Corporation Commission
+  category: power_grid
+  url: https://edocket.azcc.gov/search/docket-search
+  endpoint: null
+  access: html
+  auth: none
+  cors: unknown
+  format_notes: Docket search by number, company or keyword; line siting cases (L-00000...) cover APS and SRP 230 kV projects for Phoenix-area data centers.
+  geography: Arizona
+  refresh_cadence: daily
+  lead_time_signal: Certificates of Environmental Compatibility for new lines and substations serving data center corridors (Goodyear, Mesa, Buckeye).
+  license_terms: Arizona public records.
+  verified: false
+  verified_note: edocket.azcc.gov refused the TCP connection from this network (curl error 7; WebFetch ECONNREFUSED). Not verified.
+  sample: null
+  tier: P2
+  trust: primary_gov
+- id: in_iurc_portal
+  name: Indiana Utility Regulatory Commission online services portal
+  publisher: Indiana Utility Regulatory Commission
+  category: power_grid
+  url: https://iurc.portal.in.gov/
+  endpoint: null
+  access: html
+  auth: none
+  cors: unknown
+  format_notes: Cause-number search in a Dynamics portal; holds I&M and NIPSCO large-load tariff and generation CPCN cases.
+  geography: Indiana
+  refresh_cadence: daily
+  lead_time_signal: Large-load tariff settlements and gas CPCNs tied to named hyperscale campuses in northern Indiana.
+  license_terms: Indiana public records.
+  verified: false
+  verified_note: HTTP 403 (Cloudflare 'Attention Required') from this network. Not verified.
+  sample: null
+  tier: P2
+  trust: primary_gov
+- id: epa_echo_air_facilities
+  name: EPA ECHO Air Facility Search web services (ICIS-Air sources by NAICS)
+  publisher: US Environmental Protection Agency
+  category: power_grid
+  url: https://echo.epa.gov/tools/web-services/facility-search-air
+  endpoint: https://echodata.epa.gov/echo/air_rest_services.get_facilities?output=JSON&p_ncs=518210&p_st=VA
+  access: api_json
+  auth: none
+  cors: 'yes'
+  format_notes: 'Two steps: get_facilities returns Results.QueryRows and Results.QueryID; then air_rest_services.get_qid?output=JSON&qid=<QueryID>&pageno=1 returns Results.Facilities[] with AIRName, AIRStreet, AIRCity, AIRState, AIRCounty, FacLat, FacLong, AIRNAICS, AIRStatus, AIRClassification (Major, Synthetic Minor, Minor), AIRPrograms, SourceID, RegistryID.'
+  geography: United States
+  refresh_cadence: weekly ECHO refresh
+  lead_time_signal: State air permits for backup diesel fleets and on-site gas turbines register a data center as an air source under NAICS 518210, with street address and coordinates, before it operates.
+  license_terms: 'Public domain. echodata.epa.gov/robots.txt is ''Disallow: *'' for crawlers even though EPA documents these web services for programmatic use; keep volume low.'
+  verified: true
+  verified_note: HTTP 200; Virginia NAICS 518210 query returned QueryRows 138 and QueryID 510; get_qid returned facility rows. Response echoes the Origin in Access-Control-Allow-Origin.
+  sample:
+    AIRName: 11751 MEADOWVILLE OWNER LLC C/O GFH CAPITAL LTD
+    AIRStreet: 11751 MEADOWVILLE LN
+    AIRCity: CHESTER
+    AIRCounty: Chesterfield
+    FacLat: '37.36191'
+    FacLong: '-77.33308'
+    AIRNAICS: '518210'
+    AIRStatus: Operating
+    AIRClassification: Minor Emissions
+    AIRPrograms: GACTM, NSPS, SIP
+    SourceID: VA0000005104100495
+  tier: P0
+  trust: primary_gov
+  saved_sample: data/raw/power_grid/epa_echo_air/get_qid_VA_naics518210_page1.json
+- id: va_deq_data_center_air_permits
+  name: Virginia DEQ issued air permits for data centers
+  publisher: Virginia Department of Environmental Quality
+  category: power_grid
+  url: https://www.deq.virginia.gov/permits/air/issued-air-permits-for-data-centers
+  endpoint: null
+  access: html
+  auth: none
+  cors: unknown
+  format_notes: Page listing air permits issued to data centers (facility, locality, permit PDF with generator counts and MW).
+  geography: Virginia
+  refresh_cadence: unknown
+  lead_time_signal: Generator counts in a permit size the campus (MW of backup roughly equals critical load) months before energization.
+  license_terms: Virginia public records.
+  verified: false
+  verified_note: HTTP 403 from this network; URL not confirmed. Use EPA ECHO for the same facilities until tested from a US host.
+  sample: null
+  tier: P1
+  trust: primary_gov
+- id: tx_tceq_air_permits
+  name: Texas TCEQ air permit search (NSR and standard permits for turbines and engines)
+  publisher: Texas Commission on Environmental Quality
+  category: power_grid
+  url: https://www.tceq.texas.gov/permitting/air
+  endpoint: https://www2.tceq.texas.gov/airperm/index.cfm
+  access: html
+  auth: none
+  cors: unknown
+  format_notes: Form-driven permit search by county, regulated entity or permit number; standard permits for electric generating units and NSR permits for large on-site gas plants.
+  geography: Texas
+  refresh_cadence: daily
+  lead_time_signal: Air permits for behind-the-meter gas plants at Texas data center campuses (Abilene, Amarillo, Permian sites) appear before ERCOT filings.
+  license_terms: Texas public records.
+  verified: false
+  verified_note: www2.tceq.texas.gov returned HTTP 522 (origin timed out) and a guessed www.tceq.texas.gov path returned 404. Not verified.
+  sample: null
+  tier: P1
+  trust: primary_gov
+- id: ercot_rpg_tpit
+  name: ERCOT Regional Planning Group project submittals and Transmission Project Information Tracking (TPIT)
+  publisher: ERCOT
+  category: power_grid
+  url: https://www.ercot.com/committees/rpg
+  endpoint: null
+  access: xlsx
+  auth: none
+  cors: 'no'
+  format_notes: RPG project submissions (PDF) from Oncor, CenterPoint, AEP Texas and LCRA describing new 345 kV and 138 kV facilities and the load they serve; TPIT workbook tracks every planned transmission project with county, voltage, in-service date and status. The Regional Transmission Plan data product is listed as EMIL id PG7-048-M.
+  geography: ERCOT region (Texas)
+  refresh_cadence: RPG monthly; TPIT three times a year
+  lead_time_signal: RPG submittals justify new substations and lines by naming the large-load requests behind them, by county and MW.
+  license_terms: ERCOT website terms of use.
+  verified: false
+  verified_note: Live host HTTP 403 from this network. The planning page was read from an Internet Archive snapshot dated 2026-11-03 (17,405 bytes), which lists the Regional Transmission Plan data product and constraint reports; the RPG and TPIT file URLs were not confirmed.
+  sample:
+    link_text: Regional Transmission Plan
+    href: /mp/data-products/data-product-details?id=pg7-048-m
+  tier: P1
+  trust: iso_rto
+- id: ercot_public_api
+  name: ERCOT Public API (public-reports)
+  publisher: ERCOT
+  category: power_grid
+  url: https://apiexplorer.ercot.com/
+  endpoint: https://api.ercot.com/api/public-reports
+  access: api_json
+  auth: free_key
+  cors: unknown
+  format_notes: REST access to EMIL public reports with an Ocp-Apim-Subscription-Key plus an ID token from a free ERCOT account. Covers market and operational reports; no large-load queue product is known.
+  geography: ERCOT region (Texas)
+  refresh_cadence: varies by report
+  lead_time_signal: Load-zone and weather-zone demand history for trend checks only.
+  license_terms: ERCOT API terms of use.
+  verified: false
+  verified_note: 'HTTP 403 (Incapsula) from this network; the 403 carried access-control-allow-origin: *.'
+  sample: null
+  tier: P2
+  trust: iso_rto
+- id: miso_mtep_report
+  name: MISO Transmission Expansion Plan (MTEP26) report package
+  publisher: Midcontinent ISO
+  category: power_grid
+  url: https://www.misoenergy.org/planning/transmission-planning/mtep/
+  endpoint: https://cdn.misoenergy.org/MTEP26%20Report784746.zip?v=20261207150225
+  access: xlsx
+  auth: none
+  cors: unknown
+  format_notes: ZIP of the MTEP report and appendices; Appendix A lists approved projects with transmission owner, state, description, cost, in-service date and project type (including load-growth driven 'Other' projects).
+  geography: MISO footprint
+  refresh_cadence: annual (Board approval in December; file dated 2026-12-07)
+  lead_time_signal: Load-driven transmission projects by utility and state, including expedited project reviews requested for large loads.
+  license_terms: MISO website terms of use.
+  verified: false
+  verified_note: MTEP page returned HTTP 200 (142,788 bytes) and links the ZIP; a HEAD request on the ZIP returned 200, 73,270,937 bytes, Last-Modified 2026-12-07. Not downloaded because it exceeds the 20 MB sample limit.
+  sample:
+    link_text: MTEP26 Report ZIP
+    content_length: 73270937
+  tier: P2
+  trust: iso_rto
+- id: aep_transmission_project_pages
+  name: AEP Transmission project pages (Ohio, Indiana and other states)
+  publisher: American Electric Power
+  category: power_grid
+  url: https://www.aeptransmission.com/ohio/
+  endpoint: https://www.aeptransmission.com/ohio/
+  access: html
+  auth: none
+  cors: 'no'
+  format_notes: State index page listing each active project as a link to a sub-page with description, map, schedule and fact sheet PDF.
+  geography: AEP states (OH, IN, MI, WV, VA, KY, TN, OK, TX)
+  refresh_cadence: ad hoc as projects launch
+  lead_time_signal: New station and line names in central Ohio (New Albany, Hilliard, Marysville area) track data center campuses before OPSB filings are noticed.
+  license_terms: AEP website terms.
+  verified: true
+  verified_note: HTTP 200, 52,985 bytes; Ohio page lists 20 or more named projects.
+  sample:
+    link_text: Marysville Station 765-kV Substation Expansion Project
+    href: marysvillesubstation/
+  tier: P1
+  trust: utility
+- id: srp_improvement_projects
+  name: SRP grid management and improvement project pages
+  publisher: Salt River Project
+  category: power_grid
+  url: https://www.srpnet.com/grid-water-management/grid-management/improvement-projects
+  endpoint: https://www.srpnet.com/grid-water-management/grid-management/improvement-projects
+  access: html
+  auth: none
+  cors: 'no'
+  format_notes: Index of project sub-pages (230 kV lines, substations, generation) with description, map and schedule.
+  geography: Phoenix metro and central Arizona
+  refresh_cadence: ad hoc
+  lead_time_signal: Customer-driven projects with code names (High-Tech Interconnect Project, Project Huckleberry, Project Red Hawk) are substations and lines for specific data center or chip campuses.
+  license_terms: SRP website terms.
+  verified: true
+  verified_note: HTTP 200, 954,416 bytes; 16 or more project links parsed.
+  sample:
+    link_text: Learn more
+    href: /grid-water-management/grid-management/improvement-projects/high-tech-interconnect-project
+  tier: P1
+  trust: utility
+- id: aps_power_line_siting
+  name: APS power line siting projects
+  publisher: Arizona Public Service
+  category: power_grid
+  url: https://www.aps.com/en/About/Construction-and-Power-Line-Siting/Power-Line-Siting
+  endpoint: https://www.aps.com/en/About/Construction-and-Power-Line-Siting/Power-Line-Siting/Power-Line-Siting-Projects
+  access: html
+  auth: none
+  cors: 'yes'
+  format_notes: Landing page plus a Power-Line-Siting-Projects page listing active siting projects, each with maps and Certificate of Environmental Compatibility status; also a Strategic Transmission Expansion page.
+  geography: Arizona (APS territory)
+  refresh_cadence: ad hoc
+  lead_time_signal: New 230 kV lines and substations in the West Valley data center corridor, at the public-outreach stage before ACC filings.
+  license_terms: APS website terms.
+  verified: true
+  verified_note: 'Landing page HTTP 200, 132,896 bytes, Access-Control-Allow-Origin: *; link to the projects list parsed from it. The projects list page itself was not fetched.'
+  sample:
+    link_text: Power Line Siting Projects
+    href: https://www.aps.com/en/About/Construction-and-Power-Line-Siting/Power-Line-Siting/Power-Line-Siting-Projects
+  tier: P2
+  trust: utility
+- id: dominion_energy_project_and_irp_pages
+  name: Dominion Energy electric transmission project pages and IRP
+  publisher: Dominion Energy
+  category: power_grid
+  url: https://www.dominionenergy.com/about/delivering-energy/electric-projects
+  endpoint: null
+  access: html
+  auth: none
+  cors: unknown
+  format_notes: Per-project pages for new 230 kV and 500 kV lines and substations in Northern Virginia with route maps and SCC case numbers; IRP PDFs with the data center load forecast.
+  geography: Virginia, North Carolina
+  refresh_cadence: ad hoc
+  lead_time_signal: Project pages name the substation and corridor for data center delivery points ahead of construction.
+  license_terms: Dominion website terms.
+  verified: false
+  verified_note: HTTP 403 from this network; URL unconfirmed. Dominion's needs are fully covered by the PJM M-3 workbook and TEAC decks, which were verified.
+  sample: null
+  tier: P2
+  trust: utility
+- id: duke_entergy_utility_pages
+  name: Duke Energy and Entergy IRP and large-load pages
+  publisher: Duke Energy; Entergy
+  category: power_grid
+  url: https://www.duke-energy.com/our-company/about-us/irp-carolinas
+  endpoint: null
+  access: html
+  auth: none
+  cors: unknown
+  format_notes: IRP documents with economic-development load additions (Duke Carolinas), and Entergy Louisiana and Mississippi filings for hyperscale campuses.
+  geography: NC, SC, FL, IN, LA, MS, AR, TX
+  refresh_cadence: annual to ad hoc
+  lead_time_signal: Stated GW of late-stage large-load prospects by state.
+  license_terms: Utility website terms.
+  verified: false
+  verified_note: duke-energy.com and entergy.com both returned HTTP 403 from this network. Use the SEC EDGAR entry for the same disclosures.
+  sample: null
+  tier: P2
+  trust: utility
+- id: pnnl_im3_data_center_datasets
+  name: PNNL IM3 data center datasets on MSD-LIVE (atlas, projected locations, grid stress)
+  publisher: Pacific Northwest National Laboratory (IM3 project, US DOE)
+  category: power_grid
+  url: https://data.msdlive.org/records/qxpk8-yae09
+  endpoint: https://data.msdlive.org/api/records?q=data%20center%20atlas&size=5
+  access: api_json
+  auth: none
+  cors: 'no'
+  format_notes: 'InvenioRDM API: hits.total, hits.hits[] with id, metadata.title, publication_date, description, links.files. Records: qxpk8-yae09 IM3 Open Source Data Center Atlas (existing facilities from OSM with area, county, state), r0cga-34g05 IM3 Projected US Data Center Locations, jcsdw-gpt30 Data Center Driven Grid Stress Dataset for the Western Interconnection.'
+  geography: United States
+  refresh_cadence: irregular (atlas record published 2026-11-02)
+  lead_time_signal: Modelled future siting and an open baseline of existing facilities; context for scoring, not a project-level early signal.
+  license_terms: Open data from a DOE lab; license not stated in the API record.
+  verified: true
+  verified_note: HTTP 200, 106,753 bytes, hits.total 166. The atlas record's file list returned only a placeholder (dummy.txt, 12 bytes), so the data files are hosted elsewhere and their download URL was not confirmed.
+  sample:
+    id: qxpk8-yae09
+    title: IM3 Open Source Data Center Atlas
+    publication_date: '2026-11-02'
+  tier: P2
+  trust: national_lab
+- id: lbnl_data_center_energy_report
+  name: LBNL 2024 United States Data Center Energy Usage Report
+  publisher: Lawrence Berkeley National Laboratory (for US DOE)
+  category: power_grid
+  url: https://eta-publications.lbl.gov/publications/2024-lbnl-data-center-energy-usage-report
+  endpoint: null
+  access: pdf
+  auth: none
+  cors: 'no'
+  format_notes: National totals and scenarios (TWh, share of US load, server and cooling breakdown). No site-level or state-level table.
+  geography: United States (national)
+  refresh_cadence: irregular (2016, 2024)
+  lead_time_signal: Sizing context only.
+  license_terms: DOE-funded report; free to cite.
+  verified: false
+  verified_note: Publication page returned HTTP 200 (20,745 bytes) with the expected title; no direct PDF or data link was found in the page HTML, so the file URL is unconfirmed.
+  sample: null
+  tier: P2
+  trust: national_lab
+- id: nerc_reliability_assessments
+  name: NERC Long-Term Reliability Assessment and large-load materials
+  publisher: North American Electric Reliability Corporation
+  category: power_grid
+  url: https://www.nerc.com/our-work/assessments
+  endpoint: null
+  access: pdf
+  auth: none
+  cors: 'no'
+  format_notes: Annual LTRA PDF with ten-year demand growth by assessment area and commentary on data center load; Large Loads Task Force documents and the Computational Load (CLO-001) standard work.
+  geography: North America by assessment area
+  refresh_cadence: annual (December)
+  lead_time_signal: Regional scale of expected large-load growth; no sites.
+  license_terms: NERC website terms; free to cite.
+  verified: false
+  verified_note: Assessments page returned HTTP 200 (61,109 bytes) after a redirect from the old /pa/RAPA/ra/ path, but it is script-rendered and no PDF links were extractable with curl.
+  sample: null
+  tier: P2
+  trust: iso_rto
+- id: internet_archive_wayback
+  name: Internet Archive Wayback Machine (fallback mirror for ERCOT and PUCT documents)
+  publisher: Internet Archive
+  category: power_grid
+  url: https://web.archive.org/
+  endpoint: https://archive.org/wayback/available?url=ercot.com/files/docs/2026/11/30/11-Interconnection-and-Grid-Analysis-Update.pdf
+  access: api_json
+  auth: none
+  cors: 'yes'
+  format_notes: 'Availability API returns archived_snapshots.closest{timestamp, url, status}. Raw bytes: https://web.archive.org/web/<timestamp>id_/<original url> (send Accept-Encoding and decompress, HTML comes back gzip-encoded).'
+  geography: Any public URL
+  refresh_cadence: depends on crawl; recent ERCOT pages had snapshots 1 to 6 days old
+  lead_time_signal: Lets a pipeline hosted outside the US, or blocked by a WAF, still read public ERCOT and PUCT documents; also gives dated history of a page.
+  license_terms: Archive terms of use; original documents keep their own terms.
+  verified: true
+  verified_note: 'HTTP 200. Availability lookups succeeded for 7 of 8 ERCOT URLs tested; the PDF snapshot was 387,861 bytes with Access-Control-Allow-Origin: *. The CDX listing endpoint returned HTTP 503 ''Temporarily Offline'' three times today.'
+  sample:
+    url: ercot.com/files/docs/2026/11/30/11-Interconnection-and-Grid-Analysis-Update.pdf
+    timestamp: '20261205222055'
+    status: '200'
+  tier: P1
+  trust: open_community
+  saved_sample: data/raw/power_grid/ercot_large_load_board_updates/2026-11-30_11-Interconnection-and-Grid-Analysis-Update_wayback.pdf

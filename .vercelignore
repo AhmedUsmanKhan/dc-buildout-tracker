@@ -1,0 +1,7 @@
+data
+sources
+pipeline
+docs
+node_modules
+.github
+*.md

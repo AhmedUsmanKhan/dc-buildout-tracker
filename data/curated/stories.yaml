@@ -1,0 +1,58 @@
+# "We would have known earlier": three cases checked by hand on 2026-12-08.
+# Rules for this file:
+#   - both dates come from a document that anyone can open, and both links are given;
+#   - the later date is the EARLIEST coverage found by search, not the first article the pipeline holds;
+#   - the takeaway says what the record did not show, so no story claims more than it proves;
+#   - nothing is published here automatically. The pipeline only proposes candidates
+#     (data/store/lead_candidates.json); a person checks them. DEMO.md lists the candidates that failed.
+
+- title: "A 1,000 MW grid request, ten months before the town debated it"
+  site: "ny-cf28c0f5d007"
+  place: "East Fishkill, Dutchess County, New York"
+  early:
+    date: "2025-07-17"
+    label: "Donovan Drive Holdings LLC asks the New York grid operator to study a 1,000 MW load (queue position 1738)."
+    url: "https://www.nyiso.com/interconnections"
+    source: "NYISO interconnection queue"
+  public:
+    date: "2026-05-22"
+    label: "Earliest coverage found: residents rally against the proposal. Regional TV and radio followed on 25 and 26 June."
+    url: "https://www.foodandwaterwatch.org/2026/05/22/hudson-valley-residents-rally-against-massive-data-center-proposal-in-east-fishkill/"
+    source: "Food & Water Watch release"
+  lead_days: 309
+  takeaway: "The queue named the landholding company and the size 309 days before any coverage we could find. It did not name a designer or an operator. It is also a warning: the town adopted a three-year moratorium on 26 June 2026 and press reports say the request has since left the queue, so an early signal is a reason to call, not a forecast."
+  checked: "2026-12-08"
+
+- title: "The design firm on a Google campus, 171 days before Google announced it"
+  site: "tx-e49a83faa259"
+  place: "Haskell, Haskell County, Texas"
+  early:
+    date: "2025-05-27"
+    label: "Texas registration TABS2025019833: Data Center THM1A, 280,000 sq ft, estimated cost 350 million dollars, design firm HDR Engineering, owner Homebound Group LLC."
+    url: "https://www.tdlr.texas.gov/TABS/Search/Project/TABS2025019833"
+    source: "Texas TDLR project register"
+  public:
+    date: "2025-11-14"
+    label: "Google announces a 40 billion dollar Texas investment, including two data centers in Haskell County."
+    url: "https://blog.google/inside-google/company-announcements/google-american-innovation-texas/"
+    source: "Google announcement"
+  lead_days: 171
+  takeaway: "This is a who-is-designing-it story, not a secret-site story. Local television had already reported a proposed Google data center in the county on 4 March 2025. What the state register added was the part a simulation seller needs: the design firm, the floor area and the budget, 171 days before Google put its name on the project."
+  checked: "2026-12-08"
+
+- title: "Amazon's Floydada campus, 18 days before the trade press wrote it up"
+  site: "tx-97bac1484a2e"
+  place: "Floydada, Floyd County, Texas"
+  early:
+    date: "2026-07-20"
+    label: "Texas registration TABS2026025594: 'Confidential Data Center', 189,060 sq ft, estimated cost 300 million dollars, design firm Gensler, owner Amazon Data Services."
+    url: "https://www.tdlr.texas.gov/TABS/Search/Project/TABS2026025594"
+    source: "Texas TDLR project register"
+  public:
+    date: "2026-08-07"
+    label: "Trade press reports the campus, citing the same registrations."
+    url: "https://www.datacenterdynamics.com/en/news/amazon-files-to-develop-two-new-data-center-campuses-in-texas/"
+    source: "DatacenterDynamics"
+  lead_days: 18
+  takeaway: "The smallest lead and the most repeatable one. The article was written from the same public register this tool reads every day, so the gap is simply how long it took a reporter to look. The article date is taken from the publisher's own index page for Floydada."
+  checked: "2026-12-08"

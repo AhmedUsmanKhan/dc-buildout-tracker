@@ -1,0 +1,87 @@
+# Press records added by hand in a refresh session (2026-12-08).
+# Each one was found by search, its date was read from the page or its address, and the title is
+# written in our own words. They exist so that the sites behind the three checked stories show the
+# press that really came first, including where that press came BEFORE the public record.
+#
+# Matching: a record with coordinates joins the site at that point. A record without coordinates
+# joins the one site in the same county with the same owner and the same project name.
+
+# ---- East Fishkill, New York -------------------------------------------------------------------
+- native_id: "fww-east-fishkill-2026-05-22"
+  type: news
+  date: "2026-05-22"
+  title: "Residents rally against a proposed one-gigawatt data center in East Fishkill (advocacy group release)"
+  url: "https://www.foodandwaterwatch.org/2026/05/22/hudson-valley-residents-rally-against-massive-data-center-proposal-in-east-fishkill/"
+  state: NY
+  county: Dutchess
+  orgs:
+    - { name: "Donovan Drive Holdings LLC", role: developer }
+  facts:
+    site_name: "1 Gig Data Center East Fishkill, NY"
+    opposition: "organised community opposition"
+
+- native_id: "news12-east-fishkill-2026-06-25"
+  type: news
+  date: "2026-06-25"
+  title: "East Fishkill moves to a moratorium on large data centers after a developer's grid request comes to light (News 12)"
+  url: "https://longisland.news12.com/2026/06/25/east-fishkill-to-pass-moratorium-on-data-centers-as-developers-float-possibility-of-project-in-town/3LLFVbZfhK0r6jjmjA3uCP"
+  state: NY
+  county: Dutchess
+  orgs:
+    - { name: "Donovan Drive Holdings LLC", role: developer }
+  facts:
+    site_name: "1 Gig Data Center East Fishkill, NY"
+
+- native_id: "wamc-east-fishkill-2026-06-26"
+  type: news
+  date: "2026-06-26"
+  title: "East Fishkill adopts a three-year moratorium on data centers above 20 MW; the report dates the 1,000 MW grid request to July 2025 (WAMC)"
+  url: "https://www.wamc.org/2026-06-26/east-fishkill-passes-3-year-data-center-freeze"
+  state: NY
+  county: Dutchess
+  orgs:
+    - { name: "Donovan Drive Holdings LLC", role: developer }
+  facts:
+    site_name: "1 Gig Data Center East Fishkill, NY"
+
+# ---- Haskell County, Texas ---------------------------------------------------------------------
+- native_id: "ktab-haskell-2025-03-04"
+  type: news
+  date: "2025-03-04"
+  title: "Local television reports a proposed Google-owned data center in Haskell County with a county tax abatement (the article does not give the address)"
+  url: "https://www.yahoo.com/news/haskell-county-eyes-potential-future-015315157.html"
+  state: TX
+  county: Haskell
+  orgs:
+    - { name: "Homebound Group LLC", role: owner }
+  facts:
+    site_name: "Data Center THM1A"
+
+- native_id: "google-texas-2025-11-14"
+  type: press_release
+  date: "2025-11-14"
+  title: "Google announces a 40 billion dollar Texas investment through 2027, including two data centers in Haskell County"
+  url: "https://blog.google/inside-google/company-announcements/google-american-innovation-texas/"
+  state: TX
+  county: Haskell
+  orgs:
+    - { name: "Homebound Group LLC", role: owner }
+  facts:
+    site_name: "Data Center THM1A"
+
+# ---- Floydada, Texas ---------------------------------------------------------------------------
+- native_id: "dcd-floydada-2026-08-07"
+  type: news
+  date: "2026-08-07"
+  title: "Trade press reports Amazon's Floydada and Fort Stockton campuses, citing the same Texas registrations"
+  url: "https://www.datacenterdynamics.com/en/news/amazon-files-to-develop-two-new-data-center-campuses-in-texas/"
+  lat: 34.06414
+  lon: -101.18546
+  loc: address
+  city: Floydada
+  county: Floyd
+  state: TX
+  orgs:
+    - { name: "Amazon Data Services, Inc", role: owner }
+  facts:
+    site_name: "CONFIDENTIAL DATA CENTER"

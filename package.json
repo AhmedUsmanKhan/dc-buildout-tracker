@@ -1,0 +1,36 @@
+{
+  "name": "dc-buildout-tracker",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Signal: a live, map-first tracker of US data center projects built from free public records.",
+  "scripts": {
+    "dev": "vite --config app/vite.config.ts",
+    "build": "tsc -p app/tsconfig.json --noEmit && vite build --config app/vite.config.ts",
+    "refresh": "node pipeline/run.mjs",
+    "refresh:build": "node pipeline/run.mjs --build-only",
+    "serve": "node server.mjs",
+    "start": "npm run build && node server.mjs",
+    "satellite": "node pipeline/satellite.mjs --max=40",
+    "refresh:all": "node pipeline/run.mjs && node pipeline/satellite.mjs --max=40 && node pipeline/run.mjs --build-only",
+    "docs:sources": "node pipeline/docs.mjs"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1",
+    "fflate": "^0.8.4",
+    "maplibre-gl": "^6.21.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "read-excel-file": "^9.3.25",
+    "unpdf": "^3.0.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

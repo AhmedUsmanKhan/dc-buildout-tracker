@@ -1,0 +1,2093 @@
+# Source registry: environmental / air permits, federal facility registries, stormwater, water, tanks, aviation (FAA)
+# Researched and fetched on 2026-12-08. "verified: true" means the endpoint was fetched in that session and real records were seen.
+# "verified: false" means blocked, down, login-walled, only HEAD-checked, or a page that loaded but whose search was not exercised.
+# All requests: generic browser User-Agent, <= 1 request/second/host, no login, no personal data sent.
+# CORS was tested by sending "Origin: https://example.com" and reading access-control-allow-origin.
+# saved_sample paths are relative to the project root ("DC Buildout Tracker/").
+# "url" is the human-facing page (not always fetched, and several agency websites block scripts even where their
+# data service is open); "endpoint" is the exact machine URL that was tested. Every verified endpoint was re-fetched
+# as written at the end of the session and returned HTTP 200.
+# Privacy note: several permit feeds return applicant contact names, emails and phone numbers. Saved samples drop those
+# fields where practical; a production pipeline should select only project/company/location fields.
+
+# ============================== VIRGINIA ==============================
+
+- id: va_deq_air_sites_datacenter
+  name: "Virginia DEQ Air Sites (Daily) filtered on the Data Center Y/N flag"
+  publisher: "Virginia Department of Environmental Quality (DEQ)"
+  category: air_permit
+  url: "https://www.deq.virginia.gov/news-info/shortcuts/topics-of-interest/data-centers"
+  endpoint: "https://gisdata.deq.virginia.gov/arcgis/rest/services/public/EDMA/MapServer/294/query?where=PLA_DATA_CENTER_YN%3D%27Y%27&outFields=*&outSR=4326&f=geojson"
+  access: arcgis_rest
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    ArcGIS MapServer layer 294 'Air Sites (Daily)' in DEQ's public EDMA service. It is the layer behind DEQ's
+    'Data Centers - Web' map (ArcGIS Online item 7a6ee724684049ed86ce7b4a7675e55f). One GET returns every air-registered
+    data center as GeoJSON points (maxRecordCount 1000; 198 rows fit in one page). Key fields: PLA_REG_NUM (DEQ registration
+    number, joins to the GitHub generator dataset reg_no), PLA_NAME, FAC_L_ADDR_1, FAC_L_CITY, FAC_L_ZIP5,
+    PLA_NAC_CODE_PRIMARY (NAICS), PLA_ICIS_ID (joins to EPA ECHO/ICIS-Air), PCL_STATE_DESC (permit class),
+    AIR_OP_STATUS (Operating / Planned / Under Construction), PLA_DATA_CENTER_YN. No permit date or generator count
+    in this layer; diff daily snapshots to detect new registrations. Also supports returnCountOnly=true and f=json.
+  geography: "Virginia (statewide)"
+  refresh_cadence: "daily (layer name says Daily)"
+  lead_time_signal: >-
+    Air registration for backup generators is issued before generators are installed. Status 'Planned' or
+    'Under Construction' marks sites that are permitted but not yet operating; new registration numbers and placeholder
+    addresses ('TBD Old Potomac Church Road') appear well before any public announcement.
+  license_terms: "Public agency data; see DEQ GeoHub Terms of Use https://geohub-vadeq.hub.arcgis.com/pages/terms-of-use. No key."
+  verified: true
+  verified_note: >-
+    HTTP 200, 198 features with PLA_DATA_CENTER_YN='Y': 155 Operating, 40 Planned, 2 Under Construction, 1 Temporarily
+    Shut Down. Permit class: 125 '80% Synthetic Minor', 50 Synthetic Minor, 14 True Minor, 7 Major. NAICS 518210 on 161.
+    CORS header reflected the test origin.
+  sample:
+    PLA_REG_NUM: "74309"
+    PLA_NAME: "Amazon Data Services Inc IAD-350"
+    FAC_L_ADDR_1: "TBD Old Potomac Church Road"
+    FAC_L_CITY: "Stafford"
+    AIR_OP_STATUS: "Planned"
+    lon_lat: "-77.4063, 38.4109"
+  saved_sample: "data/raw/permits/va_deq_air_sites_datacenter/va_deq_air_sites_datacenter_YN_Y_2026-12-08.geojson"
+  tier: P0
+  trust: primary_gov
+
+- id: va_deq_planned_air_sites
+  name: "Virginia DEQ Planned Air Sites (Daily)"
+  publisher: "Virginia Department of Environmental Quality (DEQ)"
+  category: air_permit
+  url: "https://gisdata.deq.virginia.gov/arcgis/rest/services/public/EDMA/MapServer/298"
+  endpoint: "https://gisdata.deq.virginia.gov/arcgis/rest/services/public/EDMA/MapServer/298/query?where=PLA_DATA_CENTER_YN%3D%27Y%27&outFields=*&outSR=4326&f=geojson"
+  access: arcgis_rest
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Layer 298 is the not-yet-operating subset of layer 294 with the same permit fields, including
+    PLA_DATA_CENTER_YN, PLA_DESC ('Diesel Engine Driven Emergency Generator Sets') and PLA_PRINCIPAL_PRODUCT.
+    Unlike 294 it also exposes INSERTED_DATE and CHANGED_DATE (epoch milliseconds), which give a first-seen date and
+    a last-change date per registration without diffing snapshots. It also carries staff usernames (INSERTED_BY,
+    CHANGED_BY, VERIFIEDBY): leave those out with an explicit outFields list. Use where=1%3D1 for all planned air
+    sources (295 rows) or the data center flag for the pre-operational pipeline only.
+  geography: "Virginia (statewide)"
+  refresh_cadence: "daily"
+  lead_time_signal: "Permitted-but-unbuilt facilities only, each with the date DEQ first entered it; the cleanest 'coming soon' list for Virginia."
+  license_terms: "Public agency data; DEQ GeoHub Terms of Use. No key."
+  verified: true
+  verified_note: "HTTP 200. 295 planned air sites total; 42 with PLA_DATA_CENTER_YN='Y' (matches 40 Planned + 2 Under Construction in layer 294). CORS reflected origin."
+  sample:
+    PLA_REG_NUM: "74237"
+    PLA_NAME: "Microsoft - Manassas Data Center - MNZ01"
+    FAC_L_ADDR_1: "11316 Balls Ford Road"
+    FAC_L_CITY: "Manassas"
+    PCL_STATE_DESC: "80% Synthetic Minor"
+    AIR_OP_STATUS: "Planned"
+    PLA_DESC: "Diesel Engine Driven Emergency Generator Sets"
+    INSERTED_DATE: "1649749026000"
+    CHANGED_DATE: "1792761951000"
+  saved_sample: null
+  tier: P0
+  trust: primary_gov
+
+- id: va_deq_air_emissions_tpy
+  name: "Virginia DEQ Air Sites Emissions (tons per year) table"
+  publisher: "Virginia Department of Environmental Quality (DEQ)"
+  category: air_permit
+  url: "https://gisdata.deq.virginia.gov/arcgis/rest/services/public/EDMA/MapServer/292"
+  endpoint: "https://gisdata.deq.virginia.gov/arcgis/rest/services/public/EDMA/MapServer/292/query?where=1%3D1&outFields=*&resultRecordCount=1000&orderByFields=EMISSIONSYEAR%20DESC&f=json"
+  access: arcgis_rest
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Non-spatial table. Fields: EMISSIONSYEAR, CPL_SHORT_NAME (pollutant), EMISSION_VALUE (TPY), PLA_REG_NUM, PLA_NAME,
+    PLA_ICIS_ID. Join to layer 294 on PLA_REG_NUM. Page with resultOffset (maxRecordCount 1000).
+  geography: "Virginia (statewide)"
+  refresh_cadence: "daily service; emissions are annual inventory values"
+  lead_time_signal: "Lagging. Reported emissions show which sites are actually running generators; useful for sizing, not for early detection."
+  license_terms: "Public agency data; DEQ GeoHub Terms of Use. No key."
+  verified: true
+  verified_note: "HTTP 200, 18,019 rows. Latest EMISSIONSYEAR seen: 2025."
+  sample:
+    EMISSIONSYEAR: "2025"
+    CPL_SHORT_NAME: "NOX"
+    EMISSION_VALUE: "2.615"
+    PLA_NAME: "Berryville Graphics Inc"
+    PLA_REG_NUM: "80400"
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: va_deq_construction_stormwater
+  name: "Virginia DEQ Construction Stormwater Permits (Daily)"
+  publisher: "Virginia Department of Environmental Quality (DEQ)"
+  category: stormwater
+  url: "https://gisdata.deq.virginia.gov/arcgis/rest/services/public/EDMA/MapServer/303"
+  endpoint: "https://gisdata.deq.virginia.gov/arcgis/rest/services/public/EDMA/MapServer/303/query?where=UPPER(SWC_LOC_NAME)%20LIKE%20%27%25DATA%20CENTER%25%27&outFields=PERMIT_NUMBER,SWC_OPE_NAME,SWC_LOC_NAME,SWC_LOC_LAT,SWC_LOC_LNG,SWC_DISTURB_ACRES,SWC_DEVEL_ACRES,SWC_EST_PROJ_START_DATE,SWC_EST_PROJ_END_DATE,SWC_APP_RECD_DT,SWC_APP_STATUS_CD,SWC_CLASSIFICATION&returnGeometry=false&f=json"
+  access: arcgis_rest
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Layer 303 'Stormwater Permits (Daily)': construction general permit (VAR10) coverages. Fields: PERMIT_NUMBER,
+    SWC_OPE_NAME (operator; frequently the general contractor: HITT, DPR, Skanska, Clayco), SWC_LOC_NAME (project name),
+    address, SWC_LOC_LAT / SWC_LOC_LNG, SWC_DISTURB_ACRES, SWC_DEVEL_ACRES, SWC_EST_PROJ_START_DATE / END_DATE,
+    SWC_APP_RECD_DT, SWC_APP_STATUS_CD. The layer also carries operator contact name, email and phone: request an
+    explicit outFields list to leave those out. Widen the where clause with more keywords (DATACENTER, operator names,
+    code names) or pull by SWC_APP_RECD_DT > last run and classify downstream. Page with resultOffset (max 1000).
+  geography: "Virginia (statewide)"
+  refresh_cadence: "daily (newest application received date seen: 2026-12-07)"
+  lead_time_signal: >-
+    Filed before land disturbance. Gives project name, general contractor, disturbed acreage and estimated
+    start/end dates months before vertical construction.
+  license_terms: "Public agency data; DEQ GeoHub Terms of Use. No key."
+  verified: true
+  verified_note: "HTTP 200. 34,796 permits in the layer; 253 matched data-center keywords. Newest SWC_APP_RECD_DT 2026-12-07. CORS reflected origin."
+  sample:
+    PERMIT_NUMBER: "VAR10X769"
+    SWC_OPE_NAME: "Microsoft Corporation"
+    SWC_LOC_NAME: "CXE01 Data Center"
+    SWC_DISTURB_ACRES: "370"
+    SWC_APP_RECD_DT: "2026-09-29"
+    SWC_APP_STATUS_CD: "RS_IN_PROG"
+    lat_lon: "36.8325, -78.4547"
+  saved_sample: "data/raw/permits/va_deq_construction_stormwater/va_stormwater_permits_datacenter_keyword_2026-12-08.json"
+  tier: P0
+  trust: primary_gov
+
+- id: va_deq_petroleum_tanks
+  name: "Virginia DEQ Registered Petroleum Tank Facilities and Tank Details"
+  publisher: "Virginia Department of Environmental Quality (DEQ)"
+  category: tanks
+  url: "https://gisdata.deq.virginia.gov/arcgis/rest/services/public/EDMA/MapServer/102"
+  endpoint: "https://gisdata.deq.virginia.gov/arcgis/rest/services/public/EDMA/MapServer/102/query?where=FACILITY_TYPE%3D%27DataCenter%27&outFields=*&outSR=4326&f=geojson"
+  access: arcgis_rest
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Layer 102 'Registered Petroleum Tank Facilities (Daily)': TANK_FAC_NAME, FACILITY_TYPE (has a 'DataCenter' value),
+    address, COUNTY, AST_CAPACITY (gallons), NUMBER_ACTIVE_AST / NUMBER_ACTIVE_UST, LATITUDE, LONGITUDE.
+    Table 328 'Registered Tank Details' (same MapServer, /328/query) lists each tank: TANK_TYPE, TANK_CAPACITY,
+    TANK_CONTENTS, TANK_INSTALLATION_DATE, CREATED_DATE, OWNER_NAME, TANK_FACILITY_ID. Prefer FACILITY_TYPE='DataCenter'
+    over name keywords (a '%IAD%' name match pulls in 'TRIAD' and similar false positives).
+  geography: "Virginia (statewide)"
+  refresh_cadence: "daily (tank CREATED_DATE values up to 2026-12-07)"
+  lead_time_signal: >-
+    Diesel storage registration happens around generator installation, late in construction. Total gallons is a rough
+    proxy for backup capacity. Mid-to-late stage signal.
+  license_terms: "Public agency data; DEQ GeoHub Terms of Use. No key."
+  verified: true
+  verified_note: "HTTP 200. Layer 102: 25,679 facilities; table 328: 105,830 tanks. 57 keyword hits saved (includes some false positives)."
+  sample:
+    TANK_FACILITY_ID: "4038783"
+    TANK_FAC_NAME: "Richmond Facility-QTS"
+    CITY: "Sandston"
+    AST_CAPACITY: "69900"
+    NUMBER_ACTIVE_AST: "3"
+  saved_sample: "data/raw/permits/va_deq_petroleum_tanks/va_tank_facilities_datacenter_keyword_2026-12-08.json"
+  tier: P1
+  trust: primary_gov
+
+- id: va_deq_vwp_individual_permits
+  name: "Virginia Water Protection (VWP) Individual Permits with a 'Data Center' activity type"
+  publisher: "Virginia Department of Environmental Quality (DEQ)"
+  category: water
+  url: "https://gisdata.deq.virginia.gov/arcgis/rest/services/public/EDMA/MapServer/192"
+  endpoint: "https://gisdata.deq.virginia.gov/arcgis/rest/services/public/EDMA/MapServer/192/query?where=VWP_ACTIVITY_TYPE%3D%27Data%20Center%27&outFields=*&outSR=4326&f=geojson"
+  access: arcgis_rest
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Layer 192 'VWP Individual Permits (IP)': wetland/stream impact and surface water withdrawal permits. Fields:
+    PERMIT_NO, FAC_NAME, VWP_CLASSIFICATION (Application / Active / History), FIC_DESCRIPTION (locality),
+    VWP_ACTIVITY_TYPE. DEQ codes data centers explicitly: VWP_ACTIVITY_TYPE='Data Center'. The same layer answers the
+    Virginia water-withdrawal question with VWP_ACTIVITY_TYPE='Water Withdrawal'.
+  geography: "Virginia (statewide)"
+  refresh_cadence: "daily service"
+  lead_time_signal: >-
+    VWP individual permits are sought at site-plan stage, before grading. 'Application' rows are projects still in
+    review, often under code names ('Project Sisson').
+  license_terms: "Public agency data; DEQ GeoHub Terms of Use. No key."
+  verified: true
+  verified_note: "HTTP 200. 1,752 permits; 58 with activity type 'Data Center' (35 Active, 12 History, 11 Application); 228 'Water Withdrawal'."
+  sample:
+    PERMIT_NO: "26-1702"
+    FAC_NAME: "Project Sisson"
+    VWP_CLASSIFICATION: "Application"
+    FIC_DESCRIPTION: "Stafford County"
+    VWP_ACTIVITY_TYPE: "Data Center"
+  saved_sample: "data/raw/permits/va_deq_vwp_water_protection/va_vwp_individual_permits_activity_data_center_2026-12-08.geojson"
+  tier: P0
+  trust: primary_gov
+
+- id: va_deq_vwp_general_permits
+  name: "Virginia Water Protection (VWP) General Permits"
+  publisher: "Virginia Department of Environmental Quality (DEQ)"
+  category: water
+  url: "https://gisdata.deq.virginia.gov/arcgis/rest/services/public/EDMA/MapServer/193"
+  endpoint: "https://gisdata.deq.virginia.gov/arcgis/rest/services/public/EDMA/MapServer/193/query?where=1%3D1&outFields=*&outSR=4326&resultRecordCount=1000&f=geojson"
+  access: arcgis_rest
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Layer 193: general permit coverages for smaller wetland/stream impacts. Fields: PERMIT_NO, FAC_NAME,
+    VWP_GP_CLASSIFICATION, FIC_DESCRIPTION (county), REC_ALT_DESCRIPTION (DEQ region), VWT_ACTIV_CODE (activity).
+    Check the distinct VWT_ACTIV_CODE values for a data center code before relying on it; otherwise match on FAC_NAME.
+  geography: "Virginia (statewide)"
+  refresh_cadence: "daily service"
+  lead_time_signal: "Same stage as the individual permits but for smaller impacts; pre-grading."
+  license_terms: "Public agency data; DEQ GeoHub Terms of Use. No key."
+  verified: true
+  verified_note: "HTTP 200, 8,314 rows. Data center subset not counted."
+  sample:
+    PERMIT_NO: "WP4-96-5759"
+    FAC_NAME: "Forest Hills Subdivision"
+    VWP_GP_CLASSIFICATION: "History"
+    FIC_DESCRIPTION: "Chesapeake City"
+    VWT_ACTIV_CODE: "Linear Transportation - Other"
+  saved_sample: null
+  tier: P1
+  trust: primary_gov
+
+- id: va_deq_vwp_sswd
+  name: "Virginia DEQ State Surface Water Delineations (SSWD)"
+  publisher: "Virginia Department of Environmental Quality (DEQ)"
+  category: water
+  url: "https://gisdata.deq.virginia.gov/arcgis/rest/services/public/EDMA/MapServer/312"
+  endpoint: "https://gisdata.deq.virginia.gov/arcgis/rest/services/public/EDMA/MapServer/312/query?where=1%3D1&outFields=*&outSR=4326&orderByFields=ENTERED_DATE%20DESC&resultRecordCount=1000&f=geojson"
+  access: arcgis_rest
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Layer 312: requests for DEQ to confirm wetland/stream boundaries on a parcel. Fields: SSWD_NP_PERMIT_NO, APPLICANT,
+    COUNTY, ENTERED_DATE, APPROVAL_DATE, SITE_ACREAGE, FAC_NAME. Filter on APPLICANT / FAC_NAME keywords
+    (data, tech campus, known developer LLCs) and on SITE_ACREAGE.
+  geography: "Virginia (statewide)"
+  refresh_cadence: "daily (ENTERED_DATE values up to 2026-12-07)"
+  lead_time_signal: >-
+    One of the earliest regulatory footprints: a delineation is requested during land due diligence, before a VWP
+    permit, site plan or air permit.
+  license_terms: "Public agency data; DEQ GeoHub Terms of Use. No key."
+  verified: true
+  verified_note: "HTTP 200, 1,125 rows; latest 1,000 saved. Newest ENTERED_DATE 2026-12-07."
+  sample:
+    SSWD_NP_PERMIT_NO: "SSWD-000216"
+    FAC_NAME: "Desper Creek Tech Campus"
+    APPLICANT: "Amazon Data Services"
+    COUNTY: "Louisa County"
+    SITE_ACREAGE: "187.6"
+  saved_sample: "data/raw/permits/va_deq_vwp_water_protection/va_vwp_sswd_delineations_latest1000_2026-12-08.geojson"
+  tier: P1
+  trust: primary_gov
+
+- id: va_deq_datacenter_project_fs
+  name: "Virginia DEQ 'Data Center Project' feature service (Loudoun / Prince William data centers with permits)"
+  publisher: "Virginia Department of Environmental Quality (DEQ), ArcGIS Online"
+  category: air_permit
+  url: "https://services2.arcgis.com/SbxFMy5nFd6wmwCw/arcgis/rest/services/Data_Center_Project/FeatureServer"
+  endpoint: "https://services2.arcgis.com/SbxFMy5nFd6wmwCw/arcgis/rest/services/Data_Center_Project/FeatureServer/7/query?where=1%3D1&outFields=*&outSR=4326&f=geojson"
+  access: arcgis_rest
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Hosted feature service from DEQ's data center air monitoring project. Layer 7 'Loudoun Co. Data Centers with
+    Permits: 4.14.26' and layer 8 (Prince William Co.). Fields: Site_Name, Registration_No, Data_Center_YN,
+    Operational_Status, Latitude, Longitude, Geographic_City_County, Physical_Address_1. A dated snapshot, not a live feed.
+  geography: "Loudoun and Prince William counties, Virginia"
+  refresh_cadence: "static snapshot dated 2026-04-14"
+  lead_time_signal: "None beyond layer 294; useful as a cross-check of the two densest counties."
+  license_terms: "Not stated on the service."
+  verified: true
+  verified_note: "HTTP 200. Layer 7: 72 rows. CORS: *."
+  sample:
+    Site_Name: "21110 Ridgetop Circle LLC"
+    Registration_No: "73160"
+    Operational_Status: "Operating"
+    Location_City_Town: "Sterling"
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: va_deq_geohub_search
+  name: "Virginia DEQ GeoHub catalog search API"
+  publisher: "Virginia Department of Environmental Quality (DEQ)"
+  category: other_permit
+  url: "https://geohub-vadeq.hub.arcgis.com/"
+  endpoint: "https://geohub-vadeq.hub.arcgis.com/api/search/v1/collections/all/items?q=air%20permit&limit=20"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: "ArcGIS Hub OGC-style search; returns GeoJSON-like items with titles and service URLs. Use it to detect new DEQ layers (for example a new data center layer)."
+  geography: "Virginia"
+  refresh_cadence: "live catalog"
+  lead_time_signal: "Discovery only."
+  license_terms: "DEQ GeoHub Terms of Use."
+  verified: true
+  verified_note: "HTTP 200 with catalog items. CORS: *."
+  sample:
+    note: "catalog items point to gisdata.deq.virginia.gov EDMA layers"
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: github_va_generator_permits
+  name: "data-center-generator-permits (parsed Virginia DEQ generator air permits)"
+  publisher: "jsbangsund (GitHub, community project)"
+  category: air_permit
+  url: "https://github.com/jsbangsund/data-center-generator-permits"
+  endpoint: "https://raw.githubusercontent.com/jsbangsund/data-center-generator-permits/main/data/air_permits_VA.csv"
+  access: csv
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    One CSV, 578,661 bytes. The first row is a totals row: skip it and treat row 2 as the header. One row per generator
+    group. Columns include reg_no (DEQ registration number, joins to layer 294 PLA_REG_NUM), company, site_location,
+    subsite_name, county, original_permit_date, latest_permit_date, quantity, capacity_kWe, total_capacity_kWe,
+    manufacturer, model, tier, SCR, fuel_type, operating_hr_per_year. This is the only source found that gives
+    generator counts and MW per Virginia site.
+  geography: "Virginia"
+  refresh_cadence: "irregular; last push 2026-03-04, covers permits through 2025-12-31"
+  lead_time_signal: >-
+    Permit dates plus permitted backup MW per site. Backup capacity tracks planned IT load, so it sizes a campus
+    before it is built. Static between repo updates.
+  license_terms: "Code MIT; data CC-BY-4.0 (attribution required)."
+  verified: true
+  verified_note: "HTTP 200. 821 generator-group rows, 10,684 generators, 27,407 MW total. Amazon Data Services 308 rows, Microsoft 42. CORS: *."
+  sample:
+    reg_no: "30142"
+    company: "TECfusions Clarksville, LLC"
+    site_location: "250 Burlington Drive, Clarksville VA"
+    county: "Mecklenburg"
+    latest_permit_date: "2/12/2025"
+    generators: "6 x 3000 kWe Caterpillar 3516E"
+  saved_sample: "data/raw/permits/github_va_generator_permits/air_permits_VA.csv"
+  saved_sample_extra:
+    - "data/raw/permits/github_va_generator_permits/README.md"
+  tier: P0
+  trust: open_community
+
+- id: va_deq_datacenter_web_pages
+  name: "Virginia DEQ data centers topic page and 'Issued Air Permits for Data Centers' page"
+  publisher: "Virginia Department of Environmental Quality (DEQ)"
+  category: air_permit
+  url: "https://www.deq.virginia.gov/news-info/shortcuts/permits/air/issued-air-permits-for-data-centers"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: >-
+    Start-list source. www.deq.virginia.gov sits behind a bot filter that returns 'Access Denied' to scripted requests,
+    including robots.txt, so the page and any spreadsheet linked from it could not be read. The same content is served
+    by the EDMA ArcGIS service (see va_deq_air_sites_datacenter), which is open. Open the page in a normal browser to
+    check for a downloadable permit list.
+  geography: "Virginia"
+  refresh_cadence: "unknown"
+  lead_time_signal: "Same as va_deq_air_sites_datacenter."
+  license_terms: "Public agency page."
+  verified: false
+  verified_note: "HTTP 403 Access Denied on both pages and on /robots.txt (2026-12-08). Not fetched through any archive or proxy."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: va_deq_peep_portal
+  name: "Virginia DEQ Permitting Enhancement and Evaluation Platform (PEEP)"
+  publisher: "Virginia Department of Environmental Quality (DEQ)"
+  category: other_permit
+  url: "https://portal.deq.virginia.gov/peep-search"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: "Permit-application tracking portal (milestones per pending permit). Blocked to scripted requests; no API confirmed."
+  geography: "Virginia"
+  refresh_cadence: "unknown"
+  lead_time_signal: "Would show pending applications and review milestones, which is earlier than issued-permit layers."
+  license_terms: "Public agency page."
+  verified: false
+  verified_note: "HTTP 403 on 2026-12-08."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: va_townhall_general_notices
+  name: "Virginia Regulatory Town Hall general notices"
+  publisher: "Commonwealth of Virginia, Department of Planning and Budget"
+  category: other_permit
+  url: "https://townhall.virginia.gov/L/generalnotice.cfm"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: "Public notice listing, including DEQ notices. HTML only."
+  geography: "Virginia"
+  refresh_cadence: "unknown"
+  lead_time_signal: "Public comment notices for major-source permits."
+  license_terms: "Public agency page."
+  verified: false
+  verified_note: "No connection on 2026-12-08 (request failed before any response)."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+# ============================== EPA (FEDERAL) ==============================
+
+- id: epa_echo_air_naics518210
+  name: "EPA ECHO Air Facility Search web service (ICIS-Air), NAICS 518210"
+  publisher: "US EPA, Enforcement and Compliance History Online (ECHO)"
+  category: facility_registry
+  url: "https://echo.epa.gov/tools/web-services/facility-search-air"
+  endpoint: "https://echodata.epa.gov/echo/air_rest_services.get_facilities?output=JSON&p_ncs=518210&p_st=VA&responseset=5000"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Two-step pattern. (1) get_facilities returns Results.QueryID and Results.QueryRows (drop p_st for national).
+    (2) Pull rows with air_rest_services.get_qid?output=JSON&qid=<QID>&pageno=1, or as one CSV with
+    air_rest_services.get_download?output=CSV&qid=<QID>&qcolumns=1,2,3,4,5,7,8,9,23,24,25,26,27,29,30,31,37,38,39,104,105,134,135.
+    Column IDs come from air_rest_services.metadata?output=JSON (165 columns). Set responseset high; responseset=1
+    makes get_qid return a single facility. QueryIDs are short-lived: always re-run step 1. Fields: AIRName, SourceID,
+    address, RegistryID (FRS), AIRNAICS, FacLat, FacLong, AIRPrograms, AIRStatus, AIRUniverse (Major / Synthetic Minor),
+    OtherPermitIDs (holds the TCEQ RN for Texas sites). No first-seen date: diff snapshots.
+  geography: "US national; filter by state (p_st), county, bounding box"
+  refresh_cadence: "weekly ECHO refresh"
+  lead_time_signal: >-
+    A new ICIS-Air record means a state has issued or is processing an air permit. Coverage depends on what each state
+    reports: Virginia reports minor sources (138 records), Texas mostly does not (12).
+  license_terms: "US government work, free to reuse. No key."
+  verified: true
+  verified_note: >-
+    HTTP 200. NAICS 518210 air facilities: VA 138, TX 12, US 487 (VA 138, IL 34, GA 29, CO 28, OH 24, NE 22, IA 19).
+    CSV extracts saved for VA, TX and US. CORS reflected origin.
+  sample:
+    AIRName: "ALAMO MISSION"
+    SourceID: "TX0000004813901674"
+    address: "500 E OVILLA RD, RED OAK TX"
+    lat_lon: "32.53182, -96.79966"
+    AIRUniverse: "Major"
+    OtherPermitIDs: "RN110852753"
+  saved_sample: "data/raw/permits/epa_echo_air_naics518210/echo_air_naics518210_VA_2026-12-08.csv"
+  saved_sample_extra:
+    - "data/raw/permits/epa_echo_air_naics518210/echo_air_naics518210_TX_2026-12-08.csv"
+    - "data/raw/permits/epa_echo_air_naics518210/echo_air_naics518210_US_2026-12-08.csv"
+  tier: P0
+  trust: primary_gov
+
+- id: epa_echo_allmedia_naics518210
+  name: "EPA ECHO All-Media Facility Search web service, NAICS 518210"
+  publisher: "US EPA, ECHO"
+  category: facility_registry
+  url: "https://echo.epa.gov/tools/web-services/facility-search-all-data"
+  endpoint: "https://echodata.epa.gov/echo/echo_rest_services.get_facilities?output=JSON&p_ncs=518210&responseset=5000"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Same two-step pattern as the air service: get_facilities, then echo_rest_services.get_download?output=CSV&qid=<QID>
+    (or get_qid for JSON pages). One row per FRS facility across air (CAA), water (CWA), waste (RCRA). Fields:
+    FacName, FacStreet, FacCity, FacState, FacZip, RegistryID, FacNAICSDescs, program flags and permit IDs.
+    Program-specific siblings: cwa_rest_services and rcra_rest_services take the same p_ncs / p_st / p_fn parameters.
+  geography: "US national"
+  refresh_cadence: "weekly ECHO refresh"
+  lead_time_signal: "Cross-program roll-up; a facility first appearing here with only a CWA or RCRA ID is often a site under construction."
+  license_terms: "US government work, free to reuse. No key."
+  verified: true
+  verified_note: "HTTP 200. US 990 facilities (CAA 498, CWA 98, RCRA 295), VA 158, TX 42. RCRA-only search: US 239. CSV saved."
+  sample:
+    FacName: "1 AAA WINDSOR TEST SITE"
+    FacStreet: "918 E DIVIDE AVE"
+    FacCity: "BISMARCK"
+    FacState: "ND"
+    RegistryID: "110071992759"
+    FacNAICSDescs: "518210: Computing Infrastructure Providers, Data Processing, Web Hosting, and Related Services"
+  saved_sample: "data/raw/permits/epa_echo_allmedia_naics518210/echo_allmedia_naics518210_US_2026-12-08.csv"
+  tier: P1
+  trust: primary_gov
+
+- id: epa_echo_cwa_name_datacenter
+  name: "EPA ECHO Water (ICIS-NPDES) Facility Search by facility name 'DATA CENTER'"
+  publisher: "US EPA, ECHO"
+  category: stormwater
+  url: "https://echo.epa.gov/tools/web-services/facility-search-water"
+  endpoint: "https://echodata.epa.gov/echo/cwa_rest_services.get_facilities?output=JSON&p_fn=DATA%20CENTER&responseset=5000"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Step 1 returns a QueryID; step 2:
+    cwa_rest_services.get_download?output=CSV&qid=<QID>&qcolumns=1,2,3,4,5,7,8,13,22,23,24,26,27,31,48,53,56,57,58,59,60,61,99.
+    Add p_st=TX to scope. Most hits are construction stormwater general permit coverages that states upload to
+    ICIS-NPDES (master permits AZG200001, TXR150000, VAR100000, ILR100000, GAR100001), so this works as a national
+    construction-NOI search by project name. Fields in the CSV: CWPName, SourceID (NPDES ID), CWPStreet, CWPCity,
+    CWPState, FacCountyName, FacLat, FacLong, PermitName (the permittee, often the developer LLC),
+    MasterExternalPermitNmbr, CWPPermitTypeDesc, CWPIssueDate, CWPEffectiveDate, CWPExpirationDate. Run several name terms (DATA CENTER, DATACENTER, known
+    operator names) and union on NPDES ID.
+  geography: "US national (coverage varies by how completely each state reports general permit coverages)"
+  refresh_cadence: "weekly ECHO refresh; effective dates as recent as 2026-12-01 were present"
+  lead_time_signal: >-
+    Construction stormwater coverage starts before ground is broken. Texas hits carry the TXR15 NOI number and
+    coordinates, which the Texas Central Registry dataset lacks.
+  license_terms: "US government work, free to reuse. No key."
+  verified: true
+  verified_note: >-
+    HTTP 200. 570 US facilities with DATA CENTER in the name: AZ 151, TX 98, VA 60, GA 26, IL 25, CO 25, CA 18, UT 16,
+    OR 15, TN 13. 554 are general-permit coverages. Latest effective date 12/01/2026. By NAICS 518210 instead: US 52, TX 24.
+  sample:
+    CWPName: "PECOS DATA CENTER CAMPUS - PHASE 1"
+    SourceID: "TXR1573ZZ"
+    PermitName: "Istmo Development Holdings LLC"
+    FacCountyName: "Reeves"
+    CWPState: "TX"
+    FacLat: "31.399422"
+    FacLong: "-103.578264"
+    CWPSICDescs: "1542: Nonresidential Construction"
+    CWPIssueDate: "11/30/2026"
+    CWPEffectiveDate: "12/01/2026"
+  saved_sample: "data/raw/permits/epa_echo_cwa_name_datacenter/echo_cwa_facname_DATA_CENTER_US_2026-12-08.csv"
+  tier: P0
+  trust: primary_gov
+
+- id: epa_envirofacts_frs_naics
+  name: "EPA Envirofacts REST: FRS NAICS table, code 518210"
+  publisher: "US EPA, Envirofacts / Facility Registry Service"
+  category: facility_registry
+  url: "https://www.epa.gov/enviro/envirofacts-data-service-api"
+  endpoint: "https://data.epa.gov/efservice/frs.frs_naics/naics_code/equals/518210/csv"
+  access: csv
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    URL-path query syntax: /efservice/<table>/<column>/<operator>/<value>/<format>. Use /json or /csv; add /1:1000 before
+    the format for row ranges. Returns every program-system interest tagged NAICS 518210 with create_date (when EPA
+    first registered it), pgm_sys_acrnm (AIR, NPDES, RCRAINFO, state systems), pgm_sys_id, source_of_data. Sort by
+    create_date to get newly registered data-center interests. Join pgm_sys_id to ECHO or to the FRS state files for
+    names and coordinates. Use GET (HEAD returns 500; the /count/json path errored).
+  geography: "US national"
+  refresh_cadence: "continuous FRS refresh; newest create_date seen 2026-11-19"
+  lead_time_signal: "create_date is a first-seen timestamp for a permit interest, which ECHO does not expose."
+  license_terms: "US government work, free to reuse. No key."
+  verified: true
+  verified_note: "HTTP 200, 1,507 rows. Newest create_date 2026-11-19. CORS header present."
+  sample:
+    create_date: "2026-11-19 10:49:02"
+    naics_code: "518210"
+    pgm_sys_acrnm: "RCRAINFO"
+    pgm_sys_id: "TNR000055467"
+    primary_indicator: "PRIMARY"
+  saved_sample: "data/raw/permits/epa_envirofacts_frs_naics/frs_naics_518210_US_2026-12-08.csv"
+  tier: P1
+  trust: primary_gov
+
+- id: epa_frs_state_file
+  name: "EPA FRS state combined download files"
+  publisher: "US EPA, Facility Registry Service"
+  category: facility_registry
+  url: "https://www.epa.gov/frs/epa-state-combined-csv-download-files"
+  endpoint: "https://ordsext.epa.gov/FLA/www3/state_files/state_combined_va.zip"
+  access: csv
+  auth: none
+  cors: "unknown"
+  format_notes: >-
+    One ZIP per state (state_combined_<st>.zip). VA is 18,021,754 bytes; TX is 101,860,294 bytes. Contains
+    <ST>_FACILITY_FILE.CSV (REGISTRY_ID, PRIMARY_NAME, LOCATION_ADDRESS, CITY_NAME, COUNTY_NAME, CREATE_DATE,
+    UPDATE_DATE, LATITUDE83, LONGITUDE83, PGM_SYS_ACRNMS), <ST>_NAICS_FILE.CSV, <ST>_PROGRAM_FILE.CSV and others.
+    Filter the NAICS file to 518210, join to the facility file on REGISTRY_ID, sort by CREATE_DATE.
+  geography: "One state per file; all states available"
+  refresh_cadence: "file Last-Modified 2026-12-08 (appears to regenerate frequently)"
+  lead_time_signal: "CREATE_DATE gives a first-seen date with coordinates for each new facility record."
+  license_terms: "US government work, free to reuse. No key."
+  verified: true
+  verified_note: >-
+    HTTP 200, VA ZIP downloaded and parsed: 179 NAICS-518210 rows, 117 distinct facilities. Newest CREATE_DATE
+    12-AUG-26. TX ZIP size confirmed by HEAD only.
+  sample:
+    PRIMARY_NAME: "AMAZON DATA SERVICES INC - LAKE ANNA TECH CAMPUS"
+    CITY_NAME: "Mineral"
+    CREATE_DATE: "12-AUG-26"
+  saved_sample: "data/raw/permits/epa_frs_state_file/frs_VA_facilities_naics518210_2026-12-08.csv"
+  tier: P1
+  trust: primary_gov
+
+- id: epa_frs_rest
+  name: "EPA FRS REST services (get_facilities)"
+  publisher: "US EPA, Facility Registry Service"
+  category: facility_registry
+  url: "https://www.epa.gov/frs/frs-rest-services"
+  endpoint: "https://frs-public.epa.gov/ords/frs_public2/frs_rest_services.get_facilities?naics=518210&state_abbr=VA&output=JSON"
+  access: api_json
+  auth: none
+  cors: "unknown"
+  format_notes: "Documented parameters include naics, state_abbr, facility_name, latitude83/longitude83/search_radius, output=JSON|XML. Use Envirofacts or the state ZIPs as the dependable path."
+  geography: "US national"
+  refresh_cadence: "live"
+  lead_time_signal: "Same as the FRS files."
+  license_terms: "US government work. No key."
+  verified: false
+  verified_note: "Unstable on 2026-12-08: HTTP 500 proxy errors ('Error during SSL Handshake') and connection resets; one 200 seen but no body captured. Start-list item; retry later."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: epa_frs_national_combined
+  name: "EPA FRS national combined download"
+  publisher: "US EPA, Facility Registry Service"
+  category: facility_registry
+  url: "https://www.epa.gov/frs/epa-state-combined-csv-download-files"
+  endpoint: "https://ordsext.epa.gov/FLA/www3/state_files/national_combined.zip"
+  access: csv
+  auth: none
+  cors: "unknown"
+  format_notes: "Same file layout as the state ZIPs, all states. About 1.37 GB compressed, so not downloaded (over the 20 MB sample limit)."
+  geography: "US national"
+  refresh_cadence: "unknown; state files were dated 2026-12-08"
+  lead_time_signal: "Same as the state files."
+  license_terms: "US government work. No key."
+  verified: false
+  verified_note: "HEAD only: HTTP 200, Content-Length 1,369,977,512. Contents not opened."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: epa_echo_icis_air_bulk
+  name: "EPA ECHO bulk download: ICIS-Air"
+  publisher: "US EPA, ECHO"
+  category: air_permit
+  url: "https://echo.epa.gov/tools/data-downloads"
+  endpoint: "https://echo.epa.gov/files/echodownloads/ICIS-AIR_downloads.zip"
+  access: csv
+  auth: none
+  cors: "unknown"
+  format_notes: "ZIP of CSV tables (facilities, programs, pollutants, inspections, enforcement). About 70 MB. Use when the REST service is too slow for full national pulls."
+  geography: "US national"
+  refresh_cadence: "weekly (Last-Modified 2026-12-06)"
+  lead_time_signal: "Same as the ECHO air service."
+  license_terms: "US government work. No key."
+  verified: false
+  verified_note: "HEAD only: HTTP 200, 70,086,485 bytes, Last-Modified 2026-12-06. Not downloaded (over the 20 MB sample limit). Index page returned 200."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: epa_echo_npdes_bulk
+  name: "EPA ECHO bulk download: ICIS-NPDES"
+  publisher: "US EPA, ECHO"
+  category: stormwater
+  url: "https://echo.epa.gov/tools/data-downloads"
+  endpoint: "https://echo.epa.gov/files/echodownloads/npdes_downloads.zip"
+  access: csv
+  auth: none
+  cors: "unknown"
+  format_notes: "ZIP of CSV tables for all NPDES permits including general permit coverages. About 356 MB. frs_downloads.zip (about 376 MB) is the FRS equivalent at the same path."
+  geography: "US national"
+  refresh_cadence: "weekly"
+  lead_time_signal: "Same as the ECHO water service."
+  license_terms: "US government work. No key."
+  verified: false
+  verified_note: "HEAD only: HTTP 200. Not downloaded (far over the 20 MB sample limit)."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: epa_cgp_enoi_search
+  name: "EPA NeT Construction General Permit (CGP) public permit search API"
+  publisher: "US EPA, NPDES eReporting Tool (NeT)"
+  category: stormwater
+  url: "https://permitsearch.epa.gov/epermit-search/ui/search"
+  endpoint: "https://permitsearch.epa.gov/epermit-search/api/public/v1/cgp/search/form/paginated"
+  access: api_json
+  auth: none
+  cors: "no"
+  format_notes: |-
+    POST with Content-Type: application/json. Body (DataTables style; this exact shape was accepted):
+    {"config":{"columns":[{"name":"issuer","orderable":true},{"name":"npdesId","orderable":true},{"name":"type","orderable":true},{"name":"certifiedDate","orderable":true},{"name":"phase","orderable":true},{"name":"status","orderable":true},{"name":"siteName","orderable":true},{"name":"coverageStatus","orderable":true},{"name":"originalApprovedDate","orderable":true}],"draw":1,"length":100,"start":0,"order":[{"column":3,"dir":"desc"}]},"criteria":{"coverageType":null,"projectAddressLine1":null,"projectCity":null,"projectCounty":null,"projectState":null,"projectZip":null,"issuer":null,"coverageStatus":null,"submittedDateFrom":"","submittedDateTo":"","tribalIndicator":null,"federalIndicator":null,"operatorName":null,"submissionStatus":null,"submissionType":null,"npdesId":null,"projectSiteName":"data center","filter":null}}
+    Page with config.start / config.length. Filter with criteria.projectState, projectSiteName, operatorName,
+    submittedDateFrom / submittedDateTo. Response has recordsTotal and a data array with site name, address, lat/long,
+    siteAreaDisturbed, operator name, certifiedDate. Records also carry contact names, emails and phones: drop them.
+    Besides EPA-permitted areas (NM, MA, ID, territories, tribal land) the system hosts Illinois (ILR10) and Utah (UTRC)
+    state construction NOIs. Sibling program paths under /api/public/v1/: msgp, ms4, pgp (not exercised).
+    The response does send access-control-allow-origin, but its value came back as the literal bracketed string
+    [https://example.com], which a browser will not accept as a match: treat it as no CORS and call it server-side.
+    The saved sample uses simplified key names (lat, lon, areaDisturbedAcres, projectStart, projectEnd).
+  geography: "EPA-permitted areas (NM, MA, NH, ID, DC, territories, tribal and federal sites) plus Illinois and Utah"
+  refresh_cadence: "live (a record certified 2026-12-08 was present)"
+  lead_time_signal: >-
+    A Notice of Intent is filed before earth disturbance. It names the operator (often the general contractor), the
+    disturbed acreage and the site coordinates.
+  license_terms: "US government work. No key."
+  verified: true
+  verified_note: >-
+    HTTP 200. recordsTotal 53,564 forms; NM alone 20,151. projectSiteName 'data center' returned 88 (IL 44, UT 32,
+    NM 6, OK 2, GU 2, ID 2, MA 1). 89 slimmed records saved without contact fields.
+  sample:
+    npdesId: "UTRC11355"
+    siteName: "Eagle Mountain Data Center"
+    operatorName: "M.A. Mortenson Company"
+    areaDisturbedAcres: "278.5"
+    certifiedDate: "2026-07-21"
+    lat: "40.274653"
+    lon: "-112.01718"
+  saved_sample: "data/raw/permits/epa_cgp_enoi_search/epa_cgp_noi_sitename_datacenter_2026-12-08.json"
+  tier: P0
+  trust: primary_gov
+
+- id: epa_npdes_ereporting_net_cgp
+  name: "EPA NPDES eReporting (NeT-CGP) filer application"
+  publisher: "US EPA"
+  category: stormwater
+  url: "https://npdes-ereporting.epa.gov/net-cgp/action/secured/home"
+  endpoint: null
+  access: html
+  auth: login
+  cors: "unknown"
+  format_notes: "Filer-side application behind CDX login. Not a data source; the public data is exposed by permitsearch.epa.gov (see epa_cgp_enoi_search)."
+  geography: "EPA-permitted areas"
+  refresh_cadence: "n/a"
+  lead_time_signal: "n/a"
+  license_terms: "n/a"
+  verified: false
+  verified_note: "HTTP 403 (login required). Not pursued."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: epa_title_v_petition_db
+  name: "EPA Title V Petition Database"
+  publisher: "US EPA, Office of Air and Radiation"
+  category: air_permit
+  url: "https://www.epa.gov/title-v-operating-permits/title-v-petition-database"
+  endpoint: "https://www.epa.gov/title-v-operating-permits/title-v-petition-database"
+  access: html
+  auth: none
+  cors: "no"
+  format_notes: >-
+    One static HTML table (about 504 KB, roughly 600 rows): Petitioner, Facility/Source, Region, State, County,
+    Petition Link, Petition Date, Resolution Link, Resolution Date. Parse the table and keyword-match the facility
+    column. No CORS header, so fetch server-side.
+  geography: "US national"
+  refresh_cadence: "updated as petitions are filed or resolved"
+  lead_time_signal: "Low volume. Flags contested major-source permits, i.e. projects with organised opposition and schedule risk."
+  license_terms: "US government work."
+  verified: true
+  verified_note: "HTTP 200, 504 KB, about 604 table rows. A data center petition was present."
+  sample:
+    facility: "Hatchworks Data Center"
+    state: "IN"
+    county: "Allen County"
+    petition_date: "2026-07-24"
+    resolution: "Pending"
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: epa_campd_api
+  name: "EPA Clean Air Markets Program Data (CAMPD) API"
+  publisher: "US EPA, Clean Air Markets Division"
+  category: air_permit
+  url: "https://www.epa.gov/power-sector/cam-api-portal"
+  endpoint: "https://api.epa.gov/easey/facilities-mgmt/facilities/attributes?year=2025&stateCode=VA&page=1&perPage=2"
+  access: api_json
+  auth: free_key
+  cors: "unknown"
+  format_notes: "Needs a free api.data.gov key passed as api_key. Covers large power units, so it matters only for on-site gas generation at data center campuses."
+  geography: "US national"
+  refresh_cadence: "quarterly"
+  lead_time_signal: "Weak for data centers; relevant to behind-the-meter gas plants."
+  license_terms: "US government work; free key."
+  verified: false
+  verified_note: "HTTP 403 API_KEY_MISSING without a key. No key was requested in this session."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: epa_rblc
+  name: "EPA RACT/BACT/LAER Clearinghouse (RBLC)"
+  publisher: "US EPA"
+  category: air_permit
+  url: "https://cfpub.epa.gov/rblc/index.cfm?action=Home.Home"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: "Would list major-source permit determinations (large generator or turbine fleets). The legacy cfpub address no longer resolves to the application; current location not found in this session."
+  geography: "US national"
+  refresh_cadence: "unknown"
+  lead_time_signal: "Major-source determinations only; low volume."
+  license_terms: "US government work."
+  verified: false
+  verified_note: "HTTP 404 at the legacy URL on 2026-12-08."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+# ============================== FAA (AVIATION) ==============================
+
+- id: faa_oeaaa_rest_caselist
+  name: "FAA OE/AAA external REST web services (caseList / case)"
+  publisher: "Federal Aviation Administration, Obstruction Evaluation / Airport Airspace Analysis"
+  category: aviation
+  url: "https://oeaaa.faa.gov/oeaaa/oe3a/main/#/home"
+  endpoint: "https://oeaaa.faa.gov/oeaaa/services/caseList/OE/2026?state=VA&dateEnteredStart=2026-11-24&dateEnteredEnd=2026-12-08"
+  access: api_json
+  auth: none
+  cors: "no"
+  format_notes: >-
+    Responses are XML (access is listed as api_json only because the schema has no XML value). Operations confirmed
+    against the public WADL (https://oeaaa.faa.gov/oeaaa/external/content/Public%20WADL.xml):
+    /services/case/{ASN} for one case; /services/caseList/{OE|NRA}/{year}?state=&region=&dateEnteredStart=&dateEnteredEnd=;
+    /services/asnList/OE/{year}?state=...; /services/caseList/date/{type}?start=&end= (all states for a date window);
+    /services/caseList/circ/{state}. Each OECase has asn, dateEntered, dateCompleted, expirationDate, sponsor,
+    structureType (BUILDING, CRANE and others), structureDescription, latitude, longitude, aglStructureHeight,
+    amslOverallHeightProposed, statusCode, nearestCity, nearestState, nearestAirportName. Guessed paths
+    (caseList/year/..., caseList/sponsor/...) return 404 or 503. No CORS header: call from a server. The site has no
+    robots.txt. To pick out data centers: match structureDescription and sponsor against data-center terms, crane and
+    rigging contractors, and known developer names, then cluster by coordinates.
+  geography: "US national; filter by state or FAA region"
+  refresh_cadence: "live (cases entered the same day are returned)"
+  lead_time_signal: >-
+    Form 7460-1 notices are filed for tall buildings near airports and for construction cranes, typically weeks to
+    months before the crane goes up. Crane filings name the job ('ARA4A Data Center') and give exact coordinates.
+  license_terms: "US government work. No key. Usage terms in the FAA External Web Services Guide."
+  verified: true
+  verified_note: >-
+    HTTP 200 XML. OE cases entered 2026-11-24 to 2026-12-08: VA 80, TX 218. caseList/date for 12/07-12/08 returned
+    929 cases nationally. Single-case fetch saved.
+  sample:
+    asn: "2026-AEA-14359-OE"
+    sponsor: "ProLift Rigging"
+    structureType: "CRANE"
+    structureDescription: "ARA4A Data Center"
+    nearestCity: "Arcola, VA"
+    dateEntered: "2026-11-18"
+  saved_sample: "data/raw/permits/faa_oeaaa_rest_caselist/faa_caseList_OE_2026_VA_2026-11-24_2026-12-08.xml"
+  saved_sample_extra:
+    - "data/raw/permits/faa_oeaaa_rest_caselist/faa_caseList_OE_2026_TX_2026-11-24_2026-12-08.xml"
+    - "data/raw/permits/faa_oeaaa_case_search/faa_oeaaa_case_2026-AEA-14359-OE.xml"
+  tier: P0
+  trust: primary_gov
+
+- id: faa_oeaaa_case_search
+  name: "FAA OE/AAA public case search (OE3A JSON operation)"
+  publisher: "Federal Aviation Administration"
+  category: aviation
+  url: "https://oeaaa.faa.gov/oeaaa/oe3a/main/#/home"
+  endpoint: "https://oeaaa.faa.gov/oeaaa/tools-api/namedOperation.do"
+  access: api_json
+  auth: none
+  cors: "no"
+  format_notes: |-
+    The JSON call the public search screen makes. POST application/json; the full body is required (a trimmed body
+    returns {"error":"Exception caught on server."}):
+    {"areaType":"state","timeSpan":"30","formLat":"","formLon":"","radiusNM":25,"structureType":"ANY","structureTypes":["ANY"],"placement":"OFF_AIRPORT","allStatusSelected":true,"status":{"ACP":true,"DOH":true,"DET":true,"WIP":true,"FNL":true,"INT":true,"CIR":true,"RWP":true,"REM":true,"RST":true,"REV":true,"STD":true},"state":"VA","days":"30","opName":"GET_CASES_EXTERNAL","countOnly":false,"criteria":{},"caseType":"OE"}
+    Returns ASN, AGL_HEIGHT, ELEVATION, AMSL, STRUCTURE_DESCRIPTION, STRUCTURE_TYPE_LABEL, CASE_LATITUDE,
+    CASE_LONGITUDE, COUNTY, STATE, SUBMITTED_DATE, STATUS_LABEL. No sponsor: fetch /services/case/{ASN} for that.
+    Undocumented internal endpoint, so treat it as fragile; the REST services and bulk archives are the supported paths.
+    Status code list: GET https://oeaaa.faa.gov/oeaaa/oe3a/external/portal-api/getAllExternalStatusCodes.do
+  geography: "US national; by state, or by lat/long radius"
+  refresh_cadence: "live"
+  lead_time_signal: "Same as the REST services; adds COUNTY, which the REST case list lacks."
+  license_terms: "US government work. No key."
+  verified: true
+  verified_note: "HTTP 200 JSON. Last 30 days, off-airport OE cases: VA 275, TX 972. Both saved."
+  sample:
+    ASN: "2026-AEA-15030-OE"
+    STRUCTURE_DESCRIPTION: "CleanArc Data Centers VA1-1, VA1-2"
+    STRUCTURE_TYPE_LABEL: "Mobile Crane"
+    AGL_HEIGHT: "250"
+    COUNTY: "Caroline"
+    STATE: "VA"
+    SUBMITTED_DATE: "12/02/2026"
+    STATUS_LABEL: "Studying"
+    CASE_LATITUDE: "38.02280982"
+    CASE_LONGITUDE: "-77.48999667"
+  saved_sample: "data/raw/permits/faa_oeaaa_case_search/faa_oeaaa_cases_VA_last30d_2026-12-08.json"
+  saved_sample_extra:
+    - "data/raw/permits/faa_oeaaa_case_search/faa_oeaaa_cases_TX_last30d_2026-12-08.json"
+  tier: P1
+  trust: primary_gov
+
+- id: faa_oeaaa_bulk_archive
+  name: "FAA OE/AAA Download Archives (weekly Part 77 case lists by region and year)"
+  publisher: "Federal Aviation Administration"
+  category: aviation
+  url: "https://oeaaa.faa.gov/oeaaa/oe3a/main/#/home"
+  endpoint: "https://oeaaa.faa.gov/oeaaa/oe3a-external-api/downloadArchives.do?fname=Part77AEA2026List.gzip"
+  access: csv
+  auth: none
+  cors: "no"
+  format_notes: >-
+    File name pattern Part77{REGION}{YEAR}List.gzip (also NonPart77{REGION}{YEAR}List.gzip). Regions are FAA region
+    codes; AEA (Eastern, includes VA) and ASW (Southwest, includes TX) were fetched, the others (ASO, AGL, ACE, ANM,
+    AWP, ANE, AAL) follow the same pattern but were not fetched. Despite the .gzip
+    name the body arrived as plain CSV (check the magic bytes before gunzipping). Available years per region:
+    GET https://oeaaa.faa.gov/oeaaa/oe3a/external/portal-api/getReportYearsPerRegion.do. 44 columns including STUDY
+    (the ASN), STATUS, ENTERED DATE, LATITUDE, LONGITUDE, STRUCTURE NAME, STRUCTURE CITY / COUNTY / STATE,
+    PROPOSAL DESCRIPTION, LOCATION DESCRIPTION, WORK SCHEDULE BEGINNING DATE / ENDING DATE, STRUCTURE TYPE,
+    AGL HEIGHT PROPOSED, REPRESENTATIVE NAME, SPONSOR NAME. This is the richest FAA path: free-text proposal
+    descriptions and work schedule dates are not in the REST case list. Filter with a tight regex on structure name,
+    proposal, location description and sponsor (data center, datacenter, data hall, hyperscale, named operators);
+    loose terms such as meta, switch, oracle or tract produce false positives.
+  geography: "US national, one file per FAA region per year"
+  refresh_cadence: "weekly (files regenerate Saturday evening; newest VA case in the file was entered 2026-12-03)"
+  lead_time_signal: >-
+    Crane and building notices with planned work start and end dates. Example: a crane filed 2026-12-01 for work from
+    2027-01-18 to 2028-07-18 at a named data center campus.
+  license_terms: "US government work. No key."
+  verified: true
+  verified_note: >-
+    HTTP 200. AEA 2026: 12,673,966 bytes, 16,226 cases. ASW 2026: 19,192,667 bytes, 20,821 cases. VA subset 4,423
+    cases with 187 data-center keyword hits (Loudoun 88, Prince William 47, Fairfax 28); TX subset 14,357 cases with
+    163 hits. State subsets saved (two columns dropped to slim the files).
+  sample:
+    STUDY: "2026-AEA-15030-OE"
+    STRUCTURE_NAME: "CleanArc Data Centers VA1-1 VA1-2"
+    COUNTY: "Caroline County, VA"
+    STRUCTURE: "250 ft mobile crane"
+    ENTERED_DATE: "2026-12-01"
+    WORK_SCHEDULE: "2027-01-18 to 2028-07-18"
+  saved_sample: "data/raw/permits/faa_oeaaa_bulk_archive/faa_oeaaa_part77_VA_2026_asof_2026-12-08.csv"
+  saved_sample_extra:
+    - "data/raw/permits/faa_oeaaa_bulk_archive/faa_oeaaa_part77_TX_2026_asof_2026-12-08.csv"
+  tier: P0
+  trust: primary_gov
+
+- id: faa_oeaaa_circularized
+  name: "FAA OE/AAA circularized cases (public comment) by state"
+  publisher: "Federal Aviation Administration"
+  category: aviation
+  url: "https://oeaaa.faa.gov/oeaaa/oe3a/main/#/home"
+  endpoint: "https://oeaaa.faa.gov/oeaaa/services/caseList/circ/VA"
+  access: api_json
+  auth: none
+  cors: "no"
+  format_notes: "XML, same OECase schema as the caseList service. Lists cases currently circulated for public comment in one state. asnList/circ/{state} returns ASNs only."
+  geography: "US, one state per call"
+  refresh_cadence: "live"
+  lead_time_signal: "Small set of structures that triggered a full aeronautical study; mostly cranes and towers near airports."
+  license_terms: "US government work. No key."
+  verified: true
+  verified_note: "HTTP 200 XML, 5 circularized VA cases."
+  sample:
+    asn: "2026-AEA-7481-OE"
+    sponsor: "VIRGINIA CRANE AND HOIST"
+    nearestCity: "Richmond, VA"
+    statusCode: "CIR"
+    dateEntered: "2026-06-23"
+  saved_sample: "data/raw/permits/faa_oeaaa_rest_caselist/faa_caseList_circ_VA_2026-12-08.xml"
+  tier: P2
+  trust: primary_gov
+
+- id: faa_oeaaa_ws_guide
+  name: "FAA OE/AAA External Web Services Guide (May 2026) and public WADL"
+  publisher: "Federal Aviation Administration"
+  category: aviation
+  url: "https://oeaaa.faa.gov/oeaaa/oe3a/main/#/home"
+  endpoint: "https://oeaaa.faa.gov/oeaaa/downloads/usermanuals/moe/External%20Web%20Services%20Guide%20V_2026-MAY.pdf"
+  access: pdf
+  auth: none
+  cors: "unknown"
+  format_notes: >-
+    Documentation, not data. The start-list address (.../External%20Web%20Services%20Guide%20V_2022-NOV.pdf) now
+    returns 404; the site was rebuilt as the 'OE3A' single-page app and the guide was reissued. Machine-readable
+    service description: https://oeaaa.faa.gov/oeaaa/external/content/Public%20WADL.xml
+  geography: "n/a"
+  refresh_cadence: "reissued occasionally (2022-NOV replaced by 2026-MAY)"
+  lead_time_signal: "n/a"
+  license_terms: "US government work."
+  verified: true
+  verified_note: "HTTP 200, 665,127 bytes, 23 pages. WADL HTTP 200. Old 2022-NOV URL: 404."
+  sample:
+    note: "defines case/{ASN}, caseList/{type}/{year}, asnList, caseList/date, caseList/circ operations"
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: faa_dof_daily
+  name: "FAA Digital Obstacle File (DOF), daily CSV"
+  publisher: "Federal Aviation Administration, Aeronautical Information Services"
+  category: aviation
+  url: "https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/dof/"
+  endpoint: "https://aeronav.faa.gov/Obst_Data/DAILY_DOF_CSV.ZIP"
+  access: csv
+  auth: none
+  cors: "unknown"
+  format_notes: >-
+    ZIP (20,811,611 bytes) holding DOF.CSV, about 100 MB uncompressed. Columns: OAS, VERIFIED STATUS, COUNTRY, STATE,
+    CITY, LATDEC, LONDEC, DMSLAT, DMSLON, TYPE, QUANTITY, AGL, AMSL, LIGHTING, ACCURACY, MARKING, FAA STUDY, ACTION,
+    JDATE. FAA STUDY links back to the OE/AAA ASN. A fixed-width version is at DAILY_DOF_DAT.ZIP (15,650,532 bytes).
+    The server was slow; allow several minutes and resume support.
+  geography: "US national"
+  refresh_cadence: "daily (Last-Modified 2026-12-06)"
+  lead_time_signal: "Lagging: lists obstacles once verified or built. Use to confirm that a filed structure exists, not to find new ones."
+  license_terms: "US government work. No key."
+  verified: true
+  verified_note: "HTTP 200. Download timed out at 4.5 MB of 20.8 MB; the header and first data rows of DOF.CSV were decoded from the partial file. Full file not saved."
+  sample:
+    columns: "OAS, VERIFIED STATUS, COUNTRY, STATE, CITY, LATDEC, LONDEC, TYPE, QUANTITY, AGL, AMSL, FAA STUDY, ACTION, JDATE"
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+# ============================== USACE (SECTION 404 / WATERS) ==============================
+
+- id: usace_orm_public
+  name: "USACE ORM public permits API (jurisdictional determinations, pending and issued permits)"
+  publisher: "US Army Corps of Engineers, Regulatory Program (ORM2)"
+  category: water
+  url: "https://permits.ops.usace.army.mil/orm-public"
+  endpoint: "https://permits.ops.usace.army.mil/orm-public-api/permits/search?max=200&sa=true&q=%22data%20center%22"
+  access: api_json
+  auth: none
+  cors: "no"
+  format_notes: >-
+    GET returns {total, results: GeoJSON FeatureCollection}. q is a full-text query (quote phrases); it also accepts
+    field syntax such as q=vtype:pending or q=identifier:"NAO-2005-01547". sa=true searches all record types (JDs,
+    pending, issued, NEPA documents); da=true restricts to Department of the Army permit actions. Supports &bbox= and
+    max. Properties: applicant, projectName, daNumber, district, org, permitType, vtype (jds / issued / pending /
+    nepa_ea / wrda), dateReceived, publicNoticeDate, actionTaken, plus agency consultation sub-records. applicant can
+    include an individual's name next to the company: keep the company only. Data as-of timestamp:
+    GET https://permits.ops.usace.army.mil/orm-public-api/get_orm_as_of_date. No CORS header: call from a server.
+  geography: "US national; filter by district code or bounding box"
+  refresh_cadence: "daily (as-of 2026-12-08T07:23Z)"
+  lead_time_signal: >-
+    Jurisdictional determinations are requested during land due diligence and pending Section 404 permits precede
+    grading. Both are among the earliest federal records for a campus, with the project name and coordinates.
+  license_terms: "US government work. No key."
+  verified: true
+  verified_note: >-
+    HTTP 200. 'data center' with sa=true: 99 records (JDs 44, issued 25, NEPA EA 18, pending 10, WRDA 2; Norfolk
+    district 34, Savannah 9). With da=true: 70.
+  sample:
+    daNumber: "NAO-2005-01547-TREC"
+    projectName: "MNZ07 Wellington Data Center"
+    applicant_company: "Microsoft Corporation"
+    vtype: "pending"
+    permitType: "Standard Permit"
+    dateReceived: "08/28/2026"
+    lon_lat: "-77.58056, 38.79056"
+  saved_sample: "data/raw/permits/usace_orm_public/usace_orm_permits_search_data_center_sa_2026-12-08.json"
+  tier: P0
+  trust: primary_gov
+
+- id: usace_rrs_public_notices
+  name: "USACE Regulatory Request System (RRS) public notices API"
+  publisher: "US Army Corps of Engineers, Regulatory Program"
+  category: water
+  url: "https://rrs.usace.army.mil/rrs/public-notices"
+  endpoint: "https://rrs.usace.army.mil/api/publicnotice/getPublicNotices"
+  access: api_json
+  auth: none
+  cors: "no"
+  format_notes: |-
+    POST application/json. Body that worked:
+    {"districtCodes":[],"itemsPerPage":100,"pageNumber":1,"searchText":"data center","sortColumn":"","sortOrder":"","states":[]}
+    Leave sortColumn and sortOrder empty (a guessed column name returns "Failed"). Empty searchText lists every active
+    notice. Fields: publicNoticeID, description, districtCode, daNumber, projectName, actionType, startDate,
+    commentsEndDate, applicantCompany, latitude, longitude, county, state (plus applicantName, which can be a person:
+    drop it). Detail: GET /api/publicnotice/getPublicNotice?id=<publicNoticeID>. This is the national replacement for
+    per-district public notice web pages and RSS feeds, which block scripts.
+  geography: "US national, all districts"
+  refresh_cadence: "live; notices stay listed during their comment period"
+  lead_time_signal: >-
+    A Section 404 standard-permit public notice opens a 15 to 30 day comment window before any fill. Notices use
+    project code names next to the real operator ('Project Loch / Google Data Center').
+  license_terms: "US government work. No key."
+  verified: true
+  verified_note: "HTTP 200. 151 active notices nationwide (VA 8, TX 6). searchText 'data center': 3 notices, saved."
+  sample:
+    daNumber: "NAO-2026-00182-RRS"
+    projectName: "(SP) Project Loch / Google Data Center / Chesterfield"
+    districtCode: "NAO"
+    actionType: "SP"
+    startDate: "2026-11-19"
+    commentsEndDate: "2026-12-19"
+    latitude: "37.49554"
+    longitude: "-77.69241"
+  saved_sample: "data/raw/permits/usace_rrs_public_notices/usace_rrs_public_notices_search_data_center_2026-12-08.json"
+  tier: P0
+  trust: primary_gov
+
+- id: usace_district_public_notice_pages
+  name: "USACE district public notice pages and RSS (Norfolk, Fort Worth, Galveston)"
+  publisher: "US Army Corps of Engineers districts"
+  category: water
+  url: "https://www.nao.usace.army.mil/Media/Public-Notices/"
+  endpoint: "https://www.nao.usace.army.mil/DesktopModules/ArticleCS/RSS.ashx?ContentType=4&Site=1036&max=20"
+  access: rss
+  auth: none
+  cors: "unknown"
+  format_notes: >-
+    Start-list item (USACE 404 public notices RSS). District sites sit behind a bot filter. Also tried
+    https://www.swf.usace.army.mil/Media/Public-Notices/ and https://www.swg.usace.army.mil/Media/Public-Notices/.
+    Use usace_rrs_public_notices and usace_orm_public instead.
+  geography: "One USACE district per site"
+  refresh_cadence: "unknown"
+  lead_time_signal: "Same as the RRS notices."
+  license_terms: "US government work."
+  verified: false
+  verified_note: "District pages returned HTTP 403 Access Denied; the RSS URL returned 200 with a 0-byte body."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+# ============================== TEXAS ==============================
+
+- id: tceq_central_registry_socrata
+  name: "TCEQ Central Registry regulated entities and permits (Texas Open Data Portal, five regional datasets)"
+  publisher: "Texas Commission on Environmental Quality (TCEQ) via data.texas.gov"
+  category: air_permit
+  url: "https://data.texas.gov/browse?q=TCEQ%20Central%20Registry"
+  endpoint: "https://data.texas.gov/resource/t34q-qzi3.json?$where=indus_typ_cd%20like%20%2751821%25%27%20OR%20upper(reg_ent_name)%20like%20%27%25DATA%20CENTER%25%27&$limit=50000"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Socrata SODA. Five datasets with the same columns, split by region: msah-s2rv (Central Texas, 664,481 rows),
+    5eqq-7nad (North Texas, 1,130,662), 9iad-hrn8 (Border and Permian Basin, 345,778), t34q-qzi3 (Dallas/Fort Worth,
+    672,302), tzyg-j7q4 (Coastal and East Texas, 1,480,937). Run the same $where on all five. One row per regulated
+    entity x program ID. Columns: ref_num_txt (RN number), reg_ent_name, re_phys_loc_* (address, city, county),
+    princ_name (customer / owner, frequently a project LLC), ref_num_txt_1 (CN number), program_code (AIRNSR = air
+    new source review incl. standard permits and PBRs, STORM, PSTREG, AIROP), additional_id_text (permit or
+    registration number, e.g. AIRNSR 186171, STORM TXR15...), additional_id_status (ACTIVE / PENDING / ...),
+    indus_typ_cd (NAICS), status_dt, affil_begin_dt. No coordinates: geocode the address or join TXR15 numbers to
+    ECHO. Filter program_code='AIRNSR' AND additional_id_status='PENDING' for the earliest air signal. Also .csv and
+    $q full-text. An app token is optional (higher rate limits).
+  geography: "Texas (statewide across five datasets)"
+  refresh_cadence: >-
+    normally refreshed about daily; on 2026-12-08 the newest status_dt was 2026-11-25 and rowsUpdatedAt was
+    2026-11-26/27, i.e. frozen since TCEQ's cyber incident took its systems offline
+  lead_time_signal: >-
+    A PENDING AIRNSR number means an air application for generators is in review. The customer name exposes the
+    developer LLC behind a code-named site. TXR15 rows mark construction start.
+  license_terms: "No licence stated on the datasets; Texas public information. No key required."
+  verified: true
+  verified_note: >-
+    HTTP 200 on all five. Data-center filter: 2,332 rows, 372 distinct RNs. By program: STORM 638, AIRNSR 487
+    (334 ACTIVE, 99 PENDING), PSTREG 469; 574 TXR15 rows. CORS: *.
+  sample:
+    ref_num_txt: "RN112571302"
+    reg_ent_name: "QLEVR DATA CENTERS - TEMPLE"
+    county: "Bell"
+    program_code: "AIRNSR"
+    additional_id_text: "186171"
+    additional_id_status: "PENDING"
+    princ_name: "AC II MOORES MILL ROAD LLC"
+    status_dt: "2026-11-25"
+  saved_sample: "data/raw/permits/tceq_central_registry_socrata/tceq_central_registry_datacenter_naics51821_or_name_2026-12-08.json"
+  tier: P0
+  trust: primary_gov
+
+- id: tx_wq_general_permits_socrata
+  name: "TCEQ Water Quality General Permits, active and pending (includes concrete batch plant and industrial stormwater)"
+  publisher: "Texas Commission on Environmental Quality (TCEQ) via data.texas.gov"
+  category: other_permit
+  url: "https://data.texas.gov/d/6pm5-am5m"
+  endpoint: "https://data.texas.gov/resource/6pm5-am5m.json?$q=data%20center&$limit=1000"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Socrata SODA. Columns: permit_no, program_area, permit_status, permit_start_dt, permit_type, cn, principal_name,
+    rn, site_name, physaddr_* (address or location description, nearest city), county_name, physaddr_lat_coord,
+    physaddr_long_coord, lat_long. Permit prefixes: TXR05 industrial stormwater (9,375), TXRNE no-exposure (4,374),
+    TXG11 concrete production (1,051). It does not contain TXR15 construction NOIs. The useful slice is TXG11:
+    temporary concrete batch plants set up for a campus are named after it. rn joins to the Central Registry.
+  geography: "Texas (statewide)"
+  refresh_cadence: "normally frequent; newest permit_start_dt 2026-11-25 (frozen by the TCEQ outage)"
+  lead_time_signal: "An on-site concrete batch plant authorisation means foundation work is about to start."
+  license_terms: "No licence stated; Texas public information."
+  verified: true
+  verified_note: "HTTP 200, 16,145 rows. $q='data center' returned 4 (two concrete batch plants, one industrial stormwater site, one false positive). Saved."
+  sample:
+    permit_no: "TXG114253"
+    site_name: "SRM DATA CENTER CBP"
+    principal_name: "SMYRNA READY MIX CONCRETE LLC"
+    rn: "RN112550405"
+    physaddr_near_city_name: "ABILENE"
+    county_name: "TAYLOR"
+    permit_start_dt: "2026-10-19"
+  saved_sample: "data/raw/permits/tx_wq_general_permits_socrata/tx_wq_general_permits_q_data_center_2026-12-08.json"
+  tier: P1
+  trust: primary_gov
+
+- id: tx_wq_individual_permits_socrata
+  name: "TCEQ Water Quality Individual Permits, active and pending"
+  publisher: "Texas Commission on Environmental Quality (TCEQ) via data.texas.gov"
+  category: water
+  url: "https://data.texas.gov/d/7fq8-wig2"
+  endpoint: "https://data.texas.gov/resource/7fq8-wig2.json?$q=data%20center&$limit=1000"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: "Socrata SODA. Individual wastewater discharge permits. Columns: permit_number, authorization_type, authorization_status, date_coverage_began, permittee_name, rn, cn, ai_site_name, site_address, site_city, facility_county, latitude, longitude. Relevant for campuses that discharge cooling water or run their own treatment."
+  geography: "Texas (statewide)"
+  refresh_cadence: "normally frequent; frozen during the TCEQ outage"
+  lead_time_signal: "Low volume; an individual discharge permit application precedes operation by a year or more."
+  license_terms: "No licence stated; Texas public information."
+  verified: true
+  verified_note: "HTTP 200, 4,115 rows; 1 data center hit."
+  sample:
+    permit_number: "WQ0004879000"
+    ai_site_name: "HOCKLEY DATA CENTER"
+    permittee_name: "SF HOUH LLC"
+    site_city: "HOCKLEY"
+    facility_county: "HARRIS"
+    date_coverage_began: "2009-11-19"
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: tx_pst_delivery_certificates_socrata
+  name: "TCEQ Petroleum Storage Tank delivery certificates (underground tanks)"
+  publisher: "Texas Commission on Environmental Quality (TCEQ) via data.texas.gov"
+  category: tanks
+  url: "https://data.texas.gov/d/jx8f-z4hu"
+  endpoint: "https://data.texas.gov/resource/jx8f-z4hu.json?$q=data%20center&$limit=1000"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: "Socrata SODA, one row per underground tank. Columns: pst_facility_number, registration_number (RN, joins to the Central Registry), regulated_entity_name, owner_name, tank_number, ust_status, capacity_gallons, product_type, ust_install_date, status_date, facility_address, facility_city, facility_county, facility_coordinates_decimal_degrees_ (point)."
+  geography: "Texas (statewide)"
+  refresh_cadence: "normally frequent; frozen during the TCEQ outage"
+  lead_time_signal: "Late stage: diesel tanks are registered around generator commissioning. Gallons indicate backup scale."
+  license_terms: "No licence stated; Texas public information."
+  verified: true
+  verified_note: "HTTP 200, 69,799 rows; $q='data center' returned 36 tank rows. Saved."
+  sample:
+    regulated_entity_name: "MICROSOFT SAN ANTONIO DATA CENTER"
+    registration_number: "RN105579155"
+    owner_name: "MICROSOFT CORPORATION"
+    tank_number: "7"
+    capacity_gallons: "30000"
+    product_type: "DIESEL"
+    facility_address: "5150 ROGERS RD, SAN ANTONIO"
+  saved_sample: "data/raw/permits/tx_pst_delivery_certificates_socrata/tx_pst_delivery_certificates_q_data_center_2026-12-08.json"
+  tier: P1
+  trust: primary_gov
+
+- id: tceq_gis_hub_catalog
+  name: "TCEQ GIS open data hub catalog"
+  publisher: "Texas Commission on Environmental Quality (TCEQ)"
+  category: other_permit
+  url: "https://gis-tceq.opendata.arcgis.com/"
+  endpoint: "https://gis-tceq.opendata.arcgis.com/api/search/v1/collections/all/items?limit=100"
+  access: api_json
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    ArcGIS Hub search API, hosted by Esri, so it stayed up during the TCEQ outage. Lists 35 items whose data URLs
+    point at gisweb.tceq.texas.gov (for example .../arcgis/rest/services/Public/PST/MapServer), which was unreachable.
+    None of the listed layers is an air permit layer.
+  geography: "Texas"
+  refresh_cadence: "catalog live; underlying services down on 2026-12-08"
+  lead_time_signal: "Discovery only."
+  license_terms: "Not stated."
+  verified: true
+  verified_note: "HTTP 200, 35 catalog items. Verified as a catalog only; the layers it links to could not be queried."
+  sample:
+    example_item_url: "https://gisweb.tceq.texas.gov/arcgis/rest/services/Public/PST/MapServer"
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: tx_register_current_issue
+  name: "Texas Register, current issue (agency notices, 'In Addition' section)"
+  publisher: "Texas Secretary of State"
+  category: other_permit
+  url: "https://www.sos.texas.gov/texas-register/html/current-issues"
+  endpoint: "https://www.sos.texas.gov/texas-register/html/current-issues"
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: >-
+    HTML index of the weekly issue with links of the form
+    /sites/default/files/register/issue-<id>-<date>/html/<IssueName>/<Section>/<Section>.html. TCEQ notices are
+    published in the 'In Addition' section. The guessed RSS address (/texreg/rss/texreg.xml) returned 404. Section
+    pages were not parsed in this session.
+  geography: "Texas"
+  refresh_cadence: "weekly (issue dated 2026-12-04 was current)"
+  lead_time_signal: "Formal notices for some TCEQ actions; low yield for data centers compared with the Central Registry."
+  license_terms: "Texas state publication."
+  verified: true
+  verified_note: "HTTP 200, 166 KB index page with links for the 2026-12-04 issue. Only the index was read, not TCEQ notice text."
+  sample:
+    issue: "December 4, 2026"
+    link_pattern: "/sites/default/files/register/issue-2ae5b18d-2026-12-04/html/December42026/..."
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: tceq_air_nsr_pending_status
+  name: "TCEQ air permit application status search (pending NSR, standard permits, PBR 106.511 registrations)"
+  publisher: "Texas Commission on Environmental Quality (TCEQ)"
+  category: air_permit
+  url: "https://www.tceq.texas.gov/permitting/air/nav/air_status_permits.html"
+  endpoint: "https://www2.tceq.texas.gov/airperm/index.cfm"
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: >-
+    Start-list item. ColdFusion search application for NSR project status by permit number, RN, county or received
+    date. Would add project type, received date and review status to the Central Registry rows. Could not be reached:
+    see verified_note. The Socrata Central Registry datasets carry the same AIRNSR numbers and PENDING status.
+  geography: "Texas"
+  refresh_cadence: "unknown (down)"
+  lead_time_signal: "Earliest Texas air signal when available: applications appear on receipt."
+  license_terms: "Texas public information."
+  verified: false
+  verified_note: >-
+    TCEQ outage on 2026-12-08. www.tceq.texas.gov serves a temporary homepage stating the agency is responding to a
+    cyber incident and some systems are unavailable; every other path on www returns 404 and www2 returned Cloudflare
+    522 / no connection.
+  sample: null
+  saved_sample: null
+  tier: P1
+  trust: primary_gov
+
+- id: tceq_central_registry_query
+  name: "TCEQ Central Registry Query (web application)"
+  publisher: "Texas Commission on Environmental Quality (TCEQ)"
+  category: facility_registry
+  url: "https://www15.tceq.texas.gov/crpub/"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: "Start-list item (Central Registry by NAICS 518210). HTML search by RN, CN, name, NAICS. The same data is served as an API by tceq_central_registry_socrata."
+  geography: "Texas"
+  refresh_cadence: "unknown (down)"
+  lead_time_signal: "Same as the Socrata datasets."
+  license_terms: "Texas public information."
+  verified: false
+  verified_note: "Unreachable on 2026-12-08 (Cloudflare 522 / no connection) during the TCEQ outage."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: tceq_cid_public_notices
+  name: "TCEQ Commissioners' Integrated Database (public notices, comments, hearing requests) and Records Online"
+  publisher: "Texas Commission on Environmental Quality (TCEQ)"
+  category: air_permit
+  url: "https://www14.tceq.texas.gov/epic/eCID/"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: "Start-list item (public notice index). HTML search of pending permit notices. Records Online (https://records.tceq.texas.gov/cs/idcplg?IdcService=TCEQ_SEARCH) holds the permit documents."
+  geography: "Texas"
+  refresh_cadence: "unknown (down)"
+  lead_time_signal: "Notice of receipt and intent is published within weeks of an application."
+  license_terms: "Texas public information."
+  verified: false
+  verified_note: "Both hosts unreachable on 2026-12-08 during the TCEQ outage."
+  sample: null
+  saved_sample: null
+  tier: P1
+  trust: primary_gov
+
+- id: tceq_sob_pdfs
+  name: "TCEQ air permit public notice documents (Statement of Basis PDFs)"
+  publisher: "Texas Commission on Environmental Quality (TCEQ)"
+  category: air_permit
+  url: "https://www.tceq.texas.gov/assets/public/permitting/air/publicnotice/38315sob.pdf"
+  endpoint: "https://www.tceq.texas.gov/assets/public/permitting/air/publicnotice/38315sob.pdf"
+  access: pdf
+  auth: none
+  cors: "unknown"
+  format_notes: "Start-list item. Per-permit PDFs under /assets/public/permitting/air/publicnotice/. No index was reachable, so the naming pattern could not be confirmed."
+  geography: "Texas"
+  refresh_cadence: "unknown (down)"
+  lead_time_signal: "Would give equipment lists and emission limits for Title V sources."
+  license_terms: "Texas public information."
+  verified: false
+  verified_note: "HTTP 404 on 2026-12-08; the whole www.tceq.texas.gov site returns 404 except a temporary homepage (cyber incident)."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: tceq_stormwater_cgp_noi_search
+  name: "TCEQ water quality general permit search (TXR150000 construction stormwater NOIs)"
+  publisher: "Texas Commission on Environmental Quality (TCEQ)"
+  category: stormwater
+  url: "https://www2.tceq.texas.gov/wq_dpa/index.cfm"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: >-
+    Texas equivalent of the EPA construction NOI search. HTML application. Working substitutes today: TXR15 rows in
+    the Socrata Central Registry datasets (no coordinates) and the ECHO water search (TXR15 IDs with coordinates).
+  geography: "Texas"
+  refresh_cadence: "unknown (down)"
+  lead_time_signal: "NOI filed before land disturbance; lists operator and acreage."
+  license_terms: "Texas public information."
+  verified: false
+  verified_note: "Unreachable on 2026-12-08 during the TCEQ outage."
+  sample: null
+  saved_sample: null
+  tier: P1
+  trust: primary_gov
+
+- id: tceq_arcgis_gisweb
+  name: "TCEQ ArcGIS REST services (gisweb)"
+  publisher: "Texas Commission on Environmental Quality (TCEQ)"
+  category: other_permit
+  url: "https://www.tceq.texas.gov/gis/download-tceq-gis-data"
+  endpoint: "https://gisweb.tceq.texas.gov/arcgis/rest/services/Public/PST/MapServer"
+  access: arcgis_rest
+  auth: none
+  cors: "unknown"
+  format_notes: "Public MapServer folder (PST, LPST, Landfills, AQS_Sites and others per the hub catalog). No air permit layer is listed in the catalog."
+  geography: "Texas"
+  refresh_cadence: "unknown (down)"
+  lead_time_signal: "Tank locations only; late stage."
+  license_terms: "Texas public information."
+  verified: false
+  verified_note: "Host unreachable on 2026-12-08 during the TCEQ outage. Service names known only from the hub catalog."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+# ============================== ARIZONA ==============================
+
+- id: maricopa_aqd_facilities
+  name: "Maricopa County Air Quality Department permitted facilities (ImpactFacility)"
+  publisher: "Maricopa County Air Quality Department (AZ)"
+  category: air_permit
+  url: "https://www.maricopa.gov/1818/Permits"
+  endpoint: "https://gis.maricopa.gov/arcgis/rest/services/AQD/ImpactFacility/MapServer/0/query?where=facility_type_dsc%20LIKE%20%27%25Data%25%27%20OR%20UPPER(facility_nm)%20LIKE%20%27%25DATA%20CENTER%25%27&outFields=*&outSR=4326&f=json"
+  access: arcgis_rest
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    ArcGIS MapServer layer, 32,093 facilities. Fields: facility_id, facility_nm, address1, city, parcel_no (APN, joins
+    to assessor data), name (company), facility_type_dsc, facility_desc (free text that often states the generator
+    count), permit_nbr, permit_status_cd (A, PI, N, E; PI appears on applications not yet issued),
+    permit_classification_dsc, operating_status_dsc (includes 'Not Yet Installed'), OnBaseWebLink (link to the permit
+    documents), latitude, longitude. The county has dedicated facility types 'Data Centers (>100 MW)' and
+    'Data/Switch /Fulfillment Centers, Warehouses'. The county website itself blocks scripts; the GIS host does not.
+  geography: "Maricopa County, Arizona (Phoenix metro)"
+  refresh_cadence: "not stated; appears current (pending 2026 permits present)"
+  lead_time_signal: >-
+    permit_status_cd='PI' with operating_status 'Not Yet Installed' marks generator permits in process for sites not
+    yet built. The parcel number ties the permit to land records.
+  license_terms: "Not stated on the service; county public record."
+  verified: true
+  verified_note: "HTTP 200. 173 data-center keyword hits; 31 typed 'Data Centers (>100 MW)'; 15 'Not Yet Installed'. CORS reflected origin."
+  sample:
+    facility_id: "F057351"
+    facility_nm: "Project Eagle Data Center"
+    name: "Baccara Eagle Land LLC"
+    address1: "14522 W Olive Ave"
+    city: "Waddell"
+    parcel_no: "501-43-016A"
+    facility_type_dsc: "Data Centers (>100 MW)"
+    facility_desc: "Data Center with emissions sources consisting of 33 emergency diesel back up engines."
+    permit_status_cd: "PI"
+    permit_classification_dsc: "Title V"
+    operating_status_dsc: "Not Yet Installed"
+    latitude: "33.56903"
+    longitude: "-112.37153"
+  saved_sample: "data/raw/permits/maricopa_aqd_facilities/maricopa_aqd_facilities_datacenter_keyword_2026-12-08.json"
+  tier: P0
+  trust: primary_gov
+
+- id: maricopa_aqd_dust_control
+  name: "Maricopa County dust control permit sites"
+  publisher: "Maricopa County Air Quality Department (AZ)"
+  category: other_permit
+  url: "https://gis.maricopa.gov/arcgis/rest/services/AQD/DustControl/MapServer"
+  endpoint: "https://gis.maricopa.gov/arcgis/rest/services/AQD/DustControl/MapServer/5/query?where=1%3D1&outFields=*&outSR=4326&resultRecordCount=1000&f=geojson"
+  access: arcgis_rest
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Layer 5 'Dust Control Site': 21,115 polygons; layer 0 'Access Point': 55,556 points. The only attribute is
+    ImpactID (for example D0022436), so this gives geometry and area but no project name. Intersect the polygons with
+    parcels or with known data center sites.
+  geography: "Maricopa County, Arizona"
+  refresh_cadence: "not stated"
+  lead_time_signal: "A dust control permit is required before earthmoving on sites of 0.1 acre or more; large new polygons mark grading starts."
+  license_terms: "Not stated on the service; county public record."
+  verified: true
+  verified_note: "HTTP 200. Layer 5: 21,115 features; layer 0: 55,556."
+  sample:
+    ImpactID: "D0022436"
+    area_sq_ft_field: "41077"
+  saved_sample: null
+  tier: P1
+  trust: primary_gov
+
+- id: az_adeq_permits_in_process
+  name: "Arizona DEQ 'All Permits in Process'"
+  publisher: "Arizona Department of Environmental Quality (ADEQ)"
+  category: air_permit
+  url: "https://azdeq.gov/AirPermits"
+  endpoint: "https://services.arcgis.com/SzoH1oFM2apCSkx3/arcgis/rest/services/All_Permits_in_Process/FeatureServer/0/query?where=1%3D1&outFields=LTF_NUMBER,APPLICANT,PLACE,LATITUDE,LONGITUDE,CITY,COUNTY,PERMIT_TYPE,PROGRAM_CATEGORY,APP_STATUS,RECEIVED_DATE,ISSUE_DATE&f=json"
+  access: arcgis_rest
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Hosted feature layer of every permit application ADEQ is reviewing, across programs; filter
+    PROGRAM_CATEGORY='AIR PROGRAMS'. Fields as in the endpoint (the layer also has reviewer contact fields: leave them
+    out). ADEQ does not issue air permits in Maricopa, Pima or Pinal counties, where most Arizona data centers are,
+    so few data centers appear here. The azdeq.gov website blocks scripts; the ArcGIS Online service does not.
+  geography: "Arizona outside Maricopa, Pima and Pinal counties (for air)"
+  refresh_cadence: "daily (GENERATED field 2026-12-07)"
+  lead_time_signal: "Applications in review, with received date and review phase."
+  license_terms: "Not stated."
+  verified: true
+  verified_note: "HTTP 200, 220 rows (88 air). No data centers in the current set. CORS: *."
+  sample:
+    LTF_NUMBER: "100924"
+    APPLICANT: "Minerals Research, Inc."
+    PLACE: "COTTONWOOD SLAG CRUSHING-RECYCLING"
+    PERMIT_TYPE: "Complex Class II permit with a public hearing"
+    APP_STATUS: "Substantive Review phase"
+  saved_sample: "data/raw/permits/az_adeq_permits_in_process/az_adeq_all_permits_in_process_2026-12-08.json"
+  tier: P1
+  trust: primary_gov
+
+- id: az_adeq_aqd_permits
+  name: "Arizona DEQ issued air quality permits (AQD_Permits)"
+  publisher: "Arizona Department of Environmental Quality (ADEQ)"
+  category: air_permit
+  url: "https://azdeq.gov/AirPermits"
+  endpoint: "https://services.arcgis.com/SzoH1oFM2apCSkx3/arcgis/rest/services/AQD_Permits/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=json"
+  access: arcgis_rest
+  auth: none
+  cors: "yes"
+  format_notes: "Layer 0 (423 rows) and layer 1 (133 rows). Fields: LTF_IDNO, PLC_NAME, PLC_TYPE, CAT_NAME (permit category), ISSUE_DT, EXPIRE_DT, STATE_CLAS, LATITUDE, LONGITUDE. Sibling services: Permits, Permits_Title_V."
+  geography: "Arizona (ADEQ jurisdiction)"
+  refresh_cadence: "daily (GENERATED field 2026-12-07)"
+  lead_time_signal: "Issued permits; later than the in-process layer."
+  license_terms: "Not stated."
+  verified: true
+  verified_note: "HTTP 200. Layer 0: 423 rows; layer 1: 133 rows. CORS: *."
+  sample:
+    PLC_NAME: "LHOIST NORTH AMERICA OF ARIZONA - DOUGLAS"
+    CAT_NAME: "Dangerous material open burning permit"
+    STATE_CLAS: "Major Source"
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+# ============================== OTHER STATES ==============================
+
+- id: pa_dep_emappa
+  name: "Pennsylvania DEP eMapPA external map service (erosion and sediment control, air, tanks, water)"
+  publisher: "Pennsylvania Department of Environmental Protection (DEP)"
+  category: stormwater
+  url: "https://gis.dep.pa.gov/emappa/"
+  endpoint: "https://gis.dep.pa.gov/depgisprd/rest/services/emappa/eMapPA_External/MapServer/245/query?where=UPPER(SITE_NAME)%20LIKE%20%27%25DATA%25%27%20OR%20UPPER(ORGANIZATION_NAME)%20LIKE%20%27%25DATA%20SERVICES%25%27&outFields=*&outSR=4326&f=json"
+  access: arcgis_rest
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    One MapServer with 341 layers. Layer 245 'Commercial or Ind Dev' under Erosion and Sediment Control (4,551 rows):
+    ORGANIZATION_NAME, SITE_NAME, PRIMARY_FACILITY_NAME, OTHER_FACILITY_ID (permit number such as PAD400049),
+    PRIMARY_FACILITY_KIND, status fields. Layer 10 Combustion Unit (10,695 rows, air), layer 171 Storage Tanks Active,
+    layers 298 and 301 water withdrawal locations. Layers 243 and 8 are group layers with no fields. Catalog search:
+    https://newdata-padep-1.opendata.arcgis.com/api/search/v1/collections/all/items
+  geography: "Pennsylvania (statewide)"
+  refresh_cadence: "not stated"
+  lead_time_signal: "Erosion and sediment control (NPDES construction) permits precede earthwork; site names show campus phases."
+  license_terms: "Not stated on the service; PA DEP public data."
+  verified: true
+  verified_note: "HTTP 200. Layer 245: 4,551 rows, 2 data-center hits; layer 10: 10,695 rows, 0 name hits. CORS reflected origin."
+  sample:
+    ORGANIZATION_NAME: "AMAZON DATA SERVICES INC"
+    SITE_NAME: "CUMULUS DATA CTR 2B LAYDOWN YARD"
+    OTHER_FACILITY_ID: "PAD400049"
+  saved_sample: "data/raw/permits/pa_dep_emappa/pa_dep_esc_commercial_industrial_datacenter_keyword_2026-12-08.json"
+  tier: P1
+  trust: primary_gov
+
+- id: pa_dep_efacts
+  name: "Pennsylvania DEP eFACTS (authorisation search)"
+  publisher: "Pennsylvania Department of Environmental Protection (DEP)"
+  category: air_permit
+  url: "https://www.ahs.dep.pa.gov/eFACTSWeb/default.aspx"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: "ASP.NET form search of facilities and authorisations (air plan approvals, GP-9 / GP-11 engine permits, NPDES). Needs a session and form postbacks; no API found."
+  geography: "Pennsylvania"
+  refresh_cadence: "unknown"
+  lead_time_signal: "Pending air plan approvals for generator fleets."
+  license_terms: "PA DEP public data."
+  verified: false
+  verified_note: "Landing page HTTP 200; no search was run, so no records were seen."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: nc_deq_aq_permitted_facilities
+  name: "North Carolina DEQ air quality permitted facilities"
+  publisher: "North Carolina Department of Environmental Quality (DEQ)"
+  category: air_permit
+  url: "https://data-ncdenr.opendata.arcgis.com/"
+  endpoint: "https://services2.arcgis.com/kCu40SDxsCGcuUWO/arcgis/rest/services/AQ_Permited_Facilities/FeatureServer/0/query?where=NAICS_CODE%20LIKE%20%275182%25%27&outFields=*&outSR=4326&f=json"
+  access: arcgis_rest
+  auth: none
+  cors: "yes"
+  format_notes: "Hosted feature layer (the service name is spelled 'AQ_Permited_Facilities'). Fields: LOCATION_N, EPA_FACILI, OVERRIDE_T (class), LATITUDE, LONGITUDE, address, FIPS_COU_1 (county), NAICS_CODE, Facility_S, Latest_PYD."
+  geography: "North Carolina"
+  refresh_cadence: "stale: data years 2013 to 2017, no last-edit date"
+  lead_time_signal: "None; historical baseline only."
+  license_terms: "Not stated."
+  verified: true
+  verified_note: "HTTP 200, 2,501 rows; 5 matched NAICS 5182x or data-center names. Data is old. CORS: *."
+  sample:
+    LOCATION_N: "Andale, Inc."
+    OVERRIDE_T: "Synthetic Minor"
+    LOC_CITY_N: "Forest City"
+    NAICS_CODE: "51821"
+    Latest_PYD: "2015"
+  saved_sample: "data/raw/permits/nc_deq_aq_permitted_facilities/nc_deq_aq_facilities_naics5182_2026-12-08.json"
+  tier: P2
+  trust: primary_gov
+
+- id: nc_deq_npdes_stormwater
+  name: "North Carolina DEQ NPDES stormwater permits (industrial)"
+  publisher: "North Carolina Department of Environmental Quality (DEQ)"
+  category: stormwater
+  url: "https://data-ncdenr.opendata.arcgis.com/"
+  endpoint: "https://services2.arcgis.com/kCu40SDxsCGcuUWO/arcgis/rest/services/NPDES_Stormwater_Permits/FeatureServer/0/query?where=1%3D1&outFields=PERMIT_NO,OWNER_NAME,FACILITY,FACIL_ADDR,CITY,COUNTY,PERMIT_TYP,STATUS,ISSUED,EFFECTIVE,FAC_LATITU,FAC_LONGIT&orderByFields=ISSUED%20DESC&resultRecordCount=1000&f=json"
+  access: arcgis_rest
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Hosted feature layer of industrial stormwater permits and certificates of coverage by sector (ready-mix concrete
+    448, metal fabrication 703, individual 662 and others). It is not the construction (NCG01) permit list. The layer
+    has owner-affiliation and reviewer name fields: use the explicit outFields above. Sibling services on the same
+    host: 401Certification_Wetland_Permits, PetroleumStorageTanks, STATE_Stormwater_Permits (not exercised).
+  geography: "North Carolina"
+  refresh_cadence: "current (ISSUED dates through 2026-12-01)"
+  lead_time_signal: "Weak for data centers (0 name hits); ready-mix concrete coverages can indicate nearby batch plants."
+  license_terms: "Not stated."
+  verified: true
+  verified_note: "HTTP 200, 7,450 rows; newest ISSUED 2026-12-01; 0 facilities with DATA CENTER in the name. CORS: *."
+  sample:
+    PERMIT_NO: "NCG060472"
+    OWNER_NAME: "Amazon Com Services LLC"
+    FACILITY: "Amazon.com Services LLC - DCD8"
+    CITY: "Wilmington"
+    STATUS: "Active"
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: in_gis_significant_water_withdrawal
+  name: "Indiana Significant Water Withdrawal Facilities"
+  publisher: "State of Indiana (IndianaMap), Department of Natural Resources data"
+  category: water
+  url: "https://gisdata.in.gov/server/rest/services/Hosted/SignificantWaterWithdrawl_Facilities/FeatureServer"
+  endpoint: "https://gisdata.in.gov/server/rest/services/Hosted/SignificantWaterWithdrawl_Facilities/FeatureServer/0/query?where=regstrdate%20IS%20NOT%20NULL&outFields=registrno,wtrusecd,lastname,regstrdate,source,pumpgpm,fac_wells,fac_intakes,fac_cap_mgd&outSR=4326&orderByFields=regstrdate%20DESC&resultRecordCount=1000&f=json"
+  access: arcgis_rest
+  auth: none
+  cors: "yes"
+  format_notes: >-
+    Hosted layer (the service name is spelled 'SignificantWaterWithdrawl'). One row per registered well or intake
+    for facilities able to withdraw 100,000 gallons per day or more. Fields: registrno, wtrusecd (use code), lastname
+    (registrant; a company or utility name, sometimes a person with firstname), regstrdate, source, pumpgpm,
+    fac_cap_mgd. Sort by regstrdate to find new registrations and match the registrant against developer names.
+    The Indiana server lists 841 hosted services but no IDEM air permit layer; the 'Underground_Storage_Tanks' and
+    'IDEM_Land_Sites' services had no layer 0.
+  geography: "Indiana"
+  refresh_cadence: "not stated; newest registration date in the layer is 2024-08-28, so it is not updated continuously"
+  lead_time_signal: "A new high-capacity withdrawal registration can mark a water-cooled campus; unproven for data centers."
+  license_terms: "Not stated; state open data."
+  verified: true
+  verified_note: "HTTP 200, 8,833 rows. Newest regstrdate is 2024-08-28 (an irrigation registration). CORS reflected origin."
+  sample:
+    registrno: "05985"
+    lastname: "M3 Farms"
+    wtrusecd: "IR"
+    source: "WELL"
+    fac_cap_mgd: "0.72"
+    regstrdate: "1724803200000"
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: in_idem_air_permits
+  name: "Indiana IDEM air permit search and Virtual File Cabinet"
+  publisher: "Indiana Department of Environmental Management (IDEM)"
+  category: air_permit
+  url: "https://permits.air.idem.in.gov/"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: "Air permit status search plus the Virtual File Cabinet (https://vfc.idem.in.gov/) for documents. Both sit behind a bot challenge. The state GIS server has no IDEM air layer."
+  geography: "Indiana"
+  refresh_cadence: "unknown"
+  lead_time_signal: "Pending FESOP / minor source applications for generator fleets."
+  license_terms: "State public records."
+  verified: false
+  verified_note: "HTTP 403 (bot challenge) on both hosts, 2026-12-08."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: ga_epd_geos_public
+  name: "Georgia EPD GEOS public application list"
+  publisher: "Georgia Environmental Protection Division (EPD)"
+  category: air_permit
+  url: "https://geos.epd.georgia.gov/GA/GEOS/Public/Client/GA_GEOS/Public/Pages/PublicApplicationList.aspx"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: >-
+    ASP.NET 'Submitted Applications' search (submittal status, date, permit number, address, county) covering air and
+    stormwater submittals. Works through form postbacks with view state; no JSON API found. The older air permit
+    search (https://permitsearch.gaepd.org/) timed out and https://epd.georgia.gov/air-protection-branch/air-permits
+    returned 404.
+  geography: "Georgia"
+  refresh_cadence: "unknown"
+  lead_time_signal: "Submitted air applications before issuance; Georgia had 29 NAICS 518210 air records in ECHO."
+  license_terms: "State public records."
+  verified: false
+  verified_note: "Form page HTTP 200; no search was run, so no records were seen."
+  sample: null
+  saved_sample: null
+  tier: P1
+  trust: primary_gov
+
+- id: oh_epa_air_permits
+  name: "Ohio EPA issued air permits and public notices"
+  publisher: "Ohio Environmental Protection Agency"
+  category: air_permit
+  url: "https://epa.ohio.gov/divisions-and-offices/air-pollution-control/permitting/find-an-issued-air-permit"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: >-
+    The agency page loads, but every application behind it was closed to scripts: the issued-permit application
+    (http://wwwapp.epa.ohio.gov/dapc/permits_issued/) timed out, the eDocument portal returned 'Request Rejected',
+    the public notice query (https://ebiz.epa.ohio.gov/Notices/jsp/query_form.jsp) returned 403, and the ArcGIS server
+    (https://geo.epa.ohio.gov/arcgis/rest/services) returned 403. The Ohio open data hub listed no air permit layer.
+  geography: "Ohio"
+  refresh_cadence: "unknown"
+  lead_time_signal: "Permits-to-install for generator fleets around Columbus; Ohio had 24 NAICS 518210 air records in ECHO."
+  license_terms: "State public records."
+  verified: false
+  verified_note: "Landing page HTTP 200 only; data applications blocked or timed out on 2026-12-08."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: il_epa_air_permits
+  name: "Illinois EPA public notices and Document Explorer"
+  publisher: "Illinois Environmental Protection Agency"
+  category: air_permit
+  url: "https://epa.illinois.gov/public-notices/boa-notices.html"
+  endpoint: "https://external.epa.illinois.gov/WebSiteApi/api/PublicNotices"
+  access: api_json
+  auth: none
+  cors: "unknown"
+  format_notes: "Bureau of Air notices page and what appears to be a JSON API behind it, plus https://external.epa.illinois.gov/DocumentExplorer. Illinois construction stormwater NOIs are available today through epa_cgp_enoi_search."
+  geography: "Illinois"
+  refresh_cadence: "unknown"
+  lead_time_signal: "Construction permit notices for generator fleets; Illinois had 34 NAICS 518210 air records in ECHO."
+  license_terms: "State public records."
+  verified: false
+  verified_note: "Hosts failed to resolve or connect on 2026-12-08. Endpoint is unconfirmed."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: ia_dnr_air_construction_permits
+  name: "Iowa DNR air quality construction permit search (AQRR)"
+  publisher: "Iowa Department of Natural Resources"
+  category: air_permit
+  url: "https://idnraqrr.iowadnr.gov/ConPermitSearch"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: "The old address (https://programs.iowadnr.gov/airqualityconstructionpermits/) redirects here ('Public Access Menu - AQRR'). HTML form search; no API found. Iowa EASY Air (https://programs.iowadnr.gov/easyair/) also loads."
+  geography: "Iowa"
+  refresh_cadence: "unknown"
+  lead_time_signal: "Construction permits for generators; Iowa had 19 NAICS 518210 air records in ECHO."
+  license_terms: "State public records."
+  verified: false
+  verified_note: "Search page HTTP 200; no search was run."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: la_deq_edms
+  name: "Louisiana DEQ Electronic Document Management System (EDMS) and public notices"
+  publisher: "Louisiana Department of Environmental Quality"
+  category: air_permit
+  url: "https://edms.deq.louisiana.gov/app/doc/querydef.aspx"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: "Document search by Agency Interest number; public notices at https://deq.louisiana.gov/public-notices."
+  geography: "Louisiana"
+  refresh_cadence: "unknown"
+  lead_time_signal: "Air permit applications and notices for large campuses and their gas plants."
+  license_terms: "State public records."
+  verified: false
+  verified_note: "HTTP 403 (bot challenge) on both URLs, 2026-12-08."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: tn_tdec_dataviewers
+  name: "Tennessee TDEC data viewers (air and water permits)"
+  publisher: "Tennessee Department of Environment and Conservation"
+  category: air_permit
+  url: "https://dataviewers.tdec.tn.gov/dataviewers/f?p=19031:34001"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: "Oracle APEX report pages; these usually allow CSV export when reachable."
+  geography: "Tennessee"
+  refresh_cadence: "unknown"
+  lead_time_signal: "Air and construction stormwater permits; ECHO showed 13 Tennessee 'data center' water records."
+  license_terms: "State public records."
+  verified: false
+  verified_note: "HTTP 403 on 2026-12-08."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: or_deq_aq_permits_online
+  name: "Oregon DEQ air quality permits online"
+  publisher: "Oregon Department of Environmental Quality"
+  category: air_permit
+  url: "https://www.deq.state.or.us/aq/aqpermitsonline/searchfilter.asp"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: "Classic ASP search of ACDP and Title V permits."
+  geography: "Oregon"
+  refresh_cadence: "unknown"
+  lead_time_signal: "ACDP permits for generator fleets (Hillsboro, Morrow and Umatilla counties)."
+  license_terms: "State public records."
+  verified: false
+  verified_note: "No usable connection on 2026-12-08 (expired TLS certificate)."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: wa_ecology_paris
+  name: "Washington Ecology PARIS permit lookup"
+  publisher: "Washington State Department of Ecology"
+  category: stormwater
+  url: "https://apps.ecology.wa.gov/paris/PermitLookup.aspx"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: "ASP.NET lookup for water quality permits including the construction stormwater general permit. Air permits for data centers are issued by Ecology regional offices and local clean air agencies with no central data set found. data.wa.gov listed only 3 Ecology datasets, none for air permits."
+  geography: "Washington"
+  refresh_cadence: "unknown"
+  lead_time_signal: "Construction stormwater coverage before grading (Quincy, East Wenatchee)."
+  license_terms: "State public records."
+  verified: false
+  verified_note: "Lookup page HTTP 200; no search was run."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: ne_ndee_permit_search
+  name: "Nebraska NDEE permit search and public records portal"
+  publisher: "Nebraska Department of Environment and Energy"
+  category: air_permit
+  url: "https://deq-iis.ne.gov/zs/permit/main_search.php"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: "PHP permit search; documents at https://ecmp.nebraska.gov/publicaccess/."
+  geography: "Nebraska"
+  refresh_cadence: "unknown"
+  lead_time_signal: "Air construction permits; Nebraska had 22 NAICS 518210 air records in ECHO."
+  license_terms: "State public records."
+  verified: false
+  verified_note: "Both hosts timed out on 2026-12-08."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: nm_env_air_permitting
+  name: "New Mexico Environment Department air permitting pages"
+  publisher: "New Mexico Environment Department, Air Quality Bureau"
+  category: air_permit
+  url: "https://www.env.nm.gov/air-quality/permitting-section-procedures-and-guidance/"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: "Guidance page loads; the 'current permitting activities' address tried returned 404. New Mexico construction stormwater NOIs are fully available through epa_cgp_enoi_search (EPA is the permitting authority)."
+  geography: "New Mexico"
+  refresh_cadence: "unknown"
+  lead_time_signal: "Air notices of intent and permits for campuses and on-site generation."
+  license_terms: "State public records."
+  verified: false
+  verified_note: "Guidance page HTTP 200 (no permit data on it); activity list URL 404."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: wi_dnr_air_permit_search
+  name: "Wisconsin DNR air permit search"
+  publisher: "Wisconsin Department of Natural Resources"
+  category: air_permit
+  url: "https://dnr.wisconsin.gov/topic/AirPermits/Search.html"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: "Landing page links to the air permit tracking application, which returned a server error."
+  geography: "Wisconsin"
+  refresh_cadence: "unknown"
+  lead_time_signal: "Construction permit applications (Mount Pleasant, Port Washington campuses)."
+  license_terms: "State public records."
+  verified: false
+  verified_note: "Landing page HTTP 200; tracking application HTTP 500 on 2026-12-08."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: ms_deq_public_notices
+  name: "Mississippi DEQ permit public notices and enSearch"
+  publisher: "Mississippi Department of Environmental Quality"
+  category: air_permit
+  url: "https://www.mdeq.ms.gov/permits/environmental-permits-division/public-notices/"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: "Public notice listing and the enSearch facility lookup. Current enSearch address not found."
+  geography: "Mississippi"
+  refresh_cadence: "unknown"
+  lead_time_signal: "Air permit notices for large campuses."
+  license_terms: "State public records."
+  verified: false
+  verified_note: "The enSearch URL tried returned 404 on 2026-12-08; no records seen."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: sc_des_air_permitting
+  name: "South Carolina DES air quality permitting and ePermitting"
+  publisher: "South Carolina Department of Environmental Services"
+  category: air_permit
+  url: "https://des.sc.gov/programs/bureau-air-quality/air-quality-permitting"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: "Agency page plus the ePermitting portal (https://epermweb.dhec.sc.gov/ncore/external/home)."
+  geography: "South Carolina"
+  refresh_cadence: "unknown"
+  lead_time_signal: "Air construction permit applications."
+  license_terms: "State public records."
+  verified: false
+  verified_note: "Agency page HTTP 403; ePermitting connection reset on 2026-12-08."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: nv_ndep_clark_county_air
+  name: "Nevada NDEP air permitting and Clark County Division of Air Quality permitting"
+  publisher: "Nevada Division of Environmental Protection; Clark County Department of Environment and Sustainability"
+  category: air_permit
+  url: "https://ndep.nv.gov/air/permitting"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: "Informational pages; Clark County (Las Vegas) page at https://www.clarkcountynv.gov/government/departments/environment_and_sustainability/division_of_air_quality/permitting/index.php. No data download or API found on either."
+  geography: "Nevada"
+  refresh_cadence: "unknown"
+  lead_time_signal: "Minor source permits for generator fleets (Reno / Storey County and Las Vegas)."
+  license_terms: "State and county public records."
+  verified: false
+  verified_note: "Both pages HTTP 200 but they carry no permit records."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: ut_deq_air_permitting
+  name: "Utah DEQ Division of Air Quality permitting and public notices"
+  publisher: "Utah Department of Environmental Quality"
+  category: air_permit
+  url: "https://deq.utah.gov/air-quality/public-notices-air-quality"
+  endpoint: null
+  access: html
+  auth: none
+  cors: "unknown"
+  format_notes: "Public notices page and the permitting portal (https://daqpermitting.utah.gov/). Utah construction stormwater NOIs (UTRC numbers) are available through epa_cgp_enoi_search."
+  geography: "Utah"
+  refresh_cadence: "unknown"
+  lead_time_signal: "Approval orders for generator fleets (Eagle Mountain, West Jordan)."
+  license_terms: "State public records."
+  verified: false
+  verified_note: "Portal HTTP 403; notices page returned a bot challenge on 2026-12-08."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
+
+- id: epcra_tier2_chemical_inventory
+  name: "EPCRA Tier II hazardous chemical inventory reports (diesel, batteries, refrigerants)"
+  publisher: "State emergency response commissions (for example TCEQ in Texas, DEQ in Virginia)"
+  category: other_permit
+  url: "https://www.epa.gov/epcra/state-tier-ii-reporting-requirements-and-procedures"
+  endpoint: null
+  access: html
+  auth: login
+  cors: "unknown"
+  format_notes: >-
+    Not probed in this session. Listed because it was on the go-wider list. Tier II reports are filed with state and
+    local emergency planning bodies and are generally released on request rather than as open bulk data, so no free
+    machine source is expected. Tank registrations (va_deq_petroleum_tanks, tx_pst_delivery_certificates_socrata)
+    cover the diesel storage signal with open data.
+  geography: "US, state by state"
+  refresh_cadence: "annual (reports due 1 March)"
+  lead_time_signal: "Lagging: filed after chemicals are on site."
+  license_terms: "Access rules vary by state."
+  verified: false
+  verified_note: "Not fetched. Entry records a gap, based on general knowledge of the programme rather than on a request made today."
+  sample: null
+  saved_sample: null
+  tier: P2
+  trust: primary_gov
