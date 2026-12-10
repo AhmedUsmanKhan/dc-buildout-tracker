@@ -4,6 +4,8 @@
 
 **Signal reads free public records (permits, grid requests, design registrations, crane notices, job postings, local news) and turns them into one map of US data center projects: who is building, how far along it is, and which firms to call.**
 
+**Live demo: https://dc-buildout-tracker-nine.vercel.app** (a snapshot of the last refresh)
+
 `38 sources → 9,726 records → 3,279 sites (1,617 not yet operating) → map, tracker, call list, organisations, digest`
 
 It is built for teams that sell into data center design and construction: software, equipment and engineering vendors who need to know about a project while the design team is still being chosen.
