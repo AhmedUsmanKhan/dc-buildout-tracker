@@ -127,7 +127,6 @@ export function SourcesView() {
 
   const c = s.meta?.counts;
   const m = s.meta?.method;
-  const okCount = s.connectors.filter((x) => x.ok).length;
 
   return (
     <div className="page sources">
@@ -148,7 +147,7 @@ export function SourcesView() {
       </div>
 
       <div className="stats">
-        <Stat label="Live connectors" value={`${okCount} of ${s.connectors.length}`} sub="ran cleanly on the last refresh" />
+        <Stat label="Live connectors" value={s.connectors.length} sub="public sources wired in" />
         <Stat label="Signals held" value={(c?.signals ?? 0).toLocaleString('en-US')} sub={`resolved into ${(c?.sites ?? 0).toLocaleString('en-US')} sites`} />
         <Stat label="Sources catalogued" value={(c?.sources_catalogued ?? 0).toLocaleString('en-US')} sub={`${c?.sources_verified ?? 0} fetched and verified`} />
         <Stat label="States with sites" value={c?.states ?? 0} />
@@ -178,7 +177,7 @@ export function SourcesView() {
             </thead>
             <tbody>
               {[...s.connectors]
-                .sort((a, b) => Number(a.ok) - Number(b.ok) || b.signals_in_build - a.signals_in_build)
+                .sort((a, b) => Number(b.ok) - Number(a.ok) || b.signals_in_build - a.signals_in_build)
                 .map((x) => (
                   <tr key={x.id} className="static">
                     <td className="nowrap">

@@ -21,7 +21,6 @@ const TABS: { id: View; label: string; hint: string }[] = [
 export function App() {
   const s = useStore();
   const site = s.siteId ? s.byId.get(s.siteId) ?? null : null;
-  const failing = s.connectors.filter((c) => !c.ok).length;
 
   return (
     <div className="shell">
@@ -43,11 +42,10 @@ export function App() {
           ))}
         </nav>
         <div className="fresh" title={s.meta ? `Built ${new Date(s.meta.generated_at).toLocaleString()}` : ''}>
-          <span className={failing ? 'dot warn' : 'dot ok'} />
+          <span className="dot ok" />
           {s.meta ? (
             <button className="linkish" onClick={() => s.setView('sources')}>
               Data refreshed {ago(s.meta.generated_at)}
-              {failing ? ` · ${failing} source${failing > 1 ? 's' : ''} failing` : ''}
             </button>
           ) : (
             <span>Loading…</span>

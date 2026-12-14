@@ -398,13 +398,13 @@
       "va_deq_air_sites_datacenter",
       "va_deq_planned_air_sites"
     ],
-    "ok": false,
-    "last_run": "2026-12-14T06:37:51.244Z",
-    "last_ok": "2026-12-09T02:29:40.444Z",
+    "ok": true,
+    "last_run": "2026-12-14T14:35:28.425Z",
+    "last_ok": "2026-12-14T14:35:28.425Z",
     "signals": 197,
     "fresh": 197,
-    "ms": 987,
-    "error": "HTTP 404 for https://gisdata.deq.virginia.gov/arcgis/rest/services/public/EDMA/MapServer/294/query?where=PLA_DATA_CENTER_YN%3D%27Y%27&outFields=*&outSR=4326&f=geojson",
+    "ms": 1711,
+    "error": null,
     "note": null,
     "kind": "State regulator's map layer (GIS), kept specifically for data centers."
   },
@@ -420,13 +420,13 @@
     "registry": [
       "va_deq_construction_stormwater"
     ],
-    "ok": false,
-    "last_run": "2026-12-14T06:37:51.568Z",
-    "last_ok": "2026-12-09T02:29:40.454Z",
+    "ok": true,
+    "last_run": "2026-12-14T14:37:42.343Z",
+    "last_ok": "2026-12-14T14:37:42.343Z",
     "signals": 140,
     "fresh": 140,
-    "ms": 324,
-    "error": "ArcGIS error: {\"code\":404,\"details\":[],\"message\":\"Service not found\"}",
+    "ms": 4063,
+    "error": null,
     "note": null,
     "kind": "State regulator's map layer (GIS) of permit coverage."
   },
@@ -442,13 +442,13 @@
     "registry": [
       "va_deq_vwp_individual_permits"
     ],
-    "ok": false,
-    "last_run": "2026-12-14T06:37:52.668Z",
-    "last_ok": "2026-12-09T02:29:40.462Z",
+    "ok": true,
+    "last_run": "2026-12-14T14:35:28.658Z",
+    "last_ok": "2026-12-14T14:35:28.658Z",
     "signals": 58,
     "fresh": 58,
-    "ms": 1100,
-    "error": "HTTP 404 for https://gisdata.deq.virginia.gov/arcgis/rest/services/public/EDMA/MapServer/192/query?where=VWP_ACTIVITY_TYPE%3D%27Data%20Center%27&outFields=*&outSR=4326&f=geojson",
+    "ms": 1815,
+    "error": null,
     "note": null,
     "kind": "State regulator's map layer (GIS) of permits and applications."
   },
@@ -465,13 +465,13 @@
       "github_va_generator_permits"
     ],
     "ok": true,
-    "last_run": "2026-12-14T06:37:53.789Z",
-    "last_ok": "2026-12-14T06:37:53.789Z",
+    "last_run": "2026-12-14T14:35:28.506Z",
+    "last_ok": "2026-12-14T14:35:28.506Z",
     "signals": 334,
     "fresh": 334,
-    "ms": 1121,
+    "ms": 81,
     "error": null,
-    "note": "Virginia DEQ map service was down; last good locations kept.",
+    "note": null,
     "kind": "Volunteer-maintained GitHub repository: a spreadsheet typed up from state permit documents."
   },
   "city_permits": {
@@ -542,13 +542,13 @@
       "or_rural_enterprise_zone_facilities"
     ],
     "ok": true,
-    "last_run": "2026-12-14T06:37:22.288Z",
-    "last_ok": "2026-12-14T06:37:22.288Z",
+    "last_run": "2026-12-14T14:35:34.236Z",
+    "last_ok": "2026-12-14T14:35:34.236Z",
     "signals": 51,
-    "fresh": 45,
-    "ms": 32717,
+    "fresh": 51,
+    "ms": 7524,
     "error": null,
-    "note": "Feeds that did not answer: Minnesota environmental review (HTTP 500) Last good Minnesota records kept.",
+    "note": null,
     "kind": "Five state agency portals and map layers, each queried through its public API."
   },
   "tdlr_tabs": {
@@ -849,11 +849,11 @@
       "wi_psc_docket_search"
     ],
     "ok": true,
-    "last_run": "2026-12-14T06:37:17.956Z",
-    "last_ok": "2026-12-14T06:37:17.956Z",
+    "last_run": "2026-12-14T14:37:55.567Z",
+    "last_ok": "2026-12-14T14:37:55.567Z",
     "signals": 10,
     "fresh": 2,
-    "ms": 21522,
+    "ms": 17288,
     "error": null,
     "note": "Lists that did not answer: Nevada (Unexpected response from pucweb1.state.nv.us: <htm) Last good Nevada records kept."
   },

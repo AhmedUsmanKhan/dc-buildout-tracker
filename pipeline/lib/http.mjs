@@ -107,7 +107,8 @@ export async function arcgisQuery(layerUrl, params = {}, opt = {}) {
       resultOffset: String(offset),
       resultRecordCount: String(pageSize),
     });
-    const data = await getJson(`${layerUrl}/query?${q}`, opt);
+    // an error body sent with a 200 must not be cached, or every retry replays it
+    const data = await getJson(`${layerUrl}/query?${q}`, { validate: (t) => !/^\s*\{\s*"error"/.test(t), ...opt });
     if (data.error) throw new Error(`ArcGIS error: ${JSON.stringify(data.error).slice(0, 200)}`);
     const feats = data.features ?? [];
     out.push(...feats);
